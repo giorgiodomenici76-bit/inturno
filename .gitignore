@@ -1,0 +1,5 @@
+# Backup e dati reali: mai nel repository pubblico
+*.json
+!manifest.json
+.DS_Store
+Thumbs.db

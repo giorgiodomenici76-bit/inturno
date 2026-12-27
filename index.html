@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InTurno</title>
+<meta name="claude:search" content="InTurno è un programma per organizzare i turni di lavoro di uno o più reparti, sul PC e senza connessione. Si parte da una procedura guidata, poi si compila una griglia mensile colorata con i codici turno, si applicano rotazioni e si controllano copertura e saldi di ferie e ROL. Simile a un turnario o a un foglio Excel dei turni.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f7fb;--panel:#fff;--panel2:#f0f2f7;--line:#e4e7ee;--line2:#d5d9e3;--text:#151a26;--muted:#5f6878;--faint:#8a93a3;--accent:#4f46e5;--accent-soft:#eef0ff;--ok:#16a34a;--bad:#dc2626;--warn:#b45309;--warn-bg:#fef3c7;--we:#f3f4f8;--hol:#fdeeee}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1218;--panel:#171b24;--panel2:#1f2430;--line:#262c39;--line2:#353d4e;--text:#e8ebf2;--muted:#a3abbd;--faint:#7a8396;--accent:#6b63f5;--accent-soft:#25234a;--warn:#fbbf24;--warn-bg:#3a2e10;--we:#1b2029;--hol:#2a1d22}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI Variable","Segoe UI",Inter,system-ui,-apple-system,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:10px;padding:8px 14px;font-weight:650;min-height:38px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--faint)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:5px 10px;min-height:32px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent)}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.in{width:100%;border:1px solid var(--line2);background:var(--panel);border-radius:9px;padding:8px 10px}
+.in.sm{padding:5px 8px;font-size:13px}
+.in:focus,.btn:focus-visible,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+label.f{display:block}label.f>span{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 5px;border-radius:6px;font-weight:800;font-size:11px}
+.pill{border:1px solid var(--line2);background:var(--panel);border-radius:99px;padding:6px 12px;font-weight:600;min-height:36px}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11.5px;font-weight:700;color:var(--muted);text-align:left;padding:8px 8px;background:var(--panel2)}
+.tbl td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:middle}
+.tblw{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto}
+.iconbtn{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.iconbtn.del{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#151a26;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;transition:.25s;pointer-events:none;z-index:50;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+.mback{position:fixed;inset:0;background:rgba(15,18,24,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:20px;width:min(460px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h3{font-size:18px}
+
+/* layout */
+.app{display:flex;min-height:100vh}
+.side{width:240px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.side .lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:0 8px 4px}
+.navb{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;border-radius:9px;padding:8px 10px;min-height:38px;text-align:left;font-weight:600;color:var(--muted)}
+.navb:hover{background:var(--panel2)}
+.navb.on{background:var(--accent-soft);color:var(--text);font-weight:700}
+.navb .dot{width:9px;height:9px;border-radius:99px;flex:none}
+.navb .n{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+.savebox{margin-top:auto;background:var(--panel2);border-radius:12px;padding:12px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:8px}
+.savebox.warn{background:var(--warn-bg);color:var(--warn)}
+.main{flex:1;min-width:0;padding:20px 24px 40px;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.head .t{flex:1;min-width:220px}
+.head .t small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.head h1{font-size:24px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:var(--panel);padding:7px 12px;font-weight:650;min-height:38px}
+.seg button+button{border-left:1px solid var(--line)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1 1 160px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px}
+.stat b{display:block;font-size:21px}.stat span{font-size:12px;color:var(--muted);font-weight:600}
+
+/* grid */
+.gw{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;max-height:calc(100vh - 230px)}
+table.g{border-collapse:separate;border-spacing:0;font-size:12px}
+.g th,.g td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;padding:0}
+.g thead th{position:sticky;top:0;background:var(--panel);z-index:2;font-size:10px;color:var(--muted);font-weight:700;height:40px;min-width:34px}
+.g thead th b{display:block;font-size:13px;color:var(--text)}
+.g th.we,.g td.we{background:var(--we)}
+.g th.hol,.g td.hol{background:var(--hol)}
+.g th.td{box-shadow:inset 0 -3px 0 var(--accent)}
+.g .nm{position:sticky;left:0;background:var(--panel);z-index:1;text-align:left;padding:0 10px;min-width:160px;max-width:200px}
+.g thead .nm{z-index:3}
+.g .nm b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g .nm small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g tr.grp td{background:var(--panel2);text-align:left;padding:6px 10px;font-weight:700;font-size:12px;position:sticky;left:0}
+.g td.c{height:36px;cursor:pointer;position:relative}
+.g td.c span{position:absolute;inset:3px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px}
+.g td.c.long span{font-size:9px}
+.g td.c:hover{outline:2px solid var(--line2);outline-offset:-2px}
+.g td.c.sel{outline:2px solid var(--accent);outline-offset:-2px;z-index:1}
+.g tr.cov td{background:var(--bg);height:28px;font-weight:800;font-size:12px;color:var(--ok)}
+.g tr.cov td.low{background:var(--warn-bg);color:var(--warn)}
+.g tr.cov td.nm{font-size:11.5px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.pop{position:fixed;z-index:40;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:10px;width:250px}
+.pop .codes{display:flex;flex-wrap:wrap;gap:5px}
+.pop .codes button{border:0;border-radius:7px;padding:0 6px;min-width:40px;height:32px;font-weight:800;font-size:12px}
+.pop .ttl{font-size:12px;font-weight:700;margin-bottom:8px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+
+/* wizard */
+.wiz{display:flex;min-height:100vh;flex-wrap:wrap}
+.wiz aside{flex:0 1 280px;min-width:240px;background:var(--panel);border-right:1px solid var(--line);padding:28px 20px;display:flex;flex-direction:column;gap:20px}
+.wiz main{flex:999 1 560px;min-width:0;padding:44px clamp(20px,5vw,72px)}
+.wiz .inner{max-width:780px;display:flex;flex-direction:column;gap:16px}
+.step{display:flex;gap:12px;align-items:center;width:100%;border:0;border-radius:10px;padding:10px;min-height:44px;background:transparent;text-align:left}
+.step.on{background:var(--accent-soft)}
+.step .d{flex:none;width:26px;height:26px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--panel2);color:var(--muted)}
+.step.on .d{background:var(--accent);color:#fff}
+.step.done .d{background:#dcfce7;color:#166534}
+.step b{display:block}.step small{color:var(--muted);font-size:12px}
+.kicker{font-size:13px;font-weight:700;color:var(--accent)}
+.models{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.model{text-align:left;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+.model.on{border:2px solid var(--accent);padding:13px}
+.model b{display:block}.model small{color:var(--muted)}
+.wnav{display:flex;justify-content:space-between;margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
+.ctbl td{padding:5px 6px}
+.ctbl .in{padding:5px 8px}
+.ctbl select.in{min-width:104px}
+.ctbl td:nth-child(3) .in{min-width:120px}
+.cinput{width:70px;text-align:center;font-weight:800;border-radius:8px;border:1px solid var(--line2);padding:5px 6px}
+input[type=color]{width:38px;height:32px;border:1px solid var(--line2);border-radius:8px;padding:2px;background:var(--panel)}
+.prev{display:flex;flex-direction:column;gap:3px;overflow-x:auto}
+.prev .r{display:flex;gap:3px;align-items:center}
+.prev .r>b{width:140px;flex:none;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff;color:#000}
+  .side,.noprint,.stats,.pop{display:none!important}
+  .main{padding:0}
+  .gw{max-height:none;overflow:visible;border:0}
+  .g td.c{height:22px}.g .nm{min-width:110px}
+  .g thead th{position:static}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="pop" class="pop" hidden></div>
+<div id="toast" class="toast" role="status"></div>
+<div id="mback" class="mback" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><div id="mText" class="muted"></div><textarea id="mArea" class="in" rows="6" hidden></textarea><input id="mInput" class="in" hidden><div class="row" style="justify-content:flex-end"><button class="btn" id="mCancel">Annulla</button><button class="btn pri" id="mOk">OK</button></div></div></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* ================= utilità ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
+const dim=(y,m)=>new Date(y,m+1,0).getDate();
+const addD=(k,n)=>{const t=new Date(k+'T12:00');t.setDate(t.getDate()+n);return ymd(t.getFullYear(),t.getMonth(),t.getDate())};
+const diffD=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const dIt=k=>k?new Date(k+'T12:00').toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('it-IT',{maximumFractionDigits:2});
+const MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+const GG=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+const NOW=new Date(),TODAY=ymd(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
+function ink(h){const n=parseInt((h||'#cccccc').replace('#','').padEnd(6,'c').slice(0,6),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150?'#151a26':'#ffffff'}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
+const IN_FRAME=window.top!==window;
+function dlg(o){return new Promise(res=>{const b=$('#mback');$('#mTitle').textContent=o.title||'';$('#mText').textContent=o.text||'';
+  const inp=$('#mInput'),ar=$('#mArea');inp.hidden=!o.input;ar.hidden=!o.area;inp.value=o.value||'';ar.value=o.area||'';ar.readOnly=!!o.readOnly;if(o.placeholder){inp.placeholder=o.placeholder;ar.placeholder=o.placeholder}
+  const ok=$('#mOk'),ca=$('#mCancel');ok.textContent=o.ok||'OK';ok.className='btn '+(o.danger?'danger':'pri');ca.hidden=o.noCancel;ca.textContent=o.cancel||'Annulla';b.hidden=false;
+  const done=v=>{b.hidden=true;ok.onclick=ca.onclick=null;document.removeEventListener('keydown',kd,true);res(v)};
+  const kd=e=>{if(e.key==='Escape'){e.stopPropagation();done(null)}else if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();e.stopPropagation();ok.click()}};
+  document.addEventListener('keydown',kd,true);
+  ok.onclick=()=>done(o.input?inp.value:o.area!==undefined&&!o.readOnly?ar.value:true);ca.onclick=()=>done(null);
+  setTimeout(()=>(o.input?inp:o.area!==undefined&&!o.readOnly?ar:ok).focus(),20)})}
+const ask=(title,text,ok,danger)=>dlg({title,text,ok:ok||'Conferma',danger});
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+const HC={};
+function isHol(k){const y=+k.slice(0,4);if(!HC[y]){const o={};['01-01','01-06','04-25','05-01','06-02','08-15','11-01','12-08','12-25','12-26'].forEach(x=>o[y+'-'+x]=1);const e=easter(y);e.setDate(e.getDate()+1);o[ymd(y,e.getMonth(),e.getDate())]=1;if(S&&S.patrono)o[y+'-'+S.patrono]=1;HC[y]=o}return!!HC[y][k]}
+function download(name,text,type){if(IN_FRAME){dlg({title:'Download non disponibile nell\'anteprima',text:'Nell\'app installata il file «'+name+'» si scarica con un clic. Qui puoi copiare il contenuto e incollarlo in un file di testo.',area:text,readOnly:true,ok:'Copia',cancel:'Chiudi'}).then(v=>{if(v){try{navigator.clipboard.writeText(text).then(()=>toast('Copiato'))}catch(e){}}});return}const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ================= dati ================= */
+const KEY='inturno-v1';
+const BASE={
+  M:{label:'Mattino',color:'#fde68a',from:'07:00',to:'14:00',type:'turno'},
+  P:{label:'Pomeriggio',color:'#93c5fd',from:'14:00',to:'21:00',type:'turno'},
+  N:{label:'Notte',color:'#c4b5fd',from:'21:00',to:'07:00',type:'turno'},
+  G:{label:'Giornata',color:'#a7f3d0',from:'08:00',to:'17:00',type:'turno'},
+  S:{label:'Smonto',color:'#e2e8f0',from:'',to:'',type:'riposo'},
+  R:{label:'Riposo',color:'#f1f5f9',from:'',to:'',type:'riposo'},
+  F:{label:'Ferie',color:'#86efac',from:'',to:'',type:'assenza',scala:'ferie'},
+  ROL:{label:'ROL',color:'#5eead4',from:'',to:'',type:'assenza',scala:'rol',ore:8},
+  MAL:{label:'Malattia',color:'#fca5a5',from:'',to:'',type:'assenza'},
+  '104':{label:'Permesso 104',color:'#fdba74',from:'',to:'',type:'assenza'}
+};
+const MODELS=[
+  {name:'Ciclo 24 ore',sub:'Mattino, pomeriggio, notte, smonto',keys:['M','P','N','S','R'],seq:'M M P P N S R R'},
+  {name:'Due turni',sub:'Mattino e pomeriggio',keys:['M','P','R'],seq:'M M P P R R'},
+  {name:'Giornaliero',sub:'Orario unico, weekend libero',keys:['G','R'],seq:'G G G G G R R'}
+];
+const ABS=['F','ROL','MAL','104'];
+const REP_COLORS=['#4f46e5','#0d9488','#db2777','#ea580c','#2563eb','#65a30d','#9333ea','#0891b2'];
+const SUGG=['Pronto soccorso','Medicina','Chirurgia','Pediatria','Cassa','Magazzino','Reception','Produzione'];
+function mkCode(k){const b=BASE[k]||{label:'',color:'#e9d5ff',from:'',to:'',type:'turno'};return{id:uid(),k,label:b.label,color:b.color,from:b.from,to:b.to,type:b.type,scala:b.scala||'',ore:b.ore||8}}
+function blank(){return{v:1,org:'',setupDone:false,reparti:[],codici:[],persone:[],turni:{},rotazioni:[],annoSaldi:NOW.getFullYear(),patrono:'',lastBackup:null,createdAt:Date.now()}}
+
+let S=null;
+try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
+if(!S||!S.v)S=blank();
+let saveT=null,saveOk=true;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false;toast('Impossibile salvare: spazio esaurito o archivio bloccato')}renderSaveBox()},250)}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+const codeById=id=>S.codici.find(c=>c.id===id);
+const codeByK=k=>S.codici.find(c=>c.k.toUpperCase()===String(k).toUpperCase());
+const repById=id=>S.reparti.find(r=>r.id===id);
+const cell=(pid,k)=>(S.turni[pid]||{})[k]||null;
+function setCell(pid,k,cid){if(cid){(S.turni[pid]=S.turni[pid]||{})[k]=cid}else if(S.turni[pid]){delete S.turni[pid][k]}}
+function chipStyle(c){return c?`background:${c.color};color:${ink(c.color)}`:''}
+
+/* ================= stato interfaccia ================= */
+const U={view:'turni',rep:'all',y:NOW.getFullYear(),m:NOW.getMonth(),sel:null,buf:'',bufT:null,wiz:null,rot:null};
+
+function visPersons(rep){rep=rep||U.rep;let ps=S.persone.filter(p=>p.attivo!==false);if(rep!=='all')ps=ps.filter(p=>(p.reparti||[]).includes(rep));return ps}
+
+/* ================= render principale ================= */
+function render(){
+  closePop();
+  if(!S.setupDone){renderWizard();return}
+  $('#root').innerHTML=`<div class="app"><aside class="side" id="side"></aside><main class="main" id="main"></main></div>`;
+  renderSide();renderMain();
+}
+function renderSide(){
+  const reps=[{id:'all',nome:'Tutti i reparti',colore:'#9aa1ae',n:visPersons('all').length}].concat(S.reparti.map(r=>({id:r.id,nome:r.nome,colore:r.colore,n:visPersons(r.id).length})));
+  const nav=[['turni','Turni'],['rotazioni','Rotazioni'],['saldi','Saldi ferie e ROL'],['personale','Personale'],['reparti','Reparti'],['codici','Codici turno'],['impostazioni','Impostazioni e backup']];
+  $('#side').innerHTML=`
+  <div class="brand"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+    <div><div style="font-weight:800;font-size:16px">InTurno</div><div class="small muted">${esc(S.org||'Il tuo gruppo')}</div></div></div>
+  <div><div class="lbl">Reparto</div>${reps.map(r=>`<button class="navb${U.rep===r.id?' on':''}" data-act="rep" data-id="${r.id}"><span class="dot" style="background:${esc(r.colore)}"></span><span>${esc(r.nome)}</span><span class="n">${r.n}</span></button>`).join('')}</div>
+  <nav style="border-top:1px solid var(--line);padding-top:12px">${nav.map(([v,l])=>`<button class="navb${U.view===v?' on':''}" data-act="view" data-v="${v}">${l}</button>`).join('')}</nav>
+  <div id="savebox"></div>`;
+  renderSaveBox();
+}
+function renderSaveBox(){
+  const el=$('#savebox');if(!el)return;
+  const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
+  const warn=!saveOk||days===null||days>=7;
+  el.className='savebox'+(warn?' warn':'');
+  el.innerHTML=`<span>${saveOk?'● Salvato su questo PC':'⚠ Salvataggio non riuscito'}</span>
+   <span>${days===null?'Nessun backup ancora':'Ultimo backup: '+(days===0?'oggi':days===1?'ieri':days+' giorni fa')}</span>
+   <button class="btn sm" data-act="backup">Fai un backup ora</button>`;
+}
+function renderMain(){
+  const v=U.view;
+  const f={turni:vTurni,rotazioni:vRotazioni,saldi:vSaldi,personale:vPersonale,reparti:vReparti,codici:vCodici,impostazioni:vImpostazioni}[v]||vTurni;
+  $('#main').innerHTML=f();
+  if(v==='turni'){const s=document.querySelector('.g td.sel');if(s)s.scrollIntoView({block:'nearest',inline:'nearest'})}
+}
+const repTitle=()=>U.rep==='all'?'Tutti i reparti':(repById(U.rep)||{}).nome||'';
+
+/* ================= TURNI ================= */
+function monthDays(y,m){return[...Array(dim(y,m))].map((_,i)=>{const k=ymd(y,m,i+1),wd=new Date(y,m,i+1).getDay();return{d:i+1,k,wd,we:wd===0||wd===6,hol:isHol(k)||wd===0}})}
+function vTurni(){
+  const y=U.y,m=U.m,days=monthDays(y,m),ps=visPersons();
+  const head=`<div class="head noprint"><div class="t"><small>${esc(repTitle())}</small><h1>${MESI[m]} ${y}</h1></div>
+   <div class="seg"><button data-act="mPrev" aria-label="Mese precedente">‹</button><button data-act="mToday">Oggi</button><button data-act="mNext" aria-label="Mese successivo">›</button></div>
+   <button class="btn" data-act="print">Stampa</button><button class="btn" data-act="csv">Esporta per Excel</button>
+   <button class="btn pri" data-act="view" data-v="rotazioni">Applica rotazione…</button></div>
+   <h1 class="printonly" style="display:none">${esc(repTitle())} · ${MESI[m]} ${y}</h1>`;
+  if(!ps.length)return head+`<div class="card empty">Nessuna persona ${U.rep==='all'?'inserita':'in questo reparto'}.<br><br><button class="btn pri" data-act="view" data-v="personale">Aggiungi persone</button></div>`;
+  let empty=0;
+  const rowHtml=p=>{const reps=(p.reparti||[]).map(id=>(repById(id)||{}).nome).filter(Boolean).join(', ');
+    return `<tr><td class="nm"><b>${esc(p.nome)}</b>${U.rep==='all'?`<small>${esc(reps)}</small>`:''}</td>${days.map(d=>{const c=codeById(cell(p.id,d.k));if(!c)empty++;
+      const sel=U.sel&&U.sel.pid===p.id&&U.sel.k===d.k;
+      return `<td class="c${d.hol?' hol':d.we?' we':''}${sel?' sel':''}${c&&c.k.length>2?' long':''}" data-act="cell" data-p="${p.id}" data-k="${d.k}" title="${esc(p.nome)} · ${dIt(d.k)}${c?' · '+esc(c.label):''}">${c?`<span style="${chipStyle(c)}">${esc(c.k)}</span>`:''}</td>`}).join('')}</tr>`};
+  let body='';
+  body=ps.map(rowHtml).join('');
+  // copertura
+  let under=0,cov='';
+  if(U.rep!=='all'){const r=repById(U.rep);const mins=Object.entries(r.minimi||{}).filter(([id,n])=>n>0&&codeById(id));
+    cov=mins.map(([id,n])=>{const c=codeById(id);return `<tr class="cov"><td class="nm">${esc(c.k)} · minimo ${n}</td>${days.map(d=>{const v=ps.filter(p=>cell(p.id,d.k)===id).length;const low=v<n;if(low)under++;return `<td class="${low?'low':''}">${v}</td>`}).join('')}</tr>`}).join('');}
+  const thead=`<tr><th class="nm">Nome</th>${days.map(d=>`<th class="${d.hol?'hol':d.we?'we':''}${d.k===TODAY?' td':''}">${GG[d.wd]}<b>${d.d}</b></th>`).join('')}</tr>`;
+  const legend=S.codici.map(c=>`<span><i style="background:${esc(c.color)}"></i>${esc(c.k)} ${esc(c.label)}</span>`).join('');
+  return head+`<div class="stats noprint"><div class="stat"><span>Persone</span><b>${ps.length}</b></div>
+    <div class="stat"><span>Giorni sotto il minimo</span><b style="color:${under?'var(--warn)':'inherit'}">${U.rep==='all'?'—':under}</b></div>
+    <div class="stat"><span>Celle vuote nel mese</span><b>${empty}</b></div></div>
+   <div class="gw"><table class="g"><thead>${thead}</thead><tbody>${body}${cov}</tbody></table></div>
+   <div class="legend">${legend}</div>
+   <div class="small muted noprint">Clicca una cella per scegliere il turno. Con una cella selezionata puoi anche scrivere il codice dalla tastiera, usare le frecce e Canc per svuotare.${U.rep==='all'?' Scegli un reparto a sinistra per vedere la copertura.':''}</div>`;
+}
+function openPop(td){
+  const pid=td.dataset.p,k=td.dataset.k,p=S.persone.find(x=>x.id===pid);
+  U.sel={pid,k};document.querySelectorAll('.g td.sel').forEach(x=>x.classList.remove('sel'));td.classList.add('sel');
+  const pop=$('#pop');
+  pop.innerHTML=`<div class="ttl">${esc(p?p.nome:'')} · ${dIt(k)}</div><div class="codes">${S.codici.map(c=>`<button data-act="pick" data-c="${c.id}" style="${chipStyle(c)}" title="${esc(c.label)}">${esc(c.k)}</button>`).join('')}</div>
+   <div class="row" style="margin-top:8px"><button class="btn sm danger" data-act="pick" data-c="">Svuota</button><span class="sp"></span><button class="btn sm" data-act="closePop">Chiudi</button></div>`;
+  pop.hidden=false;const r=td.getBoundingClientRect();let x=r.left,y=r.bottom+6;
+  if(x+260>innerWidth)x=innerWidth-266;if(y+180>innerHeight)y=r.top-pop.offsetHeight-6;pop.style.left=Math.max(6,x)+'px';pop.style.top=Math.max(6,y)+'px';
+}
+function closePop(){const p=$('#pop');if(p)p.hidden=true}
+function moveSel(dx,dy){if(!U.sel)return;const ps=visPersons();const pi=ps.findIndex(p=>p.id===U.sel.pid);const days=monthDays(U.y,U.m);let di=days.findIndex(d=>d.k===U.sel.k);
+  let np=Math.min(ps.length-1,Math.max(0,pi+dy)),nd=di+dx;
+  if(nd<0||nd>=days.length){return}
+  U.sel={pid:ps[np].id,k:days[nd].k};closePop();renderMain()}
+function applyKey(cid){if(!U.sel)return;setCell(U.sel.pid,U.sel.k,cid);save();moveSel(1,0);renderMain()}
+function csvExport(){
+  const days=monthDays(U.y,U.m),ps=visPersons();
+  const rows=[['Nome'].concat(days.map(d=>GG[d.wd]+' '+d.d))].concat(ps.map(p=>[p.nome].concat(days.map(d=>{const c=codeById(cell(p.id,d.k));return c?c.k:''}))));
+  const txt='\ufeff'+rows.map(r=>r.map(v=>/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(';')).join('\r\n');
+  download(`InTurno ${repTitle()} ${MESI[U.m]} ${U.y}.csv`,txt,'text/csv;charset=utf-8');toast('File per Excel scaricato')}
+
+/* ================= ROTAZIONI ================= */
+function parseSeq(str,list){list=list||S.codici;const toks=String(str).trim().split(/[\s,;·\-]+/).filter(Boolean);const ids=[],bad=[];toks.forEach(t=>{const c=list.find(x=>x.k.toUpperCase()===t.toUpperCase());if(c)ids.push(c.id);else bad.push(t)});return{ids,bad}}
+const seqStr=ids=>ids.map(id=>(codeById(id)||{k:'?'}).k).join(' ');
+function rotDefaults(){
+  const rep=U.rep!=='all'?U.rep:(S.reparti[0]||{}).id;
+  const e=new Date(U.y,U.m+3,0);
+  return{rep,pids:null,rotId:(S.rotazioni[0]||{}).id||'',dal:ymd(U.y,U.m,1),al:ymd(e.getFullYear(),e.getMonth(),e.getDate()),shift:null,mode:'keepAbs'}
+}
+function rotPlan(R){
+  const rot=S.rotazioni.find(r=>r.id===R.rotId);if(!rot||!rot.seq.length||!R.dal||!R.al||R.al<R.dal)return null;
+  const ps=visPersons(R.rep).filter(p=>!R.pids||R.pids.includes(p.id));
+  const L=rot.seq.length,shift=R.shift==null?Math.max(1,Math.round(L/Math.max(1,ps.length))):R.shift;
+  const n=diffD(R.dal,R.al)+1,changes=[];
+  ps.forEach((p,pi)=>{for(let d=0;d<n;d++){const k=addD(R.dal,d);const cid=rot.seq[((d+pi*shift)%L+L)%L];const cur=cell(p.id,k);
+    if(R.mode==='empty'&&cur)continue;if(R.mode==='keepAbs'&&cur&&(codeById(cur)||{}).type==='assenza')continue;
+    if(cur!==cid)changes.push([p.id,k,cid])}});
+  return{rot,ps,shift,n,changes}
+}
+function vRotazioni(){
+  if(!U.rot)U.rot=rotDefaults();const R=U.rot;
+  const list=S.rotazioni.map(r=>{const bad=parseSeq(seqStr(r.seq)).bad;return `<tr><td><input class="in sm" value="${esc(r.nome)}" data-ch="rotName" data-id="${r.id}" aria-label="Nome rotazione"></td>
+    <td><input class="in sm" value="${esc(seqStr(r.seq))}" data-ch="rotSeq" data-id="${r.id}" aria-label="Sequenza" style="font-family:ui-monospace,Consolas,monospace"></td>
+    <td><div class="row" style="gap:3px">${r.seq.map(id=>{const c=codeById(id);return `<span class="chip" style="${chipStyle(c)}">${esc(c?c.k:'?')}</span>`}).join('')}</div></td>
+    <td class="small muted">${r.seq.length} giorni</td><td><button class="iconbtn del" data-act="rotDel" data-id="${r.id}" aria-label="Elimina rotazione">✕</button></td></tr>`}).join('');
+  const reps=S.reparti.map(r=>`<option value="${r.id}"${R.rep===r.id?' selected':''}>${esc(r.nome)}</option>`).join('');
+  const psAll=visPersons(R.rep);
+  const plan=rotPlan(R);
+  let prev='';
+  if(plan){const show=Math.min(14,plan.n);const planMap={};plan.changes.forEach(([p,k,c])=>planMap[p+'|'+k]=c);
+    prev=`<div class="prev">${plan.ps.map(p=>`<div class="r"><b>${esc(p.nome)}</b>${[...Array(show)].map((_,d)=>{const k=addD(R.dal,d);const id=planMap[p.id+'|'+k]||cell(p.id,k);const c=codeById(id);return `<span class="chip" title="${dIt(k)}" style="${chipStyle(c)};${c?'':'border:1px dashed var(--line2)'}">${c?esc(c.k):''}</span>`}).join('')}</div>`).join('')}</div>`}
+  return `<div class="head"><div class="t"><small>Sequenze che si ripetono</small><h1>Rotazioni</h1></div><button class="btn" data-act="rotAdd">+ Nuova rotazione</button></div>
+  <div class="tblw"><table class="tbl"><thead><tr><th style="width:22%">Nome</th><th style="width:30%">Sequenza (codici separati da spazio)</th><th>Anteprima</th><th></th><th></th></tr></thead><tbody>${list||'<tr><td colspan="5" class="muted">Nessuna rotazione. Creane una: per esempio «M M P P N S R R».</td></tr>'}</tbody></table></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="font-size:18px">Applica una rotazione</h2>
+    ${!S.rotazioni.length||!S.reparti.length?'<div class="muted">Servono almeno un reparto e una rotazione.</div>':`
+    <div class="row" style="align-items:end">
+      <label class="f" style="flex:1 1 180px"><span>Reparto</span><select class="in" data-ch="rRep">${reps}</select></label>
+      <label class="f" style="flex:1 1 180px"><span>Rotazione</span><select class="in" data-ch="rRot">${S.rotazioni.map(r=>`<option value="${r.id}"${R.rotId===r.id?' selected':''}>${esc(r.nome)}</option>`).join('')}</select></label>
+      <label class="f" style="flex:0 1 160px"><span>Dal</span><input type="date" class="in" value="${R.dal}" data-ch="rDal"></label>
+      <label class="f" style="flex:0 1 160px"><span>Al</span><input type="date" class="in" value="${R.al}" data-ch="rAl"></label>
+      <label class="f" style="flex:0 1 170px"><span>Sfasamento tra persone (giorni)</span><input type="number" min="0" class="in" value="${plan?plan.shift:(R.shift??1)}" data-ch="rShift"></label>
+    </div>
+    <div><div class="small muted" style="font-weight:700;margin-bottom:6px">Persone (nell'ordine in cui parte la sequenza)</div><div class="row" style="gap:6px">${psAll.map(p=>{const on=!R.pids||R.pids.includes(p.id);return `<button class="pill${on?' on':''}" data-act="rPid" data-id="${p.id}">${on?'✓ ':''}${esc(p.nome)}</button>`}).join('')||'<span class="muted">Nessuna persona nel reparto.</span>'}</div></div>
+    <div class="row">${[['keepAbs','Sovrascrivi, ma mantieni ferie e assenze già inserite'],['empty','Compila solo le celle vuote'],['all','Sovrascrivi tutto']].map(([v,l])=>`<label class="row" style="gap:6px"><input type="radio" name="rmode" value="${v}" data-ch="rMode"${R.mode===v?' checked':''}>${l}</label>`).join('')}</div>
+    ${plan?`<div class="small muted" style="font-weight:700">Anteprima · primi ${Math.min(14,plan.n)} giorni dal ${dIt(R.dal)}</div>${prev}
+    <div class="row"><button class="btn pri" data-act="rApply"${plan.changes.length?'':' disabled'}>Applica (${plan.changes.length} ${plan.changes.length===1?'cella':'celle'})</button><span class="small muted">Puoi sempre correggere a mano le singole celle dalla griglia.</span></div>`:'<div class="muted">Controlla rotazione e date.</div>'}`}
+  </div>`;
+}
+
+/* ================= SALDI ================= */
+function saldiOf(p,y){
+  let ferieUsed=0,rolUsed=0;const t=S.turni[p.id]||{};
+  for(const k in t){if(k.slice(0,4)!==String(y))continue;const c=codeById(t[k]);if(!c)continue;if(c.scala==='ferie')ferieUsed++;else if(c.scala==='rol')rolUsed+=(+c.ore||0)}
+  const mesi=y<NOW.getFullYear()?12:y>NOW.getFullYear()?0:NOW.getMonth()+1;
+  const base=+S.annoSaldi;let fIni=0,rIni=0;
+  if(y===base){fIni=+p.ferieIni||0;rIni=+p.rolIni||0}
+  else if(y>base&&y-base<30){const pr=saldiOf(p,y-1);fIni=pr.fIni+(+p.ferieAnno||0)-pr.ferieUsed;rIni=pr.rIni+(+p.rolAnno||0)-pr.rolUsed}
+  const fMat=(+p.ferieAnno||0)*mesi/12,rMat=(+p.rolAnno||0)*mesi/12;
+  return{fIni,rIni,fMat,rMat,ferieUsed,rolUsed,fSal:fIni+fMat-ferieUsed,rSal:rIni+rMat-rolUsed,mesi}
+}
+function vSaldi(){
+  const y=U.y,ps=visPersons();
+  const rows=ps.map(p=>{const s=saldiOf(p,y);const n=v=>`<span class="${v<0?'neg':''}" style="${v<0?'color:var(--bad);font-weight:700':''}">${fmt(v)}</span>`;
+    return `<tr><td><b>${esc(p.nome)}</b></td><td>${fmt(s.fIni)}</td><td>${fmt(s.fMat)}</td><td>${s.ferieUsed}</td><td><b>${n(s.fSal)}</b></td>
+     <td style="border-left:2px solid var(--line2)">${fmt(s.rIni)}</td><td>${fmt(s.rMat)}</td><td>${fmt(s.rolUsed)}</td><td><b>${n(s.rSal)}</b></td></tr>`}).join('');
+  return `<div class="head"><div class="t"><small>${esc(repTitle())}</small><h1>Saldi ferie e ROL · ${y}</h1></div>
+   <div class="seg"><button data-act="yPrev" aria-label="Anno precedente">‹</button><button data-act="yNext" aria-label="Anno successivo">›</button></div></div>
+  <div class="tblw"><table class="tbl"><thead><tr><th>Nome</th><th>Ferie a inizio anno (gg)</th><th>Maturate</th><th>Usate e pianificate</th><th>Saldo</th><th style="border-left:2px solid var(--line2)">ROL a inizio anno (h)</th><th>Maturati</th><th>Usati e pianificati</th><th>Saldo</th></tr></thead>
+  <tbody>${rows||'<tr><td colspan="9" class="muted">Nessuna persona.</td></tr>'}</tbody></table></div>
+  <div class="card small muted">Come si calcola: residuo a inizio anno (per il ${S.annoSaldi} è quello inserito in Personale, per gli anni dopo è il saldo dell'anno precedente con la quota annua intera) + maturato in proporzione ai mesi trascorsi (${saldiOf({},y).mesi}/12 della quota annua) − giorni e ore dei codici che scalano dai saldi in tutto l'anno, compresi quelli già pianificati. Residui e quote annue si impostano in <a href="#" data-act="view" data-v="personale">Personale</a>; quali codici scalano, e quante ore, in <a href="#" data-act="view" data-v="codici">Codici turno</a>.</div>`;
+}
+
+/* ================= PERSONALE ================= */
+function vPersonale(){
+  const ps=S.persone.filter(p=>U.rep==='all'||(p.reparti||[]).includes(U.rep));
+  const rows=ps.map((p,i)=>`<tr>
+    <td><div class="row" style="gap:2px"><button class="iconbtn" data-act="pUp" data-id="${p.id}" aria-label="Sposta su" ${i?'':'disabled'}>↑</button><button class="iconbtn" data-act="pDown" data-id="${p.id}" aria-label="Sposta giù" ${i<ps.length-1?'':'disabled'}>↓</button></div></td>
+    <td><input class="in sm" value="${esc(p.nome)}" data-ch="pNome" data-id="${p.id}" aria-label="Nome" style="min-width:150px"></td>
+    <td><div class="row" style="gap:4px">${S.reparti.map(r=>{const on=(p.reparti||[]).includes(r.id);return `<button class="pill${on?' on':''}" style="min-height:30px;padding:3px 10px;font-size:12.5px" data-act="pRep" data-id="${p.id}" data-r="${r.id}">${esc(r.nome)}</button>`}).join('')}</div></td>
+    <td><input type="number" class="in sm" style="width:70px" value="${p.ore??36}" data-ch="pNum" data-f="ore" data-id="${p.id}" aria-label="Ore settimanali"></td>
+    <td><input type="number" step="0.5" class="in sm" style="width:74px" value="${p.ferieIni??0}" data-ch="pNum" data-f="ferieIni" data-id="${p.id}" aria-label="Ferie residue"></td>
+    <td><input type="number" step="0.5" class="in sm" style="width:74px" value="${p.ferieAnno??26}" data-ch="pNum" data-f="ferieAnno" data-id="${p.id}" aria-label="Ferie annue"></td>
+    <td><input type="number" step="0.5" class="in sm" style="width:74px" value="${p.rolIni??0}" data-ch="pNum" data-f="rolIni" data-id="${p.id}" aria-label="ROL residui"></td>
+    <td><input type="number" step="0.5" class="in sm" style="width:74px" value="${p.rolAnno??72}" data-ch="pNum" data-f="rolAnno" data-id="${p.id}" aria-label="ROL annui"></td>
+    <td><label class="row" style="gap:4px"><input type="checkbox" data-ch="pAtt" data-id="${p.id}" ${p.attivo!==false?'checked':''}>Attivo</label></td>
+    <td><button class="iconbtn del" data-act="pDel" data-id="${p.id}" aria-label="Elimina persona">✕</button></td></tr>`).join('');
+  return `<div class="head"><div class="t"><small>${esc(repTitle())}</small><h1>Personale</h1></div>
+   <button class="btn" data-act="pPaste">Incolla un elenco…</button><button class="btn pri" data-act="pAdd">+ Aggiungi persona</button></div>
+  <div class="tblw"><table class="tbl"><thead><tr><th></th><th>Nome</th><th>Reparti</th><th>Ore/sett.</th><th>Ferie residue (gg)</th><th>Ferie annue (gg)</th><th>ROL residui (h)</th><th>ROL annui (h)</th><th></th><th></th></tr></thead>
+  <tbody>${rows||'<tr><td colspan="10" class="muted">Nessuna persona.</td></tr>'}</tbody></table></div>
+  <div class="small muted">I residui iniziali valgono per l'anno di riferimento dei saldi (${S.annoSaldi}), che puoi cambiare in Impostazioni. Chi non è attivo non compare nella griglia, ma i suoi turni restano salvati.</div>`;
+}
+
+/* ================= REPARTI ================= */
+function vReparti(){
+  const turniCodes=S.codici.filter(c=>c.type==='turno');
+  const cards=S.reparti.map(r=>`<div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div class="row"><input type="color" value="${esc(r.colore)}" data-ch="rColor" data-id="${r.id}" aria-label="Colore reparto"><input class="in" style="flex:1;font-weight:700;font-size:16px" value="${esc(r.nome)}" data-ch="rNome" data-id="${r.id}" aria-label="Nome reparto"><button class="iconbtn del" data-act="rDel" data-id="${r.id}" aria-label="Elimina reparto">✕</button></div>
+    <div class="small muted">${visPersons(r.id).length} persone attive</div>
+    <div><div class="small muted" style="font-weight:700;margin-bottom:6px">Minimi di copertura al giorno</div>
+      <div class="row" style="gap:8px">${turniCodes.map(c=>`<label class="row" style="gap:6px;border:1px solid var(--line);border-radius:9px;padding:4px 8px"><span class="chip" style="${chipStyle(c)}">${esc(c.k)}</span>almeno<input type="number" min="0" class="in sm" style="width:58px" value="${(r.minimi||{})[c.id]||0}" data-ch="rMin" data-id="${r.id}" data-c="${c.id}" aria-label="Minimo ${esc(c.k)}"></label>`).join('')||'<span class="muted">Nessun codice di tipo turno.</span>'}</div></div>
+  </div>`).join('');
+  return `<div class="head"><div class="t"><small>Gruppi con persone e minimi propri</small><h1>Reparti</h1></div><button class="btn pri" data-act="repAdd">+ Nuovo reparto</button></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px">${cards}</div>
+  <div class="small muted">Una persona può lavorare in più reparti: si sceglie in Personale. Con «0» non c'è controllo per quel turno.</div>`;
+}
+
+/* ================= CODICI ================= */
+function codeRows(list,ctx){return list.map(c=>`<tr>
+  <td><input type="color" value="${esc(c.color)}" data-ch="${ctx}" data-f="color" data-id="${c.id}" aria-label="Colore"></td>
+  <td><input class="cinput" value="${esc(c.k)}" maxlength="4" data-ch="${ctx}" data-f="k" data-id="${c.id}" aria-label="Codice" style="${chipStyle(c)}"></td>
+  <td><input class="in" value="${esc(c.label)}" data-ch="${ctx}" data-f="label" data-id="${c.id}" aria-label="Descrizione"></td>
+  <td><input class="in" style="width:82px" value="${esc(c.from)}" placeholder="—" data-ch="${ctx}" data-f="from" data-id="${c.id}" aria-label="Dalle"></td>
+  <td><input class="in" style="width:82px" value="${esc(c.to)}" placeholder="—" data-ch="${ctx}" data-f="to" data-id="${c.id}" aria-label="Alle"></td>
+  <td><select class="in" data-ch="${ctx}" data-f="type" data-id="${c.id}" aria-label="Tipo">${[['turno','Turno'],['riposo','Riposo'],['assenza','Assenza']].map(([v,l])=>`<option value="${v}"${c.type===v?' selected':''}>${l}</option>`).join('')}</select></td>
+  <td><select class="in" data-ch="${ctx}" data-f="scala" data-id="${c.id}" aria-label="Scala dai saldi">${[['','No'],['ferie','Ferie (1 g)'],['rol','ROL (ore)']].map(([v,l])=>`<option value="${v}"${(c.scala||'')===v?' selected':''}>${l}</option>`).join('')}</select></td>
+  <td>${c.scala==='rol'?`<input type="number" step="0.5" class="in" style="width:64px" value="${c.ore||0}" data-ch="${ctx}" data-f="ore" data-id="${c.id}" aria-label="Ore scalate">`:''}</td>
+  <td><button class="iconbtn del" data-act="${ctx}Del" data-id="${c.id}" aria-label="Elimina codice">✕</button></td></tr>`).join('')}
+const codeHead='<tr><th>Colore</th><th>Codice</th><th>Descrizione</th><th>Dalle</th><th>Alle</th><th>Tipo</th><th>Scala dai saldi</th><th>Ore</th><th></th></tr>';
+function vCodici(){
+  return `<div class="head"><div class="t"><small>Sigle, orari e colori</small><h1>Codici turno</h1></div><button class="btn pri" data-act="cAdd">+ Aggiungi codice</button></div>
+  <div class="tblw"><table class="tbl ctbl"><thead>${codeHead}</thead><tbody>${codeRows(S.codici,'code')}</tbody></table></div>
+  <div class="small muted">Se cambi una sigla, i turni già inseriti si aggiornano da soli. Se elimini un codice, le celle che lo usano vengono svuotate.</div>`;
+}
+
+/* ================= IMPOSTAZIONI ================= */
+function vImpostazioni(){
+  let size=0;try{size=(localStorage.getItem(KEY)||'').length}catch(e){}
+  return `<div class="head"><div class="t"><small>Organizzazione e dati</small><h1>Impostazioni e backup</h1></div></div>
+  <div class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+    <label class="f"><span>Nome dell'organizzazione</span><input class="in" value="${esc(S.org)}" data-ch="sOrg"></label>
+    <label class="f"><span>Anno di riferimento dei residui</span><input type="number" class="in" value="${S.annoSaldi}" data-ch="sAnno"></label>
+    <label class="f"><span>Festa patronale (giorno/mese)</span><input class="in" placeholder="es. 24/06" value="${S.patrono?S.patrono.split('-').reverse().join('/'):''}" data-ch="sPatr"></label>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <h2 style="font-size:17px">Backup</h2>
+    <div class="muted">I dati restano solo su questo PC, dentro l'app. Fai un backup ogni tanto e conservalo in una cartella sicura (per esempio OneDrive o una chiavetta): serve per non perdere nulla e per spostare InTurno su un altro computer.</div>
+    <div class="row"><button class="btn pri" data-act="backup">Scarica backup</button><button class="btn" data-act="import">Apri un backup…</button><span class="small muted">Dati occupati: ${fmt(size/1024)} KB</span></div>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <h2 style="font-size:17px">Ricomincia da zero</h2>
+    <div class="muted">Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.</div>
+    <div><button class="btn danger" data-act="reset">Cancella tutto…</button></div>
+  </div>
+  <div class="small muted">InTurno · versione 1.0</div>`;
+}
+
+/* ================= PRIMO AVVIO ================= */
+function wizInit(){const nm=new Date(NOW.getFullYear(),NOW.getMonth()+1,1);
+  U.wiz={step:0,org:'',sel:[],model:0,codes:MODELS[0].keys.concat(ABS).map(mkCode),people:{},newRep:'',seq:MODELS[0].seq,start:ymd(nm.getFullYear(),nm.getMonth(),1),tab:0}}
+function renderWizard(){
+  if(!U.wiz)wizInit();const W=U.wiz;
+  const steps=[['Benvenuto','Come funziona'],['Reparti','Uno o più gruppi'],['Codici turno','Orari e colori'],['Personale','Chi lavora dove'],['Rotazione','Facoltativa']];
+  let body='';
+  if(W.step===0)body=`<div style="padding-top:40px;display:flex;flex-direction:column;gap:18px">
+    <div class="kicker" style="text-transform:uppercase;letter-spacing:.04em">Benvenuto in InTurno</div>
+    <h1 style="font-size:40px;line-height:1.1">Organizza i turni del tuo gruppo, in pochi minuti.</h1>
+    <p class="muted" style="font-size:17px;margin:0;max-width:560px">Ti guidiamo in quattro passaggi: reparti, tipi di turno, persone e prima rotazione. Potrai cambiare tutto anche dopo.</p>
+    <div class="row"><button class="btn pri" style="min-height:46px;padding:0 22px" data-act="wNext">Inizia da zero</button><button class="btn" style="min-height:46px;padding:0 22px" data-act="import">Apri un backup…</button></div>
+    <p class="small muted" style="margin:0">Hai già un file di backup di InTurno? Usa «Apri un backup».</p></div>`;
+  if(W.step===1){const all=SUGG.concat(W.sel.filter(n=>!SUGG.includes(n)));
+    body=`<div class="kicker">Passaggio 1 di 4</div><h1 style="font-size:30px">Quali reparti gestisci?</h1>
+    <p class="muted" style="margin:0">Ogni reparto ha le sue persone e i suoi minimi di copertura. Se gestisci un solo gruppo, scegline uno.</p>
+    <label class="f"><span>Nome dell'organizzazione (facoltativo)</span><input class="in" value="${esc(W.org)}" data-ch="wOrg" placeholder="Es. Ospedale civile, Punto vendita centro"></label>
+    <div class="small muted" style="font-weight:700">Suggeriti · clicca per scegliere o togliere, oppure scrivi i tuoi qui sotto</div>
+    <div class="row" style="gap:8px">${all.map(n=>{const on=W.sel.includes(n);return `<button class="pill${on?' on':''}" data-act="wRep" data-n="${esc(n)}">${on?'✓':'+'} ${esc(n)}</button>`}).join('')}</div>
+    <div class="row"><input class="in" id="wNewRep" style="flex:1 1 280px" placeholder="Scrivi il nome di un reparto, es. Ortopedia" value="${esc(W.newRep)}"><button class="btn" data-act="wAddRep">+ Aggiungi reparto</button></div>
+    <div class="card">Selezionati: <b>${W.sel.length}</b> · ${esc(W.sel.join(', ')||'nessuno')}</div>`}
+  if(W.step===2)body=`<div class="kicker">Passaggio 2 di 4</div><h1 style="font-size:30px">Come sono organizzati i turni?</h1>
+    <p class="muted" style="margin:0">Scegli il modello più vicino al tuo, poi modifica, aggiungi o elimina i codici come preferisci.</p>
+    <div class="models">${MODELS.map((m,i)=>`<button class="model${W.model===i?' on':''}" data-act="wModel" data-i="${i}"><b>${m.name}</b><small>${m.sub}</small></button>`).join('')}</div>
+    <div class="tblw"><div class="row" style="padding:10px 12px"><b class="small">Codici turno</b><span class="sp"></span><button class="btn ghost sm" data-act="wResetCodes">Ripristina il modello</button></div>
+    <table class="tbl ctbl"><thead>${codeHead}</thead><tbody>${codeRows(W.codes,'wcode')}</tbody></table>
+    <div style="padding:10px 12px;border-top:1px solid var(--line)" class="row"><button class="btn sm" data-act="wcodeAdd">+ Aggiungi codice</button><span class="small muted">${W.codes.length} codici. Ferie e ROL scalano dai saldi.</span></div></div>`;
+  if(W.step===3){const tab=Math.min(W.tab,W.sel.length-1);const rn=W.sel[tab];
+    body=`<div class="kicker">Passaggio 3 di 4</div><h1 style="font-size:30px">Chi lavora nei reparti?</h1>
+    <p class="muted" style="margin:0">Scrivi o incolla i nomi, uno per riga (anche da una colonna di Excel). Ore e saldi di ferie e ROL si completano dopo, in Personale.</p>
+    <div class="row" style="gap:6px">${W.sel.map((n,i)=>{const c=(W.people[n]||'').split('\n').filter(s=>s.trim()).length;return `<button class="pill${i===tab?' on':''}" data-act="wTab" data-i="${i}">${esc(n)} · ${c}</button>`}).join('')}</div>
+    <textarea class="in" id="wPeople" rows="10" placeholder="Rossi Maria&#10;Bianchi Paolo&#10;…" data-ch="wPeople" data-n="${esc(rn)}">${esc(W.people[rn]||'')}</textarea>
+    <div class="small muted">Puoi anche saltare: le persone si aggiungono quando vuoi.</div>`}
+  if(W.step===4){const ids=parseSeq(W.seq,W.codes);const firstRep=W.sel.find(n=>(W.people[n]||'').trim());const names=firstRep?(W.people[firstRep]).split('\n').map(s=>s.trim()).filter(Boolean).slice(0,6):[];
+    const L=ids.ids.length,shift=Math.max(1,Math.round(L/Math.max(1,names.length)));
+    const prev=L&&names.length?`<div class="prev">${names.map((n,pi)=>`<div class="r"><b>${esc(n)}</b>${[...Array(14)].map((_,d)=>{const k=ids.ids.length?W.codes.find(c=>c.id===ids.ids[(d+pi*shift)%L]):null;return `<span class="chip" style="${chipStyle(k)}">${k?esc(k.k):''}</span>`}).join('')}</div>`).join('')}</div>`:'<div class="muted small">Inserisci delle persone al passaggio 3 per vedere l\'anteprima.</div>';
+    body=`<div class="kicker">Passaggio 4 di 4</div><h1 style="font-size:30px">Prima rotazione <span class="small muted" style="border:1px solid var(--line2);border-radius:99px;padding:2px 10px;vertical-align:middle">facoltativa</span></h1>
+    <p class="muted" style="margin:0">Una sequenza di codici che si ripete per ogni persona, sfalsata, a partire dalla data che scegli. Vale per tutti i reparti; potrai cambiarla o applicarne altre da Rotazioni.</p>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="row" style="align-items:end"><label class="f" style="flex:1 1 280px"><span>Sequenza (codici separati da spazio)</span><input class="in" value="${esc(W.seq)}" data-ch="wSeq" style="font-family:ui-monospace,Consolas,monospace"></label>
+      <label class="f" style="flex:0 1 180px"><span>Dal</span><input type="date" class="in" value="${W.start}" data-ch="wStart"></label></div>
+      ${ids.bad.length?`<div class="small" style="color:var(--bad)">Codici sconosciuti: ${esc(ids.bad.join(', '))}</div>`:''}
+      <div class="small muted" style="font-weight:700">Anteprima · prime 2 settimane${firstRep?' · '+esc(firstRep):''}</div>${prev}</div>
+    <div class="row"><button class="btn pri" style="min-height:46px;padding:0 22px" data-act="wFinish" data-rot="1"${L?'':' disabled'}>Applica e apri InTurno</button><button class="btn" style="min-height:46px;padding:0 22px" data-act="wFinish" data-rot="0">Salta per ora</button></div>
+    <p class="small muted" style="margin:0">Saltando, la griglia parte vuota e la compili a mano.</p>`}
+  const nav=W.step>0?`<div class="wnav"><button class="btn" data-act="wPrev">Indietro</button>${W.step<4?`<button class="btn pri" data-act="wNext">Avanti</button>`:''}</div>`:'';
+  $('#root').innerHTML=`<div class="wiz"><aside>
+    <div class="brand"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div><b style="font-size:18px">InTurno</b></div>
+    <div>${steps.map((s,i)=>`<button class="step${i===W.step?' on':''}${i<W.step?' done':''}" data-act="wGo" data-i="${i}"><span class="d">${i<W.step?'✓':i+1}</span><span><b>${s[0]}</b><small>${s[1]}</small></span></button>`).join('')}</div>
+    <div class="savebox" style="margin-top:auto">🔒 I dati restano su questo PC. Nessun account, nessun server.</div>
+  </aside><main><div class="inner">${body}${nav}</div></main></div>`;
+}
+function wizCanGo(to){const W=U.wiz;if(to>=2&&!W.sel.length){toast('Scegli o scrivi almeno un reparto');return false}
+  if(to>=3){const ks=W.codes.map(c=>c.k.trim().toUpperCase());if(ks.some(k=>!k)){toast('Ogni codice deve avere una sigla');return false}if(new Set(ks).size!==ks.length){toast('Ci sono due codici con la stessa sigla');return false}}
+  return true}
+function wizFinish(withRot){
+  const W=U.wiz;const s=blank();s.org=W.org.trim();
+  s.codici=W.codes.map(c=>Object.assign({},c,{k:c.k.trim().toUpperCase()}));
+  s.reparti=W.sel.map((n,i)=>({id:uid(),nome:n,colore:REP_COLORS[i%REP_COLORS.length],minimi:{}}));
+    s.reparti.forEach(r=>{(W.people[r.nome]||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(nm=>{
+    let p=s.persone.find(x=>x.nome.toLowerCase()===nm.toLowerCase());
+    if(p){if(!p.reparti.includes(r.id))p.reparti.push(r.id)}else s.persone.push({id:uid(),nome:nm,reparti:[r.id],ore:36,ferieIni:0,ferieAnno:26,rolIni:0,rolAnno:72,attivo:true})})});
+  S=s;
+  const seq=parseSeq(W.seq).ids;
+  const tc=S.codici.filter(c=>c.type==='turno'&&seq.includes(c.id));S.reparti.forEach(r=>tc.forEach(c=>r.minimi[c.id]=1));
+  if(seq.length)S.rotazioni.push({id:uid(),nome:'Rotazione base',seq});
+  S.setupDone=true;
+  if(withRot&&seq.length){const st=W.start||TODAY;const end=addD(st,90);
+    S.reparti.forEach(r=>{const plan=rotPlan({rep:r.id,pids:null,rotId:S.rotazioni[0].id,dal:st,al:end,shift:null,mode:'all'});if(plan)plan.changes.forEach(([p,k,c])=>{if(!cell(p,k))setCell(p,k,c)})});
+    const d=new Date(st+'T12:00');U.y=d.getFullYear();U.m=d.getMonth()}
+  U.wiz=null;U.view='turni';U.rep='all';save();render();toast(withRot&&seq.length?'Rotazione applicata per 3 mesi':'Tutto pronto')}
+
+/* ================= azioni ================= */
+function persIdx(id){return S.persone.findIndex(p=>p.id===id)}
+const ACT={
+  rep:b=>{U.rep=b.dataset.id;U.sel=null;U.rot=null;render()},
+  view:(b,e)=>{e.preventDefault();U.view=b.dataset.v;U.sel=null;if(b.dataset.v==='rotazioni')U.rot=null;render()},
+  mPrev:()=>{if(--U.m<0){U.m=11;U.y--}U.sel=null;renderMain()},
+  mNext:()=>{if(++U.m>11){U.m=0;U.y++}U.sel=null;renderMain()},
+  mToday:()=>{U.y=NOW.getFullYear();U.m=NOW.getMonth();renderMain()},
+  yPrev:()=>{U.y--;renderMain()},yNext:()=>{U.y++;renderMain()},
+  print:()=>{if(IN_FRAME){toast('La stampa funziona nell\'app installata');return}const h=document.querySelector('.printonly');if(h)h.style.display='';window.print();if(h)h.style.display='none'},
+  csv:csvExport,
+  cell:b=>openPop(b),
+  pick:b=>{if(!U.sel)return;setCell(U.sel.pid,U.sel.k,b.dataset.c||null);save();closePop();renderMain()},
+  closePop:()=>closePop(),
+  backup:()=>{S.lastBackup=Date.now();const d=new Date();download(`InTurno backup ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`,JSON.stringify(Object.assign({app:'InTurno'},S),null,1),'application/json');save();renderSaveBox();toast('Backup scaricato: conservalo in un posto sicuro')},
+  import:()=>{$('#fileIn').value='';$('#fileIn').click()},
+  reset:async()=>{const t=await dlg({title:'Cancellare tutti i dati?',text:'Reparti, persone, codici e turni verranno eliminati da questo PC. Per confermare scrivi CANCELLA.',input:true,placeholder:'CANCELLA',ok:'Cancella tutto',danger:true});if(t&&t.trim().toUpperCase()==='CANCELLA'){S=blank();try{localStorage.removeItem(KEY)}catch(e){}U.wiz=null;U.rep='all';U.view='turni';render();toast('Dati cancellati')}},
+  // rotazioni
+  rotAdd:()=>{const first=S.codici.filter(c=>c.type!=='assenza').slice(0,3).map(c=>c.id);S.rotazioni.push({id:uid(),nome:'Nuova rotazione',seq:first});save();renderMain()},
+  rotDel:async b=>{if(!await ask('Eliminare la rotazione?','I turni già applicati restano nella griglia.','Elimina',true))return;S.rotazioni=S.rotazioni.filter(r=>r.id!==b.dataset.id);if(U.rot&&U.rot.rotId===b.dataset.id)U.rot.rotId=(S.rotazioni[0]||{}).id||'';save();renderMain()},
+  rPid:b=>{const R=U.rot,all=visPersons(R.rep).map(p=>p.id);let cur=R.pids||all.slice();const id=b.dataset.id;cur=cur.includes(id)?cur.filter(x=>x!==id):all.filter(x=>cur.includes(x)||x===id);R.pids=cur.length===all.length?null:cur;R.shift=null;renderMain()},
+  rApply:async()=>{const plan=rotPlan(U.rot);if(!plan)return;if(!await ask('Applicare la rotazione?',`«${plan.rot.nome}» per ${plan.ps.length} persone dal ${dIt(U.rot.dal)} al ${dIt(U.rot.al)}. Cambiano ${plan.changes.length} celle.`,'Applica'))return;plan.changes.forEach(([p,k,c])=>setCell(p,k,c));save();toast('Rotazione applicata');const d=new Date(U.rot.dal+'T12:00');U.y=d.getFullYear();U.m=d.getMonth();U.rep=U.rot.rep;U.view='turni';render()},
+  // personale
+  pAdd:()=>{const p={id:uid(),nome:'Nuova persona',reparti:U.rep!=='all'?[U.rep]:(S.reparti[0]?[S.reparti[0].id]:[]),ore:36,ferieIni:0,ferieAnno:26,rolIni:0,rolAnno:72,attivo:true};S.persone.push(p);save();render();setTimeout(()=>{const el=document.querySelector(`[data-ch="pNome"][data-id="${p.id}"]`);if(el){el.focus();el.select()}},30)},
+  pPaste:async()=>{const t=await dlg({title:'Incolla un elenco di nomi',text:'Uno per riga, oppure separati da virgola. Puoi copiarli da una colonna di Excel.',area:'',placeholder:'Rossi Maria\nBianchi Paolo',ok:'Aggiungi'});if(!t)return;let n=0;t.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean).forEach(nm=>{S.persone.push({id:uid(),nome:nm,reparti:U.rep!=='all'?[U.rep]:(S.reparti[0]?[S.reparti[0].id]:[]),ore:36,ferieIni:0,ferieAnno:26,rolIni:0,rolAnno:72,attivo:true});n++});save();render();toast(n+' persone aggiunte')},
+  pDel:async b=>{const p=S.persone[persIdx(b.dataset.id)];if(!p||!await ask('Eliminare '+p.nome+'?','Vengono eliminati anche tutti i suoi turni. In alternativa puoi togliere la spunta «Attivo».','Elimina',true))return;S.persone.splice(persIdx(p.id),1);delete S.turni[p.id];save();render()},
+  pUp:b=>movePerson(b.dataset.id,-1),pDown:b=>movePerson(b.dataset.id,1),
+  pRep:b=>{const p=S.persone[persIdx(b.dataset.id)];const r=b.dataset.r;p.reparti=p.reparti||[];p.reparti=p.reparti.includes(r)?p.reparti.filter(x=>x!==r):p.reparti.concat(r);save();render()},
+  // reparti
+  repAdd:()=>{S.reparti.push({id:uid(),nome:'Nuovo reparto',colore:REP_COLORS[S.reparti.length%REP_COLORS.length],minimi:{}});save();render()},
+  rDel:async b=>{const r=repById(b.dataset.id);if(!r||!await ask('Eliminare il reparto «'+r.nome+'»?','Le persone e i loro turni restano, senza questo reparto.','Elimina',true))return;S.reparti=S.reparti.filter(x=>x.id!==r.id);S.persone.forEach(p=>p.reparti=(p.reparti||[]).filter(x=>x!==r.id));if(U.rep===r.id)U.rep='all';save();render()},
+  // codici
+  cAdd:()=>{S.codici.push(Object.assign(mkCode(''),{k:'',label:''}));save();renderMain()},
+  codeDel:async b=>{const c=codeById(b.dataset.id);if(!c)return;let used=0;for(const p in S.turni)for(const k in S.turni[p])if(S.turni[p][k]===c.id)used++;
+    if(!await ask(`Eliminare il codice «${c.k||'senza sigla'}»?`,used?`Verranno svuotate ${used} celle che lo usano.`:'Non è usato in nessuna cella.','Elimina',true))return;
+    for(const p in S.turni)for(const k in S.turni[p])if(S.turni[p][k]===c.id)delete S.turni[p][k];
+    S.codici=S.codici.filter(x=>x.id!==c.id);S.rotazioni.forEach(r=>r.seq=r.seq.filter(id=>id!==c.id));S.reparti.forEach(r=>{if(r.minimi)delete r.minimi[c.id]});save();renderMain()},
+  // wizard
+  wNext:()=>{const W=U.wiz;if(!wizCanGo(W.step+1))return;W.step=Math.min(4,W.step+1);renderWizard()},
+  wPrev:()=>{U.wiz.step=Math.max(0,U.wiz.step-1);renderWizard()},
+  wGo:b=>{const i=+b.dataset.i;if(i>U.wiz.step&&!wizCanGo(i))return;U.wiz.step=i;renderWizard()},
+  wRep:b=>{const W=U.wiz,n=b.dataset.n;W.sel=W.sel.includes(n)?W.sel.filter(x=>x!==n):W.sel.concat(n);renderWizard()},
+  wAddRep:()=>{const W=U.wiz,el=$('#wNewRep'),n=(el?el.value:'').trim();if(!n)return;if(!W.sel.some(x=>x.toLowerCase()===n.toLowerCase()))W.sel.push(n);W.newRep='';renderWizard();setTimeout(()=>{const e=$('#wNewRep');if(e)e.focus()},20)},
+  wModel:b=>{const W=U.wiz,i=+b.dataset.i;W.model=i;W.codes=MODELS[i].keys.concat(ABS).map(mkCode);W.seq=MODELS[i].seq;renderWizard()},
+  wResetCodes:()=>{const W=U.wiz;W.codes=MODELS[W.model].keys.concat(ABS).map(mkCode);W.seq=MODELS[W.model].seq;renderWizard()},
+  wcodeAdd:()=>{U.wiz.codes.push(Object.assign(mkCode(''),{k:'',label:''}));renderWizard()},
+  wcodeDel:b=>{const W=U.wiz;W.codes=W.codes.filter(c=>c.id!==b.dataset.id);renderWizard()},
+  wTab:b=>{U.wiz.tab=+b.dataset.i;renderWizard()},
+  wFinish:b=>wizFinish(b.dataset.rot==='1')
+};
+function movePerson(id,dir){const ps=S.persone.filter(p=>U.rep==='all'||(p.reparti||[]).includes(U.rep));const i=ps.findIndex(p=>p.id===id),j=i+dir;if(j<0||j>=ps.length)return;
+  const a=persIdx(ps[i].id),b=persIdx(ps[j].id);[S.persone[a],S.persone[b]]=[S.persone[b],S.persone[a]];save();render()}
+function editCode(list,el,isWiz){const c=list.find(x=>x.id===el.dataset.id);if(!c)return;const f=el.dataset.f;let v=el.value;
+  if(f==='k'){v=v.trim().toUpperCase().slice(0,4);if(v&&list.some(x=>x!==c&&x.k.toUpperCase()===v)){toast('Sigla già usata da un altro codice');el.value=c.k;return}}
+  if(f==='ore')v=+v||0;
+  c[f]=v;if(!isWiz)save();
+  isWiz?renderWizard():renderMain()}
+const CH={
+  rotName:el=>{const r=S.rotazioni.find(x=>x.id===el.dataset.id);r.nome=el.value.trim()||'Rotazione';save();renderMain()},
+  rotSeq:el=>{const r=S.rotazioni.find(x=>x.id===el.dataset.id);const p=parseSeq(el.value);if(p.bad.length)toast('Codici sconosciuti ignorati: '+p.bad.join(', '));if(p.ids.length)r.seq=p.ids;save();renderMain()},
+  rRep:el=>{U.rot.rep=el.value;U.rot.pids=null;U.rot.shift=null;renderMain()},
+  rRot:el=>{U.rot.rotId=el.value;U.rot.shift=null;renderMain()},
+  rDal:el=>{U.rot.dal=el.value;renderMain()},rAl:el=>{U.rot.al=el.value;renderMain()},
+  rShift:el=>{U.rot.shift=Math.max(0,parseInt(el.value)||0);renderMain()},
+  rMode:el=>{U.rot.mode=el.value;renderMain()},
+  pNome:el=>{const p=S.persone[persIdx(el.dataset.id)];p.nome=el.value.trim()||p.nome;save();renderSide()},
+  pNum:el=>{const p=S.persone[persIdx(el.dataset.id)];p[el.dataset.f]=parseFloat(String(el.value).replace(',','.'))||0;save()},
+  pAtt:el=>{const p=S.persone[persIdx(el.dataset.id)];p.attivo=el.checked;save();renderSide()},
+  rNome:el=>{const r=repById(el.dataset.id);r.nome=el.value.trim()||r.nome;save();renderSide()},
+  rColor:el=>{const r=repById(el.dataset.id);r.colore=el.value;save();renderSide()},
+  rMin:el=>{const r=repById(el.dataset.id);(r.minimi=r.minimi||{})[el.dataset.c]=Math.max(0,parseInt(el.value)||0);save()},
+  code:el=>editCode(S.codici,el,false),
+  wcode:el=>editCode(U.wiz.codes,el,true),
+  wOrg:el=>{U.wiz.org=el.value},
+  wPeople:el=>{U.wiz.people[el.dataset.n]=el.value},
+  wSeq:el=>{U.wiz.seq=el.value;renderWizard()},
+  wStart:el=>{U.wiz.start=el.value},
+  sOrg:el=>{S.org=el.value.trim();save();renderSide()},
+  sAnno:el=>{S.annoSaldi=parseInt(el.value)||NOW.getFullYear();save()},
+  sPatr:el=>{const m=el.value.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})$/);S.patrono=m?pad(m[2])+'-'+pad(m[1]):'';for(const k in HC)delete HC[k];if(el.value.trim()&&!m)toast('Scrivi la data come giorno/mese, es. 24/06');save()}
+};
+for(const k in HC)delete HC[k];
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(!b){if(!e.target.closest('#pop'))closePop();return}
+  if(b.disabled)return;const f=ACT[b.dataset.act];if(f)f(b,e);
+});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-ch]');if(el&&CH[el.dataset.ch])CH[el.dataset.ch](el,e)});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&(el.dataset.ch==='wPeople'||el.dataset.ch==='wOrg'))CH[el.dataset.ch](el,e);if(el.id==='wNewRep'&&U.wiz)U.wiz.newRep=el.value});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='wNewRep'&&e.key==='Enter'){e.preventDefault();ACT.wAddRep();return}
+  if(!$('#mback').hidden)return;
+  if(!S.setupDone||U.view!=='turni'||!U.sel)return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(k==='Escape'){closePop();return}
+  if(k==='ArrowRight'){e.preventDefault();moveSel(1,0)}else if(k==='ArrowLeft'){e.preventDefault();moveSel(-1,0)}
+  else if(k==='ArrowDown'){e.preventDefault();moveSel(0,1)}else if(k==='ArrowUp'){e.preventDefault();moveSel(0,-1)}
+  else if(k==='Delete'||k==='Backspace'){e.preventDefault();applyKey(null)}
+  else if(/^[a-zA-Z0-9]$/.test(k)){e.preventDefault();U.buf+=k.toUpperCase();clearTimeout(U.bufT);
+    const exact=codeByK(U.buf),longer=S.codici.some(c=>c.k.toUpperCase().startsWith(U.buf)&&c.k.toUpperCase()!==U.buf);
+    const fin=()=>{const c=codeByK(U.buf);U.buf='';if(c)applyKey(c.id);else toast('Nessun codice con questa sigla')};
+    if(exact&&!longer)fin();else if(!longer&&!exact){U.buf='';toast('Nessun codice con questa sigla')}else U.bufT=setTimeout(fin,700)}
+});
+$('#fileIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());
+    if(!d||!Array.isArray(d.persone)||!Array.isArray(d.codici)||!Array.isArray(d.reparti)||typeof d.turni!=='object')throw new Error('formato');
+    if(S.setupDone&&!await ask('Aprire questo backup?',`«${f.name}» sostituisce tutti i dati attuali su questo PC.`,'Apri backup',true))return;
+    delete d.app;S=Object.assign(blank(),d,{setupDone:true});for(const k in HC)delete HC[k];U.wiz=null;U.rep='all';U.view='turni';save();render();toast('Backup aperto')
+  }catch(err){dlg({title:'File non valido',text:'Questo file non è un backup di InTurno.',noCancel:true})}
+});
+window.addEventListener('resize',closePop);
+document.addEventListener('scroll',closePop,true);
+
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+render();
+</script>
+</body>
+</html>
