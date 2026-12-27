@@ -43,6 +43,11 @@ label.f{display:block}label.f>span{display:block;font-size:12px;font-weight:700;
 .iconbtn.del{color:var(--bad)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#151a26;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;transition:.25s;pointer-events:none;z-index:50;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px}
+.toast button{border:0;background:transparent;color:#a5b4fc;font-weight:800;padding:2px 4px;cursor:pointer}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.erasing .g td.c{cursor:cell}
+.erasing .g td.c:hover{outline:2px dashed var(--bad);outline-offset:-2px}
 [hidden]{display:none!important}
 .mback{position:fixed;inset:0;background:rgba(15,18,24,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:20px;width:min(460px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
@@ -166,7 +171,7 @@ const MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Ag
 const GG=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
 const NOW=new Date(),TODAY=ymd(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
 function ink(h){const n=parseInt((h||'#cccccc').replace('#','').padEnd(6,'c').slice(0,6),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150?'#151a26':'#ffffff'}
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
+function toast(t,undo){const el=$('#toast');el.textContent=t;el.classList.toggle('act',!!undo);if(undo){const b=document.createElement('button');b.textContent='Annulla';b.onclick=()=>{undo();el.classList.remove('on','act')};el.appendChild(b)}el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on','act'),undo?6000:2600)}
 const IN_FRAME=window.top!==window;
 function dlg(o){return new Promise(res=>{const b=$('#mback');$('#mTitle').textContent=o.title||'';$('#mText').textContent=o.text||'';
   const inp=$('#mInput'),ar=$('#mArea');inp.hidden=!o.input;ar.hidden=!o.area;inp.value=o.value||'';ar.value=o.area||'';ar.readOnly=!!o.readOnly;if(o.placeholder){inp.placeholder=o.placeholder;ar.placeholder=o.placeholder}
@@ -267,7 +272,7 @@ function vTurni(){
   const y=U.y,m=U.m,days=monthDays(y,m),ps=visPersons();
   const head=`<div class="head noprint"><div class="t"><small>${esc(repTitle())}</small><h1>${MESI[m]} ${y}</h1></div>
    <div class="seg"><button data-act="mPrev" aria-label="Mese precedente">‹</button><button data-act="mToday">Oggi</button><button data-act="mNext" aria-label="Mese successivo">›</button></div>
-   <button class="btn" data-act="print">Stampa</button><button class="btn" data-act="csv">Esporta per Excel</button>
+   <button class="btn${U.erase?' on':''}" data-act="erase" aria-pressed="${U.erase?'true':'false'}" title="Clicca o trascina sulle celle per svuotarle">${U.erase?'Gomma attiva · Fine':'Gomma'}</button><button class="btn" data-act="print">Stampa</button><button class="btn" data-act="csv">Esporta per Excel</button>
    <button class="btn pri" data-act="view" data-v="rotazioni">Applica rotazione…</button></div>
    <h1 class="printonly" style="display:none">${esc(repTitle())} · ${MESI[m]} ${y}</h1>`;
   if(!ps.length)return head+`<div class="card empty">Nessuna persona ${U.rep==='all'?'inserita':'in questo reparto'}.<br><br><button class="btn pri" data-act="view" data-v="personale">Aggiungi persone</button></div>`;
@@ -289,7 +294,7 @@ function vTurni(){
     <div class="stat"><span>Celle vuote nel mese</span><b>${empty}</b></div></div>
    <div class="gw"><table class="g"><thead>${thead}</thead><tbody>${body}${cov}</tbody></table></div>
    <div class="legend">${legend}</div>
-   <div class="small muted noprint">Clicca una cella per scegliere il turno. Con una cella selezionata puoi anche scrivere il codice dalla tastiera, usare le frecce e Canc per svuotare.${U.rep==='all'?' Scegli un reparto a sinistra per vedere la copertura.':''}</div>`;
+   <div class="small muted noprint">${U.erase?'<b>Gomma attiva:</b> clicca o trascina sulle celle per svuotarle. Premi «Fine» o Esc per tornare normale.':'Clicca una cella per scegliere il turno. Per svuotare: clic destro sulla cella, oppure Canc, oppure la Gomma per svuotarne tante trascinando. Ctrl+Z annulla.'}${U.rep==='all'?' Scegli un reparto a sinistra per vedere la copertura.':''}</div>`;
 }
 function openPop(td){
   const pid=td.dataset.p,k=td.dataset.k,p=S.persone.find(x=>x.id===pid);
@@ -305,7 +310,12 @@ function moveSel(dx,dy){if(!U.sel)return;const ps=visPersons();const pi=ps.findI
   let np=Math.min(ps.length-1,Math.max(0,pi+dy)),nd=di+dx;
   if(nd<0||nd>=days.length){return}
   U.sel={pid:ps[np].id,k:days[nd].k};closePop();renderMain()}
-function applyKey(cid){if(!U.sel)return;setCell(U.sel.pid,U.sel.k,cid);save();moveSel(1,0);renderMain()}
+function applyKey(cid){if(!U.sel)return;const prev=cell(U.sel.pid,U.sel.k);if(prev!==cid)pushUndo([[U.sel.pid,U.sel.k,prev]]);setCell(U.sel.pid,U.sel.k,cid);save();moveSel(1,0);renderMain();if(!cid&&prev)toast('Cella svuotata',undoLast)}
+const UNDO=[];
+function pushUndo(list){if(list.length){UNDO.push(list);if(UNDO.length>50)UNDO.shift()}}
+function undoLast(){const l=UNDO.pop();if(!l){toast('Niente da annullare');return}l.forEach(([p,k,c])=>setCell(p,k,c));save();closePop();renderMain();toast('Modifica annullata')}
+function clearCell(pid,k,quiet){const prev=cell(pid,k);if(!prev)return null;setCell(pid,k,null);if(!quiet){pushUndo([[pid,k,prev]]);save();renderMain();toast('Cella svuotata',undoLast)}return prev}
+let DRAG=null;
 function csvExport(){
   const days=monthDays(U.y,U.m),ps=visPersons();
   const rows=[['Nome'].concat(days.map(d=>GG[d.wd]+' '+d.d))].concat(ps.map(p=>[p.nome].concat(days.map(d=>{const c=codeById(cell(p.id,d.k));return c?c.k:''}))));
@@ -456,7 +466,7 @@ function vImpostazioni(){
     <div class="muted">Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.</div>
     <div><button class="btn danger" data-act="reset">Cancella tutto…</button></div>
   </div>
-  <div class="small muted">InTurno · versione 1.0</div>`;
+  <div class="small muted">InTurno · versione 1.0.1</div>`;
 }
 
 /* ================= PRIMO AVVIO ================= */
@@ -535,15 +545,16 @@ function wizFinish(withRot){
 function persIdx(id){return S.persone.findIndex(p=>p.id===id)}
 const ACT={
   rep:b=>{U.rep=b.dataset.id;U.sel=null;U.rot=null;render()},
-  view:(b,e)=>{e.preventDefault();U.view=b.dataset.v;U.sel=null;if(b.dataset.v==='rotazioni')U.rot=null;render()},
+  view:(b,e)=>{e.preventDefault();U.view=b.dataset.v;U.sel=null;U.erase=false;document.body.classList.remove('erasing');if(b.dataset.v==='rotazioni')U.rot=null;render()},
   mPrev:()=>{if(--U.m<0){U.m=11;U.y--}U.sel=null;renderMain()},
   mNext:()=>{if(++U.m>11){U.m=0;U.y++}U.sel=null;renderMain()},
   mToday:()=>{U.y=NOW.getFullYear();U.m=NOW.getMonth();renderMain()},
   yPrev:()=>{U.y--;renderMain()},yNext:()=>{U.y++;renderMain()},
   print:()=>{if(IN_FRAME){toast('La stampa funziona nell\'app installata');return}const h=document.querySelector('.printonly');if(h)h.style.display='';window.print();if(h)h.style.display='none'},
   csv:csvExport,
-  cell:b=>openPop(b),
-  pick:b=>{if(!U.sel)return;setCell(U.sel.pid,U.sel.k,b.dataset.c||null);save();closePop();renderMain()},
+  cell:b=>{if(U.erase)return;openPop(b)},
+  erase:()=>{U.erase=!U.erase;U.sel=null;closePop();renderMain();document.body.classList.toggle('erasing',U.erase)},
+  pick:b=>{if(!U.sel)return;const prev=cell(U.sel.pid,U.sel.k),nc=b.dataset.c||null;if(prev!==nc)pushUndo([[U.sel.pid,U.sel.k,prev]]);setCell(U.sel.pid,U.sel.k,nc);save();closePop();renderMain();if(!nc&&prev)toast('Cella svuotata',undoLast)},
   closePop:()=>closePop(),
   backup:()=>{S.lastBackup=Date.now();const d=new Date();download(`InTurno backup ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`,JSON.stringify(Object.assign({app:'InTurno'},S),null,1),'application/json');save();renderSaveBox();toast('Backup scaricato: conservalo in un posto sicuro')},
   import:()=>{$('#fileIn').value='';$('#fileIn').click()},
@@ -614,6 +625,10 @@ const CH={
 };
 for(const k in HC)delete HC[k];
 
+document.addEventListener('contextmenu',e=>{const td=e.target.closest('.g td.c');if(!td)return;e.preventDefault();closePop();clearCell(td.dataset.p,td.dataset.k)});
+document.addEventListener('mousedown',e=>{if(!U.erase||e.button!==0)return;const td=e.target.closest('.g td.c');if(!td)return;e.preventDefault();DRAG=[];const p=clearCell(td.dataset.p,td.dataset.k,true);if(p)DRAG.push([td.dataset.p,td.dataset.k,p]);td.innerHTML=''});
+document.addEventListener('mouseover',e=>{if(!DRAG)return;const td=e.target.closest('.g td.c');if(!td)return;const p=clearCell(td.dataset.p,td.dataset.k,true);if(p){DRAG.push([td.dataset.p,td.dataset.k,p]);td.innerHTML=''}});
+document.addEventListener('mouseup',()=>{if(!DRAG)return;const l=DRAG;DRAG=null;if(l.length){pushUndo(l);save();renderMain();toast(l.length===1?'Cella svuotata':l.length+' celle svuotate',undoLast)}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');
   if(!b){if(!e.target.closest('#pop'))closePop();return}
@@ -624,6 +639,8 @@ document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&(el.datas
 document.addEventListener('keydown',e=>{
   if(e.target.id==='wNewRep'&&e.key==='Enter'){e.preventDefault();ACT.wAddRep();return}
   if(!$('#mback').hidden)return;
+  if(S.setupDone&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){e.preventDefault();undoLast();return}
+  if(U.erase&&e.key==='Escape'){ACT.erase();return}
   if(!S.setupDone||U.view!=='turni'||!U.sel)return;
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
