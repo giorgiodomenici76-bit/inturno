@@ -416,7 +416,7 @@ function rotPlan(rot,from,to,opt){
       for(const k in t)if(k<from&&k>=lim&&h[t[k]]!==undefined)h[t[k]]++;const tot=Object.values(h).reduce((a,b)=>a+b,0);pref[pid]={};fillIds.forEach(id=>pref[pid][id]=h[id]/tot)});
     const nC=fillIds.length;
     for(const k of days){
-      const team=pids.filter(pid=>{const pt=rotPattern(rot,pid,k);return pt&&pt.fill&&pt.cell===''&&free(pid,k)});if(!team.length)continue;
+      const team=pids.filter(pid=>{const pt=rotPattern(rot,pid,k);return pt&&pt.fill&&(pt.cell===''||(opt.rest&&RC&&pt.cell===RC.id))&&free(pid,k)});if(!team.length)continue;
       const have={};fillIds.forEach(id=>have[id]=countOn(id,k));
       const cost=(pid,id)=>{const c=codeById(id),pk=addD(k,-1),nk=addD(k,1),pv=codeById(get(pid,pk)),nx=codeById(get(pid,nk));let s=0;
         const g1=gapH(pv,pk,c,k),g2=gapH(c,k,nx,nk);if(g1!==null&&g1<11)s+=8;if(g2!==null&&g2<11)s+=8;
@@ -429,7 +429,8 @@ function rotPlan(rot,from,to,opt){
       if(Math.pow(nC,team.length)<=4096){const a=Array(team.length).fill(0);const rec=i=>{if(i===team.length){const v=score(a);if(best===null||v<best){best=v;bestA=a.slice()}return}for(let c=0;c<nC;c++){a[i]=c;rec(i+1)}};rec(0)}
       else{bestA=C.map(row=>row.indexOf(Math.min(...row)));let improved=true,cur=score(bestA);
         while(improved){improved=false;for(let i=0;i<bestA.length;i++)for(let c=0;c<nC;c++){if(c===bestA[i])continue;const o=bestA[i];bestA[i]=c;const v=score(bestA);if(v<cur-1e-9){cur=v;improved=true}else bestA[i]=o}}}
-      team.forEach((pid,i)=>{const id=fillIds[bestA[i]];put(pid,k,id);cnt[pid][id]++});
+      team.forEach((pid,i)=>{const id=fillIds[bestA[i]];put(pid,k,id);cnt[pid][id]++;
+        if(isNight(codeById(id))){const nk=addD(k,1);if(free(pid,nk)){const sm=S.codici.find(c=>c.type==='riposo'&&c.k.toUpperCase()==='S')||RC;if(sm)put(pid,nk,sm.id)}}});
     }
   }
   for(const pid in gen)for(const k in gen[pid]){st.tot++;const c=gen[pid][k];st.byCode[c]=(st.byCode[c]||0)+1}
@@ -529,7 +530,7 @@ function pvBar(){const p=U.preview;if(!p)return'';const s=p.st;
 function saldiOf(p,y){
   let ferieUsed=0,rolUsed=0;const t=S.turni[p.id]||{};
   for(const k in t){if(k.slice(0,4)!==String(y))continue;const c=codeById(t[k]);if(!c)continue;if(c.scala==='ferie')ferieUsed++;else if(c.scala==='rol')rolUsed+=(+c.ore||0)}
-  const mesi=y<NOW.getFullYear()?12:y>NOW.getFullYear()?0:NOW.getMonth()+1;
+  const mesi=y!==NOW.getFullYear()?12:NOW.getMonth()+1;
   const base=+S.annoSaldi;let fIni=0,rIni=0;
   if(y===base){fIni=+p.ferieIni||0;rIni=+p.rolIni||0}
   else if(y>base&&y-base<30){const pr=saldiOf(p,y-1);fIni=pr.fIni+(+p.ferieAnno||0)-pr.ferieUsed;rIni=pr.rIni+(+p.rolAnno||0)-pr.rolUsed}
@@ -543,9 +544,9 @@ function vSaldi(){
      <td style="border-left:2px solid var(--line2)">${fmt(s.rIni)}</td><td>${fmt(s.rMat)}</td><td>${fmt(s.rolUsed)}</td><td><b>${n(s.rSal)}</b></td></tr>`}).join('');
   return `<div class="head"><div class="t"><small>${esc(repTitle())}</small><h1>Saldi ferie e ROL · ${y}</h1></div>
    <div class="seg"><button data-act="yPrev" aria-label="Anno precedente">‹</button><button data-act="yNext" aria-label="Anno successivo">›</button></div></div>
-  <div class="tblw"><table class="tbl"><thead><tr><th>Nome</th><th>Ferie a inizio anno (gg)</th><th>Maturate</th><th>Usate e pianificate</th><th>Saldo</th><th style="border-left:2px solid var(--line2)">ROL a inizio anno (h)</th><th>Maturati</th><th>Usati e pianificati</th><th>Saldo</th></tr></thead>
+  <div class="tblw"><table class="tbl"><thead><tr><th>Nome</th><th>Ferie a inizio anno (gg)</th><th>${y>NOW.getFullYear()?'Maturate (previsione anno)':y<NOW.getFullYear()?'Maturate':'Maturate a oggi'}</th><th>Usate e pianificate</th><th>Saldo</th><th style="border-left:2px solid var(--line2)">ROL a inizio anno (h)</th><th>${y>NOW.getFullYear()?'Maturati (previsione)':y<NOW.getFullYear()?'Maturati':'Maturati a oggi'}</th><th>Usati e pianificati</th><th>Saldo</th></tr></thead>
   <tbody>${rows||'<tr><td colspan="9" class="muted">Nessuna persona.</td></tr>'}</tbody></table></div>
-  <div class="card small muted">Come si calcola: residuo a inizio anno (per il ${S.annoSaldi} è quello inserito in Personale, per gli anni dopo è il saldo dell'anno precedente con la quota annua intera) + maturato in proporzione ai mesi trascorsi (${saldiOf({},y).mesi}/12 della quota annua) − giorni e ore dei codici che scalano dai saldi in tutto l'anno, compresi quelli già pianificati. Residui e quote annue si impostano in <a href="#" data-act="view" data-v="personale">Personale</a>; quali codici scalano, e quante ore, in <a href="#" data-act="view" data-v="codici">Codici turno</a>.</div>`;
+  <div class="card small muted">Come si calcola: residuo a inizio anno (per il ${S.annoSaldi} è quello inserito in Personale, per gli anni dopo è il saldo dell'anno precedente con la quota annua intera) + maturato (${y>NOW.getFullYear()?'per un anno futuro: tutta la quota annua, come previsione':y<NOW.getFullYear()?'tutta la quota annua':'in proporzione ai mesi trascorsi, '+saldiOf({},y).mesi+'/12 della quota annua'}) − giorni e ore dei codici che scalano dai saldi in tutto l'anno, compresi quelli già pianificati. Residui e quote annue si impostano in <a href="#" data-act="view" data-v="personale">Personale</a>; quali codici scalano, e quante ore, in <a href="#" data-act="view" data-v="codici">Codici turno</a>.</div>`;
 }
 
 /* ================= PERSONALE ================= */
