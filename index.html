@@ -400,7 +400,8 @@ const EN={
   'nome@esempio.it':'name@example.com',
   'Salva':'Save',
   'Scrivi il nome.':'Enter a name.',
-  'Cellulare non valido. Per un numero non italiano scrivi anche il prefisso, per esempio +41.':'Invalid mobile number. Include the country code, for example +44.',
+  'Cellulare non valido. Scrivi anche il prefisso, per esempio +39.':'Invalid mobile number. Include the country code, for example +44.',
+  'Cellulare non valido. Per un numero non italiano scrivi anche il prefisso, per esempio +41.':'Invalid mobile number. For a non-Italian number include the country code, for example +44.',
   'Indirizzo email non valido.':'Invalid email address.',
   'Scheda salvata':'Details saved',
   'Assente':'Absent',
@@ -426,7 +427,7 @@ const EN={
   'Colore reparto':'Department colour',
   'Nome reparto':'Department name',
   'Elimina reparto':'Delete department',
-  'persone attive':'active people',
+  'persone attive':'active staff',
   'Minimi di copertura al giorno':'Minimum coverage per day',
   'almeno':'at least',
   'Minimo':'Minimum',
@@ -659,7 +660,7 @@ const ABS=['F','ROL','MAL','104'];
 const REP_COLORS=['#4f46e5','#0d9488','#db2777','#ea580c','#2563eb','#65a30d','#9333ea','#0891b2'];
 const SUGG=[tt('Pronto soccorso'),tt('Medicina'),tt('Chirurgia'),tt('Pediatria'),tt('Cassa'),tt('Magazzino'),'Reception',tt('Produzione')];
 function mkCode(k){const b=BASE[k]||{label:'',color:'#e9d5ff',from:'',to:'',type:'turno'};return{id:uid(),k:LANG==='en'&&SIGLE_EN[k]||k,label:b.label,color:b.color,from:b.from,to:b.to,type:b.type,scala:b.scala||'',ore:b.ore||8}}
-function blank(){return{v:1,org:'',setupDone:false,reparti:[],codici:[],persone:[],turni:{},rotazioni:[],annoSaldi:NOW.getFullYear(),patrono:'',festivi:LANG==='it'?'it':'no',lastBackup:null,createdAt:Date.now()}}
+function blank(){return{v:1,org:'',setupDone:false,reparti:[],codici:[],persone:[],turni:{},rotazioni:[],annoSaldi:NOW.getFullYear(),patrono:'',festivi:LANG==='it'?'it':'no',tel39:LANG==='it',lastBackup:null,createdAt:Date.now()}}
 
 let S=null;
 try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
@@ -768,7 +769,9 @@ let DRAG=null;
 function csvExport(){
   const days=monthDays(U.y,U.m),ps=visPersons();
   const rows=[[tt('Nome')].concat(days.map(d=>GG[d.wd]+' '+d.d))].concat(ps.map(p=>[p.nome].concat(days.map(d=>{const c=codeById(cell(p.id,d.k));return c?c.k:''}))));
-  const txt='\ufeff'+rows.map(r=>r.map(v=>/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(';')).join('\r\n');
+  // Excel separa le colonne con «;» dove i decimali hanno la virgola (Italia), con «,» altrove
+  const sep=LANG==='it'||(1.5).toLocaleString(navigator.language).includes(',')?';':',';
+  const txt='\ufeff'+rows.map(r=>r.map(v=>/[;,"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(sep)).join('\r\n');
   download(`InTurno ${repTitle()} ${MESI[U.m]} ${U.y}.csv`,txt,'text/csv;charset=utf-8');if(!IN_FRAME)toast(tt('File per Excel scaricato'))}
 
 /* ================= ROTAZIONI ================= */
@@ -1010,7 +1013,7 @@ function apriScheda(id){const p=S.persone[persIdx(id)];if(!p)return;closePop();U
   const reps=(p.reparti||[]).map(x=>(repById(x)||{}).nome).filter(Boolean).join(', ');
   $('#sForm').innerHTML=`<h3 id="sTitle">${tt('Scheda di')} ${esc(p.nome)}</h3><div class="small muted">${esc(reps||tt('Nessun reparto'))}</div>
     <label class="f"><span>${tt('Nome')}</span><input class="in" id="sNome" value="${esc(p.nome)}"></label>
-    <label class="f"><span>${tt('Cellulare (per WhatsApp)')}</span><input class="in" id="sCell" type="tel" value="${esc(p.cell)}" placeholder="${LANG==='it'?'333 1234567':'+44 7700 900123'}"></label>
+    <label class="f"><span>${tt('Cellulare (per WhatsApp)')}</span><input class="in" id="sCell" type="tel" value="${esc(p.cell)}" placeholder="${S.tel39===false?(LANG==='it'?'+39 333 1234567':'+44 7700 900123'):'333 1234567'}"></label>
     <label class="f"><span>Email</span><input class="in" id="sEmail" type="email" value="${esc(p.email)}" placeholder="${tt('nome@esempio.it')}"></label>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">${SCH_NUM.map(([f,l,d])=>`<label class="f"><span>${l}</span><input class="in" type="number" step="0.5" id="s_${f}" value="${p[f]??d}"></label>`).join('')}</div>
     <div id="sErr" class="small" role="alert" style="color:var(--bad);font-weight:700" hidden></div>
@@ -1021,7 +1024,7 @@ function salvaScheda(){const p=S.persone[persIdx(U.scheda)];if(!p){chiudiScheda(
   const nome=$('#sNome').value.trim(),cell=$('#sCell').value.trim(),email=$('#sEmail').value.trim();
   const err=(t,id)=>{const e=$('#sErr');e.textContent=t;e.hidden=false;$(id).focus()};
   if(!nome)return err(tt('Scrivi il nome.'),'#sNome');
-  if(cell&&!telIntl(cell))return err(tt('Cellulare non valido. Per un numero non italiano scrivi anche il prefisso, per esempio +41.'),'#sCell');
+  if(cell&&!telIntl(cell))return err(S.tel39===false?tt('Cellulare non valido. Scrivi anche il prefisso, per esempio +39.'):tt('Cellulare non valido. Per un numero non italiano scrivi anche il prefisso, per esempio +41.'),'#sCell');
   if(email&&!emailOk(email))return err(tt('Indirizzo email non valido.'),'#sEmail');
   Object.assign(p,{nome,cell,email});SCH_NUM.forEach(([f])=>{p[f]=parseFloat($('#s_'+f).value)||0});
   save();chiudiScheda();render();toast(tt('Scheda salvata'))}
@@ -1030,9 +1033,11 @@ function salvaScheda(){const p=S.persone[persIdx(U.scheda)];if(!p){chiudiScheda(
    Nessun server: si apre WhatsApp o il programma di posta con il messaggio pronto, e l'invio lo conferma chi usa l'app. */
 const MAIL_MAX=2000; // oltre circa 2048 caratteri Windows non apre il collegamento mailto
 const emailOk=t=>/^[^\s@,;:<>()"?&]+@[^\s@,;:<>()"?&]+\.[^\s@,;:<>()"?&.]+$/.test(t||'');
-/* Numero in formato internazionale, solo cifre; senza prefisso si accettano solo i cellulari italiani. */
+/* Numero in formato internazionale, solo cifre. Senza prefisso si accettano solo i cellulari italiani, e solo se i dati
+   sono nati in italiano (S.tel39; nei dati vecchi manca e vale sì): altrove 312 555 1234 è un numero di un altro paese. */
 function telIntl(t){t=String(t||'').trim();if(!t||/[^\d\s+().\/-]/.test(t))return'';let d=t.replace(/\D/g,'');
   if(/^\(?\s*(\+|00)/.test(t)){d=d.replace(/^00/,'');return /^[1-9]\d{7,14}$/.test(d)?d:''}
+  if(S.tel39===false)return'';
   if(/^3\d{8,9}$/.test(d))return'39'+d;return /^393\d{8,9}$/.test(d)?d:''}
 const invMese=()=>U.y+'-'+pad(U.m+1);
 function hashT(t){let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)}

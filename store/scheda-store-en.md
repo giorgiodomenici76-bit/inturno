@@ -1,7 +1,10 @@
 # InTurno · Microsoft Store listing in English
 
-Partner Center → InTurno → new submission → **Store listings → Add/remove languages → English**.
-The package stays the same; prices, age rating and package are not changed.
+**Prima**: la 1.1.1 deve essere uscita dalla certificazione e la versione inglese dell'app deve essere online sul sito.
+
+Partner Center → InTurno → nuovo invio → **Schede dello Store → Lingue aggiuntive → Gestisci lingue aggiuntive → Inglese**
+(il pacchetto è registrato solo in italiano, quindi l'inglese sta tra le lingue aggiuntive). Pacchetto, prezzo ed età non cambiano.
+Nelle note per la certificazione va incollato il testo aggiornato in fondo a questo file.
 
 ## Short description
 Plan work shifts for one or more departments: monthly grid, rotations, minimum coverage, holiday and time-off balances. No account: your data stays on your PC.
@@ -27,7 +30,8 @@ Your data stays on your computer, except for the shifts you choose to send: no a
 shifts, shift planner, rota, roster, staff schedule, rotation, holiday
 
 ## Privacy policy
-<https://giorgiodomenici76-bit.github.io/inturno/privacy-en.html>
+Non si cambia: l'indirizzo è uno solo, in **Proprietà**, e resta `privacy.html`, che in alto ha il collegamento alla versione inglese
+(<https://giorgiodomenici76-bit.github.io/inturno/privacy-en.html>).
 
 ## Screenshots (`store/screenshot-en`, made-up names)
 1. `1-turni.png`: The month at a glance, with coverage for every shift
@@ -39,3 +43,6 @@ shifts, shift planner, rota, roster, staff schedule, rotation, holiday
 
 ## What's new
 Now available in English.
+
+## Notes for certification
+> The app is a PWA for planning work shifts. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links); nothing is sent automatically. To test it, click "Start from scratch" ("Inizia da zero" in Italian) on the first screen, pick a department, add a few names (one per line) and finish the wizard.
