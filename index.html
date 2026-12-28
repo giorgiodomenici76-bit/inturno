@@ -300,9 +300,9 @@ function vTurni(){
   let body='';
   body=ps.map(rowHtml).join('');
   // copertura
-  let under=0,cov='';
+  let under=0,cov='';const lowDays=new Set();
   if(U.rep!=='all'){const r=repById(U.rep);const mins=Object.entries(r.minimi||{}).filter(([id,n])=>n>0&&codeById(id));
-    cov=mins.map(([id,n])=>{const c=codeById(id);return `<tr class="cov"><td class="nm">${esc(c.k)} · minimo ${n}</td>${days.map(d=>{const v=ps.filter(p=>(cell(p.id,d.k)||(U.preview&&U.preview.gen[p.id]&&U.preview.gen[p.id][d.k]))===id).length;const low=v<n;if(low)under++;return `<td class="${low?'low':''}">${v}</td>`}).join('')}</tr>`}).join('');}
+    cov=mins.map(([id,n])=>{const c=codeById(id);return `<tr class="cov"><td class="nm">${esc(c.k)} · minimo ${n}</td>${days.map(d=>{const v=ps.filter(p=>(cell(p.id,d.k)||(U.preview&&U.preview.gen[p.id]&&U.preview.gen[p.id][d.k]))===id).length;const low=v<n;if(low)lowDays.add(d.k);return `<td class="${low?'low':''}">${v}</td>`}).join('')}</tr>`}).join('');under=lowDays.size}
   const thead=`<tr><th class="nm">Nome</th>${days.map(d=>`<th class="${d.hol?'hol':d.we?'we':''}${d.k===TODAY?' td':''}">${GG[d.wd]}<b>${d.d}</b></th>`).join('')}</tr>`;
   const legend=S.codici.map(c=>`<span><i style="background:${esc(c.color)}"></i>${esc(c.k)} ${esc(c.label)}</span>`).join('');
   return head+`<div class="stats noprint"><div class="stat"><span>Persone</span><b>${ps.length}</b></div>
@@ -336,7 +336,7 @@ function csvExport(){
   const days=monthDays(U.y,U.m),ps=visPersons();
   const rows=[['Nome'].concat(days.map(d=>GG[d.wd]+' '+d.d))].concat(ps.map(p=>[p.nome].concat(days.map(d=>{const c=codeById(cell(p.id,d.k));return c?c.k:''}))));
   const txt='\ufeff'+rows.map(r=>r.map(v=>/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(';')).join('\r\n');
-  download(`InTurno ${repTitle()} ${MESI[U.m]} ${U.y}.csv`,txt,'text/csv;charset=utf-8');toast('File per Excel scaricato')}
+  download(`InTurno ${repTitle()} ${MESI[U.m]} ${U.y}.csv`,txt,'text/csv;charset=utf-8');if(!IN_FRAME)toast('File per Excel scaricato')}
 
 /* ================= ROTAZIONI ================= */
 /* Come nel turnario: tabella a settimane (W1…Wn × Lun–Dom) per persona, con versioni valide da una data.
@@ -621,7 +621,7 @@ function vImpostazioni(){
     <div class="muted">Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.</div>
     <div><button class="btn danger" data-act="reset">Cancella tutto…</button></div>
   </div>
-  <div class="small muted">InTurno · versione 1.1 · <a href="privacy.html" target="_blank" rel="noopener">Informativa privacy</a></div>`;
+  <div class="small muted">InTurno · versione 1.1 · <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}privacy.html" target="_blank" rel="noopener">Informativa privacy</a></div>`;
 }
 
 /* ================= PRIMO AVVIO ================= */
@@ -713,7 +713,7 @@ const ACT={
   erase:()=>{U.erase=!U.erase;U.sel=null;closePop();renderMain();document.body.classList.toggle('erasing',U.erase)},
   pick:b=>{if(!U.sel)return;const prev=cell(U.sel.pid,U.sel.k),nc=b.dataset.c||null;if(prev!==nc)pushUndo([[U.sel.pid,U.sel.k,prev]]);setCell(U.sel.pid,U.sel.k,nc);save();closePop();renderMain();if(!nc&&prev)toast('Cella svuotata',undoLast)},
   closePop:()=>closePop(),
-  backup:()=>{S.lastBackup=Date.now();const d=new Date();download(`InTurno backup ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`,JSON.stringify(Object.assign({app:'InTurno'},S),null,1),'application/json');save();renderSaveBox();toast('Backup scaricato: conservalo in un posto sicuro')},
+  backup:()=>{if(!IN_FRAME)S.lastBackup=Date.now();const d=new Date();download(`InTurno backup ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`,JSON.stringify(Object.assign({app:'InTurno'},S),null,1),'application/json');if(IN_FRAME)return;save();renderSaveBox();toast('Backup scaricato: conservalo in un posto sicuro')},
   import:()=>{$('#fileIn').value='';$('#fileIn').click()},
   reset:async()=>{const t=await dlg({title:'Cancellare tutti i dati?',text:'Reparti, persone, codici e turni verranno eliminati da questo PC. Per confermare scrivi CANCELLA.',input:true,placeholder:'CANCELLA',ok:'Cancella tutto',danger:true});if(t&&t.trim().toUpperCase()==='CANCELLA'){S=blank();try{localStorage.removeItem(KEY)}catch(e){}U.wiz=null;U.rep='all';U.view='turni';render();toast('Dati cancellati')}},
   // rotazioni
