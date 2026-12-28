@@ -10,7 +10,7 @@ riportarlo identico, altrimenti il caricamento viene rifiutato. Nella scheda del
 - Gratuita, visibilità pubblica. Categoria: **Produttività**.
 - Privacy: <https://giorgiodomenici76-bit.github.io/inturno/privacy.html>
 - Sito: <https://giorgiodomenici76-bit.github.io/inturno/> · Supporto: <https://github.com/giorgiodomenici76-bit/inturno/issues>
-- Dati personali: l'app non li raccoglie; restano sul PC. Solo se l'utente lo chiede, apre WhatsApp o il programma di posta con i turni già scritti.
+- Dati personali: rispondere **Sì**. L'app gestisce nomi, cellulari ed email, che restano sul PC. Solo se l'utente lo chiede, li passa a WhatsApp o al programma di posta con i turni già scritti. Backup automatico su OneDrive: disattivato.
 - Questionario dell'età: app di utilità/produttività, nessun contenuto sensibile, nessuna comunicazione tra utenti, nessun acquisto.
 
 ## Pacchetto
