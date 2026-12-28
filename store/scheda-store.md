@@ -10,7 +10,7 @@ riportarlo identico, altrimenti il caricamento viene rifiutato. Nella scheda del
 - Gratuita, visibilità pubblica. Categoria: **Produttività**.
 - Privacy: <https://giorgiodomenici76-bit.github.io/inturno/privacy.html>
 - Sito: <https://giorgiodomenici76-bit.github.io/inturno/> · Supporto: <https://github.com/giorgiodomenici76-bit/inturno/issues>
-- Dati personali: l'app non li raccoglie né li trasmette; restano sul PC.
+- Dati personali: l'app non li raccoglie; restano sul PC. Solo se l'utente lo chiede, apre WhatsApp o il programma di posta con i turni già scritti.
 - Questionario dell'età: app di utilità/produttività, nessun contenuto sensibile, nessuna comunicazione tra utenti, nessun acquisto.
 
 ## Pacchetto
@@ -29,10 +29,11 @@ Una procedura guidata ti fa creare reparti, codici turno, persone e una prima ro
 • Riempimento automatico dei giorni liberi, che rispetta i minimi ed evita turni troppo ravvicinati
 • Controllo della copertura minima per ogni turno e reparto
 • Saldi di ferie e ROL, compresi quelli già pianificati
+• Invio dei turni a ogni persona con WhatsApp o email: il messaggio è già scritto, tu lo confermi
 • Stampa ed esportazione per Excel
 • Backup in un file, da conservare o spostare su un altro PC
 
-I dati restano sul tuo computer: nessun account, nessun server, nessuna pubblicità. Dopo la prima apertura funziona anche senza connessione.
+I dati restano sul tuo computer, salvo i turni che scegli di inviare tu: nessun account, nessun server, nessuna pubblicità. Dopo la prima apertura funziona anche senza connessione.
 
 ## Parole chiave
 turni, turnario, rotazione turni, ferie, ROL, reparto, personale
@@ -43,6 +44,7 @@ turni, turnario, rotazione turni, ferie, ROL, reparto, personale
 3. `3-saldi.png`: Saldi di ferie e ROL
 4. `4-codici.png`: Sigle, orari e colori dei turni
 5. `5-benvenuto.png`: La procedura guidata del primo avvio
+6. `6-invio.png`: I turni del mese a ogni persona, con WhatsApp o email
 
 ## Note per la certificazione
-> The app is a PWA for planning work shifts. No account is needed and no data is sent: everything is stored locally. To test it, click "Inizia da zero" on the first screen, pick a department, add a few names (one per line) and finish the wizard.
+> The app is a PWA for planning work shifts. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links); nothing is sent automatically. To test it, click "Inizia da zero" on the first screen, pick a department, add a few names (one per line) and finish the wizard.
