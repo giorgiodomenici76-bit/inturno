@@ -1,0 +1,81 @@
+# Invia al Microsoft Store il pacchetto della release «v<versione>», con lo strumento ufficiale di Microsoft.
+# Si avvia a mano (Actions → "Invia allo Store" → Run workflow) o in coda al workflow che costruisce l'app.
+# Uguale per tutte le app: i dati della singola app stanno in store/app.json.
+# Servono quattro segreti del repository: vedi store/LEGGIMI.md.
+name: Invia allo Store
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'controlla = legge solo lo stato; bozza = prepara senza spedire; invia = spedisce in certificazione'
+        type: choice
+        options: [controlla, bozza, invia]
+        default: controlla
+      sostituisci_bozza:
+        description: 'Cancella e rifà una bozza non ancora spedita'
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      modo:
+        type: string
+        required: true
+permissions:
+  contents: read # per scaricare il pacchetto dalla release
+concurrency:
+  group: invio-store
+jobs:
+  store:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      MODO: ${{ inputs.modo }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Segreti presenti
+        shell: bash
+        env:
+          TENANT: ${{ secrets.AZURE_AD_TENANT_ID }}
+          SELLER: ${{ secrets.SELLER_ID }}
+          CLIENT: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+          SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+        run: |
+          if [ -z "$TENANT" ] || [ -z "$SELLER" ] || [ -z "$CLIENT" ] || [ -z "$SECRET" ]; then
+            echo "::error::Mancano i segreti del Partner Center: vedi store/LEGGIMI.md"; exit 1
+          fi
+      - name: Pacchetto dalla release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          dati=$(node strumenti/invia-store.mjs --dati) || { echo "$dati"; exit 1; }
+          echo "$dati"
+          tag=$(sed -n 's/^tag=//p' <<< "$dati")
+          pacchetto=$(sed -n 's/^pacchetto=//p' <<< "$dati")
+          if [ "$MODO" != controlla ]; then
+            gh release download "$tag" --pattern "$pacchetto" --dir pacchetto-store
+          fi
+      # azione ufficiale Microsoft, v1.3, fissata al commit perché riceve i segreti
+      - uses: microsoft/microsoft-store-apppublisher@b76227f539d68e6465f79bbbc82ed92f61081aa4
+        with:
+          version: v0.4.5
+      - name: Accesso al Partner Center
+        shell: pwsh
+        env:
+          TENANT: ${{ secrets.AZURE_AD_TENANT_ID }}
+          SELLER: ${{ secrets.SELLER_ID }}
+          CLIENT: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+          SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+        run: msstore reconfigure --tenantId $env:TENANT --sellerId $env:SELLER --clientId $env:CLIENT --clientSecret $env:SECRET
+      - name: Store
+        shell: bash
+        env:
+          SOSTITUISCI: ${{ inputs.sostituisci_bozza }}
+        run: |
+          altro=()
+          if [ "$SOSTITUISCI" = true ]; then altro+=(--sostituisci-bozza); fi
+          node strumenti/invia-store.mjs --cartella pacchetto-store --modo "$MODO" "${altro[@]}"

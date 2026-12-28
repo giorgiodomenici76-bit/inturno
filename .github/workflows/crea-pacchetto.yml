@@ -1,0 +1,37 @@
+# Crea il pacchetto per il Microsoft Store e lo mette nella release «v<versione>» (la versione sta in store/app.json).
+# Scegliendo bozza o invia, prosegue con l'invio allo Store: vedi store/LEGGIMI.md.
+name: Pacchetto Store
+on:
+  workflow_dispatch:
+    inputs:
+      store:
+        description: 'no = crea solo il pacchetto; bozza = prepara l''invio; invia = spedisce in certificazione'
+        type: choice
+        options: ['no', bozza, invia]
+        default: 'no'
+permissions:
+  contents: write # per creare la release
+jobs:
+  pacchetto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 strumenti/crea-pacchetto.py uscita
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v$(python3 -c "import json;print(json.load(open('store/app.json'))['versione'])")"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" uscita/*.msixbundle --clobber
+          else
+            gh release create "$tag" uscita/*.msixbundle --target "$GITHUB_SHA" --title "InTurno ${tag#v}" --notes "Pacchetto per il Microsoft Store."
+          fi
+  invio:
+    needs: pacchetto
+    if: inputs.store != 'no'
+    uses: ./.github/workflows/invia-store.yml
+    with:
+      modo: ${{ inputs.store }}
+    secrets: inherit

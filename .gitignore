@@ -1,5 +1,7 @@
 # Backup e dati reali: mai nel repository pubblico
 *.json
+!store/app.json
+!store/pacchetto.json
 !manifest.json
 .DS_Store
 Thumbs.db
