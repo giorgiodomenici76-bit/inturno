@@ -100,6 +100,22 @@ table.g{border-collapse:separate;border-spacing:0;font-size:12px}
 .g tr.cov td{background:var(--bg);height:28px;font-weight:800;font-size:12px;color:var(--ok)}
 .g tr.cov td.low{background:var(--warn-bg);color:var(--warn)}
 .g tr.cov td.nm{font-size:11.5px;color:var(--muted)}
+.g td.c span.pv{outline:2px dashed var(--accent);outline-offset:-1px;opacity:.9}
+.rotg thead th{height:26px;min-width:26px}
+.rotg thead th.wh{font-size:12px;color:var(--text);font-weight:700}
+.rotg thead th.wh small{font-weight:500;color:var(--faint);font-size:10.5px}
+.rotg thead th.dh.we{color:var(--accent)}
+.rotg .wk{border-left:2px solid var(--line2)!important}
+.rotg td.rc{height:30px;min-width:26px;cursor:pointer;position:relative;user-select:none}
+.rotg td.rc span{position:absolute;inset:2px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px}
+.rotg td.rc:hover span{outline:2px solid var(--accent)}
+.rotg .rname{border:0;background:none;padding:0;cursor:pointer;text-align:left;display:flex;align-items:center;gap:6px;max-width:100%;color:var(--text)}
+.rotg .rname b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acb{font-style:normal;font-size:9.5px;font-weight:800;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 4px;white-space:nowrap}
+.rotg td.chk{min-width:30px}
+.rotg tfoot td{height:24px;font-weight:800;font-size:11.5px;background:var(--bg)}
+.rotg tfoot td.ok{color:var(--ok)}.rotg tfoot td.low{color:var(--warn);background:var(--warn-bg)}
+.rotg tfoot td.nm{color:var(--muted);font-size:11.5px;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 .pop{position:fixed;z-index:40;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:10px;width:250px}
@@ -174,7 +190,7 @@ function ink(h){const n=parseInt((h||'#cccccc').replace('#','').padEnd(6,'c').sl
 function toast(t,undo){const el=$('#toast');el.textContent=t;el.classList.toggle('act',!!undo);if(undo){const b=document.createElement('button');b.textContent='Annulla';b.onclick=()=>{undo();el.classList.remove('on','act')};el.appendChild(b)}el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on','act'),undo?6000:2600)}
 const IN_FRAME=window.top!==window;
 function dlg(o){return new Promise(res=>{const b=$('#mback');$('#mTitle').textContent=o.title||'';$('#mText').textContent=o.text||'';
-  const inp=$('#mInput'),ar=$('#mArea');inp.hidden=!o.input;ar.hidden=!o.area;inp.value=o.value||'';ar.value=o.area||'';ar.readOnly=!!o.readOnly;if(o.placeholder){inp.placeholder=o.placeholder;ar.placeholder=o.placeholder}
+  const inp=$('#mInput'),ar=$('#mArea');inp.hidden=!o.input;inp.type=o.type||'text';ar.hidden=!o.area;inp.value=o.value||'';ar.value=o.area||'';ar.readOnly=!!o.readOnly;if(o.placeholder){inp.placeholder=o.placeholder;ar.placeholder=o.placeholder}
   const ok=$('#mOk'),ca=$('#mCancel');ok.textContent=o.ok||'OK';ok.className='btn '+(o.danger?'danger':'pri');ca.hidden=o.noCancel;ca.textContent=o.cancel||'Annulla';b.hidden=false;
   const done=v=>{b.hidden=true;ok.onclick=ca.onclick=null;document.removeEventListener('keydown',kd,true);res(v)};
   const kd=e=>{if(e.key==='Escape'){e.stopPropagation();done(null)}else if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();e.stopPropagation();ok.click()}};
@@ -273,20 +289,20 @@ function vTurni(){
   const head=`<div class="head noprint"><div class="t"><small>${esc(repTitle())}</small><h1>${MESI[m]} ${y}</h1></div>
    <div class="seg"><button data-act="mPrev" aria-label="Mese precedente">‹</button><button data-act="mToday">Oggi</button><button data-act="mNext" aria-label="Mese successivo">›</button></div>
    <button class="btn${U.erase?' on':''}" data-act="erase" aria-pressed="${U.erase?'true':'false'}" title="Clicca o trascina sulle celle per svuotarle">${U.erase?'Gomma attiva · Fine':'Gomma'}</button><button class="btn" data-act="print">Stampa</button><button class="btn" data-act="csv">Esporta per Excel</button>
-   <button class="btn pri" data-act="view" data-v="rotazioni">Applica rotazione…</button></div>
+   <button class="btn pri" data-act="rotGrid">Rotazione ▾</button></div>${pvBar()}
    <h1 class="printonly" style="display:none">${esc(repTitle())} · ${MESI[m]} ${y}</h1>`;
   if(!ps.length)return head+`<div class="card empty">Nessuna persona ${U.rep==='all'?'inserita':'in questo reparto'}.<br><br><button class="btn pri" data-act="view" data-v="personale">Aggiungi persone</button></div>`;
   let empty=0;
   const rowHtml=p=>{const reps=(p.reparti||[]).map(id=>(repById(id)||{}).nome).filter(Boolean).join(', ');
-    return `<tr><td class="nm"><b>${esc(p.nome)}</b>${U.rep==='all'?`<small>${esc(reps)}</small>`:''}</td>${days.map(d=>{const c=codeById(cell(p.id,d.k));if(!c)empty++;
+    return `<tr><td class="nm"><b>${esc(p.nome)}</b>${U.rep==='all'?`<small>${esc(reps)}</small>`:''}</td>${days.map(d=>{const own=cell(p.id,d.k),pv=!own&&U.preview&&U.preview.gen[p.id]?U.preview.gen[p.id][d.k]:null,c=codeById(own||pv);if(!c)empty++;
       const sel=U.sel&&U.sel.pid===p.id&&U.sel.k===d.k;
-      return `<td class="c${d.hol?' hol':d.we?' we':''}${sel?' sel':''}${c&&c.k.length>2?' long':''}" data-act="cell" data-p="${p.id}" data-k="${d.k}" title="${esc(p.nome)} · ${dIt(d.k)}${c?' · '+esc(c.label):''}">${c?`<span style="${chipStyle(c)}">${esc(c.k)}</span>`:''}</td>`}).join('')}</tr>`};
+      return `<td class="c${d.hol?' hol':d.we?' we':''}${sel?' sel':''}${c&&c.k.length>2?' long':''}" data-act="cell" data-p="${p.id}" data-k="${d.k}" title="${esc(p.nome)} · ${dIt(d.k)}${c?' · '+esc(c.label):''}">${c?`<span${pv?' class="pv"':''} style="${chipStyle(c)}">${esc(c.k)}</span>`:''}</td>`}).join('')}</tr>`};
   let body='';
   body=ps.map(rowHtml).join('');
   // copertura
   let under=0,cov='';
   if(U.rep!=='all'){const r=repById(U.rep);const mins=Object.entries(r.minimi||{}).filter(([id,n])=>n>0&&codeById(id));
-    cov=mins.map(([id,n])=>{const c=codeById(id);return `<tr class="cov"><td class="nm">${esc(c.k)} · minimo ${n}</td>${days.map(d=>{const v=ps.filter(p=>cell(p.id,d.k)===id).length;const low=v<n;if(low)under++;return `<td class="${low?'low':''}">${v}</td>`}).join('')}</tr>`}).join('');}
+    cov=mins.map(([id,n])=>{const c=codeById(id);return `<tr class="cov"><td class="nm">${esc(c.k)} · minimo ${n}</td>${days.map(d=>{const v=ps.filter(p=>(cell(p.id,d.k)||(U.preview&&U.preview.gen[p.id]&&U.preview.gen[p.id][d.k]))===id).length;const low=v<n;if(low)under++;return `<td class="${low?'low':''}">${v}</td>`}).join('')}</tr>`}).join('');}
   const thead=`<tr><th class="nm">Nome</th>${days.map(d=>`<th class="${d.hol?'hol':d.we?'we':''}${d.k===TODAY?' td':''}">${GG[d.wd]}<b>${d.d}</b></th>`).join('')}</tr>`;
   const legend=S.codici.map(c=>`<span><i style="background:${esc(c.color)}"></i>${esc(c.k)} ${esc(c.label)}</span>`).join('');
   return head+`<div class="stats noprint"><div class="stat"><span>Persone</span><b>${ps.length}</b></div>
@@ -323,53 +339,191 @@ function csvExport(){
   download(`InTurno ${repTitle()} ${MESI[U.m]} ${U.y}.csv`,txt,'text/csv;charset=utf-8');toast('File per Excel scaricato')}
 
 /* ================= ROTAZIONI ================= */
+/* Come nel turnario: tabella a settimane (W1…Wn × Lun–Dom) per persona, con versioni valide da una data.
+   Una cella vuota è "libera": se la riga riceve i turni di riempimento, InTurno la completa da solo. */
 function parseSeq(str,list){list=list||S.codici;const toks=String(str).trim().split(/[\s,;·\-]+/).filter(Boolean);const ids=[],bad=[];toks.forEach(t=>{const c=list.find(x=>x.k.toUpperCase()===t.toUpperCase());if(c)ids.push(c.id);else bad.push(t)});return{ids,bad}}
 const seqStr=ids=>ids.map(id=>(codeById(id)||{k:'?'}).k).join(' ');
-function rotDefaults(){
-  const rep=U.rep!=='all'?U.rep:(S.reparti[0]||{}).id;
-  const e=new Date(U.y,U.m+3,0);
-  return{rep,pids:null,rotId:(S.rotazioni[0]||{}).id||'',dal:ymd(U.y,U.m,1),al:ymd(e.getFullYear(),e.getMonth(),e.getDate()),shift:null,mode:'keepAbs'}
+const LDAY='LMMGVSD';
+const dowM=k=>(new Date(k+'T12:00').getDay()+6)%7;
+const mondayOf=k=>addD(k,-dowM(k));
+const dayNum=k=>Math.round(new Date(k+'T12:00').getTime()/864e5);
+const mins=t=>{const m=String(t||'').match(/^(\d{1,2})[:.](\d{2})$/);return m?(+m[1])*60+(+m[2]):null};
+const restCode=()=>S.codici.find(c=>c.type==='riposo'&&c.k.toUpperCase()==='R')||S.codici.find(c=>c.type==='riposo');
+const repRules=r=>({rest:r&&r.riposiSett!=null?+r.riposiSett:2,max:r&&r.maxFila!=null?+r.maxFila:6});
+const isNight=c=>{if(!c||c.type!=='turno')return false;const a=mins(c.from),b=mins(c.to);return a!=null&&b!=null&&b<=a};
+function gapH(a,ak,b,bk){if(!a||!b||a.type!=='turno'||b.type!=='turno')return null;const af=mins(a.from),at=mins(a.to),bf=mins(b.from);if(af==null||at==null||bf==null)return null;
+  const end=dayNum(ak)*1440+at+(at<=af?1440:0),start=dayNum(bk)*1440+bf;return(start-end)/60}
+function gcd(a,b){return b?gcd(b,a%b):a}
+const rotById=id=>S.rotazioni.find(r=>r.id===id);
+const rotVersions=rot=>[...(rot.versions||[])].sort((a,b)=>a.dal<b.dal?-1:1);
+function verAt(rot,k){let v=null;for(const x of rotVersions(rot))if(x.dal<=k)v=x;return v}
+function rotPattern(rot,pid,k){const V=verAt(rot,k);if(!V||!V.weeks)return null;const row=V.rows.find(r=>r.pid===pid);if(!row)return null;
+  const idx=Math.floor(diffD(V.start,k)/7),w=((idx%V.weeks)+V.weeks)%V.weeks;return{cell:(row.w[w]||[])[dowM(k)]||'',fill:row.fill}}
+function newRow(pid,weeks,fill){return{pid,fill:!!fill,w:[...Array(weeks)].map(()=>Array(7).fill(''))}}
+function defaultFill(){return S.codici.filter(c=>c.type==='turno'&&!isNight(c)).map(c=>c.id)}
+function newRotation(nome,repId,dal){const st=mondayOf(dal);const e=new Date(+dal.slice(0,4),11,31);
+  return{id:uid(),nome,rep:repId,versions:[{id:uid(),dal,start:st,weeks:4,rows:[]}],from:dal,to:ymd(e.getFullYear(),11,31),opt:{fixed:true,rest:true,fill:true},fill:defaultFill()}}
+function seqToRotation(nome,repId,seqIds,startK,pids,shift){
+  const L=seqIds.length;let W=L/gcd(L,7);if(W>12)W=12;
+  const m=mondayOf(startK),delta=diffD(m,startK);
+  const V={id:uid(),dal:startK,start:m,weeks:W,rows:[]};
+  pids.forEach((pid,p)=>{const row=newRow(pid,W,false);for(let i=0;i<W*7;i++)row.w[Math.floor(i/7)][i%7]=seqIds[(((i-delta+p*shift)%L)+L)%L];V.rows.push(row)});
+  return{id:uid(),nome,rep:repId,versions:[V],from:startK,to:addD(startK,364),opt:{fixed:true,rest:false,fill:false},fill:defaultFill()}}
+function migrateRotations(){
+  if(!Array.isArray(S.rotazioni))S.rotazioni=[];
+  if(!S.rotazioni.some(r=>!r.versions))return;
+  const r0=S.reparti[0];const st=ymd(NOW.getFullYear(),NOW.getMonth(),1);
+  S.rotazioni=S.rotazioni.map(r=>{if(r.versions)return r;if(!r0||!r.seq||!r.seq.length)return null;
+    const ps=visPersons(r0.id).map(p=>p.id);const x=seqToRotation(r.nome||'Rotazione',r0.id,r.seq,st,ps,Math.max(1,Math.round(r.seq.length/Math.max(1,ps.length))));x.id=r.id;return x}).filter(Boolean);
+  save()}
+
+/* Calcola cosa metterebbe la rotazione, senza scrivere nulla. Riempie solo celle vuote. */
+function rotPlan(rot,from,to,opt){
+  const r=repById(rot.rep);const vs=rotVersions(rot);if(!r||!vs.length||!from||!to)return null;
+  if(from<vs[0].dal)from=vs[0].dal;if(to<from)return null;
+  const rules=repRules(r),RC=restCode(),mn=r.minimi||{};
+  const pids=[...new Set(vs.flatMap(v=>v.rows.map(x=>x.pid)))].filter(pid=>{const p=S.persone.find(x=>x.id===pid);return p&&p.attivo!==false});
+  const gen={},get=(pid,k)=>(gen[pid]&&gen[pid][k])||cell(pid,k)||null,inR=k=>k>=from&&k<=to,free=(pid,k)=>inR(k)&&!get(pid,k),put=(pid,k,c)=>{(gen[pid]=gen[pid]||{})[k]=c};
+  const st={from,to,tot:0,byCode:{},unc:[]};
+  const days=[];for(let k=from;k<=to;k=addD(k,1))days.push(k);
+  const team0=visPersons(r.id).map(p=>p.id);
+  const countOn=(cid,k)=>team0.filter(pid=>get(pid,k)===cid).length;
+  if(opt.fixed){                                     // 1) turni fissi della tabella
+    for(const k of days)for(const pid of pids){const pt=rotPattern(rot,pid,k);if(!pt||!pt.cell||!codeById(pt.cell))continue;
+      if(opt.rest&&RC&&pt.cell===RC.id)continue;       // i riposi li sistema il passo 2
+      if(free(pid,k))put(pid,k,pt.cell);
+      else if(get(pid,k)!==pt.cell){const c=codeById(pt.cell);if(c.type==='turno'&&(mn[pt.cell]||0)>countOn(pt.cell,k))st.unc.push(k+'|'+pt.cell)}}
+    for(const u of [...st.unc]){const[k,cid]=u.split('|');if(countOn(cid,k)>=(mn[cid]||0))st.unc.splice(st.unc.indexOf(u),1)}
+  }
+  if(opt.rest&&RC){                                  // 2) riposi a settimana, preferendo i giorni della tabella
+    for(const pid of pids)for(let mon=mondayOf(from);mon<=to;mon=addD(mon,7)){
+      const wk=[...Array(7)].map((_,i)=>addD(mon,i));if(!wk.some(k=>rotPattern(rot,pid,k)))continue;
+      const need=rules.rest-wk.filter(k=>get(pid,k)===RC.id).length;if(need<=0)continue;
+      wk.filter(k=>free(pid,k)).map(k=>{let s=0;const p=rotPattern(rot,pid,k);if(p&&p.cell===RC.id)s+=2;
+        if(isNight(codeById(get(pid,addD(k,-1)))))s+=3;if(get(pid,addD(k,-1))===RC.id||get(pid,addD(k,1))===RC.id)s+=1;return{k,s}})
+        .sort((a,b)=>b.s-a.s||(a.k<b.k?1:-1)).slice(0,need).forEach(x=>put(pid,x.k,RC.id))}
+    for(const pid of pids){let run=0;                // 3) mai oltre il massimo di giorni di fila
+      for(let k=addD(from,-14);k<=to;k=addD(k,1)){const cid=get(pid,k),c=cid?codeById(cid):null,pt=inR(k)?rotPattern(rot,pid,k):null;
+        const working=c?c.type==='turno':!!(pt&&((pt.cell===''&&pt.fill&&opt.fill)||(pt.cell&&(codeById(pt.cell)||{}).type==='turno')));
+        if(!working){run=0;continue}
+        if(run>=rules.max&&free(pid,k)){put(pid,k,RC.id);run=0;continue}
+        run++}}
+  }
+  const fillIds=(rot.fill||[]).filter(id=>codeById(id));
+  if(opt.fill&&fillIds.length){                      // 4) giorni liberi: turni di riempimento bilanciati
+    const cnt={},pref={};
+    pids.forEach(pid=>{cnt[pid]={};const h={};fillIds.forEach(id=>{cnt[pid][id]=0;h[id]=1});const t=S.turni[pid]||{},lim=addD(from,-365);
+      for(const k in t)if(k<from&&k>=lim&&h[t[k]]!==undefined)h[t[k]]++;const tot=Object.values(h).reduce((a,b)=>a+b,0);pref[pid]={};fillIds.forEach(id=>pref[pid][id]=h[id]/tot)});
+    const nC=fillIds.length;
+    for(const k of days){
+      const team=pids.filter(pid=>{const pt=rotPattern(rot,pid,k);return pt&&pt.fill&&pt.cell===''&&free(pid,k)});if(!team.length)continue;
+      const have={};fillIds.forEach(id=>have[id]=countOn(id,k));
+      const cost=(pid,id)=>{const c=codeById(id),pk=addD(k,-1),nk=addD(k,1),pv=codeById(get(pid,pk)),nx=codeById(get(pid,nk));let s=0;
+        const g1=gapH(pv,pk,c,k),g2=gapH(c,k,nx,nk);if(g1!==null&&g1<11)s+=8;if(g2!==null&&g2<11)s+=8;
+        if(pv&&fillIds.includes(pv.id)&&pv.id!==id)s+=1.5;
+        const t=cnt[pid],tot=fillIds.reduce((a,x)=>a+t[x],0);s+=3*(t[id]+pref[pid][id]*4)/(tot+4);return s};
+      const C=team.map(pid=>fillIds.map(id=>cost(pid,id)));
+      const score=a=>{let s=0;const tot={};fillIds.forEach(id=>tot[id]=have[id]);a.forEach((ci,i)=>{s+=C[i][ci];tot[fillIds[ci]]++});
+        fillIds.forEach(id=>s+=100*Math.max(0,(mn[id]||0)-tot[id]));const v=fillIds.map(id=>tot[id]);return s+.4*(Math.max(...v)-Math.min(...v))};
+      let best=null,bestA=null;
+      if(Math.pow(nC,team.length)<=4096){const a=Array(team.length).fill(0);const rec=i=>{if(i===team.length){const v=score(a);if(best===null||v<best){best=v;bestA=a.slice()}return}for(let c=0;c<nC;c++){a[i]=c;rec(i+1)}};rec(0)}
+      else{bestA=C.map(row=>row.indexOf(Math.min(...row)));let improved=true,cur=score(bestA);
+        while(improved){improved=false;for(let i=0;i<bestA.length;i++)for(let c=0;c<nC;c++){if(c===bestA[i])continue;const o=bestA[i];bestA[i]=c;const v=score(bestA);if(v<cur-1e-9){cur=v;improved=true}else bestA[i]=o}}}
+      team.forEach((pid,i)=>{const id=fillIds[bestA[i]];put(pid,k,id);cnt[pid][id]++});
+    }
+  }
+  for(const pid in gen)for(const k in gen[pid]){st.tot++;const c=gen[pid][k];st.byCode[c]=(st.byCode[c]||0)+1}
+  return{rot,gen,st};
 }
-function rotPlan(R){
-  const rot=S.rotazioni.find(r=>r.id===R.rotId);if(!rot||!rot.seq.length||!R.dal||!R.al||R.al<R.dal)return null;
-  const ps=visPersons(R.rep).filter(p=>!R.pids||R.pids.includes(p.id));
-  const L=rot.seq.length,shift=R.shift==null?Math.max(1,Math.round(L/Math.max(1,ps.length))):R.shift;
-  const n=diffD(R.dal,R.al)+1,changes=[];
-  ps.forEach((p,pi)=>{for(let d=0;d<n;d++){const k=addD(R.dal,d);const cid=rot.seq[((d+pi*shift)%L+L)%L];const cur=cell(p.id,k);
-    if(R.mode==='empty'&&cur)continue;if(R.mode==='keepAbs'&&cur&&(codeById(cur)||{}).type==='assenza')continue;
-    if(cur!==cid)changes.push([p.id,k,cid])}});
-  return{rot,ps,shift,n,changes}
-}
+function rotCommit(plan){const b='b'+Date.now().toString(36);S.rotGen=S.rotGen||{};const undo=[];
+  for(const pid in plan.gen)for(const k in plan.gen[pid]){if(cell(pid,k))continue;const c=plan.gen[pid][k];undo.push([pid,k,null]);setCell(pid,k,c);(S.rotGen[pid]=S.rotGen[pid]||{})[k]={b,c}}
+  S.rotBatches=S.rotBatches||[];S.rotBatches.push({b,at:Date.now(),from:plan.st.from,to:plan.st.to,rot:plan.rot.id,name:plan.rot.nome});pushUndo(undo);return undo.length}
+function rotMarks(test){const out=[];for(const pid in S.rotGen||{})for(const k in S.rotGen[pid]){const m=S.rotGen[pid][k];if(cell(pid,k)===m.c&&test(pid,k,m))out.push([pid,k,m])}return out}
+function pruneBatches(){const alive=new Set();rotMarks(()=>true).forEach(x=>alive.add(x[2].b));S.rotBatches=(S.rotBatches||[]).filter(x=>alive.has(x.b))}
+async function rotRemove(test,label){const list=rotMarks(test);if(!list.length){toast('Nessuna cella della rotazione da togliere');return}
+  if(!await ask('Togliere la rotazione '+label+'?',`Vengono svuotate ${list.length} celle messe dalla rotazione. Le celle che hai cambiato a mano, le ferie e le assenze restano.`,'Togli',true))return;
+  const undo=list.map(([pid,k,m])=>{setCell(pid,k,null);delete S.rotGen[pid][k];return[pid,k,m.c]});pushUndo(undo);pruneBatches();save();render();toast(`Tolte ${undo.length} celle`,undoLast)}
+
+/* ---- scheda Rotazioni ---- */
+function curRot(){let r=U.rotId&&rotById(U.rotId);if(!r){r=S.rotazioni.find(x=>x.rep===U.rep)||S.rotazioni[0];U.rotId=r?r.id:null;U.rotV=null}return r||null}
+function curVer(rot){const vs=rotVersions(rot);if(U.rotV==null||U.rotV>=vs.length)U.rotV=vs.length-1;return vs[U.rotV]}
+function rowChecks(V,row,rules,RC){const out=[],T=V.weeks*7;
+  for(let w=0;w<V.weeks;w++){const k=row.w[w].filter(c=>RC&&c===RC.id).length;if(k!==rules.rest)out.push(`W${w+1}: ${k} riposi`)}
+  let run=0,best=0;for(let i=0;i<T*2;i++){const c=row.w[Math.floor(i/7)%V.weeks][i%7];const work=c?(codeById(c)||{}).type==='turno':row.fill;if(work){run++;best=Math.max(best,run)}else run=0}
+  if(best>rules.max&&best<T*2)out.push(`${best} giorni di lavoro di fila`);if(best>=T*2&&T>0)out.push('nessun riposo');return out}
 function vRotazioni(){
-  if(!U.rot)U.rot=rotDefaults();const R=U.rot;
-  const list=S.rotazioni.map(r=>{const bad=parseSeq(seqStr(r.seq)).bad;return `<tr><td><input class="in sm" value="${esc(r.nome)}" data-ch="rotName" data-id="${r.id}" aria-label="Nome rotazione"></td>
-    <td><input class="in sm" value="${esc(seqStr(r.seq))}" data-ch="rotSeq" data-id="${r.id}" aria-label="Sequenza" style="font-family:ui-monospace,Consolas,monospace"></td>
-    <td><div class="row" style="gap:3px">${r.seq.map(id=>{const c=codeById(id);return `<span class="chip" style="${chipStyle(c)}">${esc(c?c.k:'?')}</span>`}).join('')}</div></td>
-    <td class="small muted">${r.seq.length} giorni</td><td><button class="iconbtn del" data-act="rotDel" data-id="${r.id}" aria-label="Elimina rotazione">✕</button></td></tr>`}).join('');
-  const reps=S.reparti.map(r=>`<option value="${r.id}"${R.rep===r.id?' selected':''}>${esc(r.nome)}</option>`).join('');
-  const psAll=visPersons(R.rep);
-  const plan=rotPlan(R);
-  let prev='';
-  if(plan){const show=Math.min(14,plan.n);const planMap={};plan.changes.forEach(([p,k,c])=>planMap[p+'|'+k]=c);
-    prev=`<div class="prev">${plan.ps.map(p=>`<div class="r"><b>${esc(p.nome)}</b>${[...Array(show)].map((_,d)=>{const k=addD(R.dal,d);const id=planMap[p.id+'|'+k]||cell(p.id,k);const c=codeById(id);return `<span class="chip" title="${dIt(k)}" style="${chipStyle(c)};${c?'':'border:1px dashed var(--line2)'}">${c?esc(c.k):''}</span>`}).join('')}</div>`).join('')}</div>`}
-  return `<div class="head"><div class="t"><small>Sequenze che si ripetono</small><h1>Rotazioni</h1></div><button class="btn" data-act="rotAdd">+ Nuova rotazione</button></div>
-  <div class="tblw"><table class="tbl"><thead><tr><th style="width:22%">Nome</th><th style="width:30%">Sequenza (codici separati da spazio)</th><th>Anteprima</th><th></th><th></th></tr></thead><tbody>${list||'<tr><td colspan="5" class="muted">Nessuna rotazione. Creane una: per esempio «M M P P N S R R».</td></tr>'}</tbody></table></div>
-  <div class="card" style="display:flex;flex-direction:column;gap:12px">
-    <h2 style="font-size:18px">Applica una rotazione</h2>
-    ${!S.rotazioni.length||!S.reparti.length?'<div class="muted">Servono almeno un reparto e una rotazione.</div>':`
-    <div class="row" style="align-items:end">
-      <label class="f" style="flex:1 1 180px"><span>Reparto</span><select class="in" data-ch="rRep">${reps}</select></label>
-      <label class="f" style="flex:1 1 180px"><span>Rotazione</span><select class="in" data-ch="rRot">${S.rotazioni.map(r=>`<option value="${r.id}"${R.rotId===r.id?' selected':''}>${esc(r.nome)}</option>`).join('')}</select></label>
-      <label class="f" style="flex:0 1 160px"><span>Dal</span><input type="date" class="in" value="${R.dal}" data-ch="rDal"></label>
-      <label class="f" style="flex:0 1 160px"><span>Al</span><input type="date" class="in" value="${R.al}" data-ch="rAl"></label>
-      <label class="f" style="flex:0 1 170px"><span>Sfasamento tra persone (giorni)</span><input type="number" min="0" class="in" value="${plan?plan.shift:(R.shift??1)}" data-ch="rShift"></label>
+  if(!S.reparti.length)return `<div class="head"><div class="t"><h1>Rotazioni</h1></div></div><div class="card empty">Crea prima un reparto.</div>`;
+  const rot=curRot();
+  const head=`<div class="head"><div class="t"><small>Schemi a settimane che si ripetono</small><h1>Rotazioni</h1></div>
+    ${rot?`<select class="in" style="width:auto;min-width:220px;font-weight:700" data-ch="rotPick" aria-label="Rotazione">${S.rotazioni.map(r=>`<option value="${r.id}"${r.id===rot.id?' selected':''}>${esc(r.nome)} · ${esc((repById(r.rep)||{}).nome||'—')}</option>`).join('')}</select>
+    <button class="btn" data-act="rotMenu" aria-label="Nuova, duplica, rinomina, elimina">⋯</button>`:`<button class="btn pri" data-act="rotNew">+ Nuova rotazione</button>`}</div>`;
+  if(!rot)return head+`<div class="card empty">Nessuna rotazione. Creane una: scegli le persone del reparto e disegna riposi e turni fissi sulle settimane.</div>`;
+  const R=repById(rot.rep),rules=repRules(R),RC=restCode(),V=curVer(rot),vs=rotVersions(rot),W=V.weeks;
+  const people=visPersons(rot.rep),used=new Set(V.rows.map(r=>r.pid)),others=people.filter(p=>!used.has(p.id));
+  const vchips=vs.map((v,i)=>{const nx=vs[i+1];return `<button class="pill${i===U.rotV?' on':''}" style="min-height:32px;padding:4px 12px;font-size:13px" data-act="rotVer" data-i="${i}">dal ${dIt(v.dal)}${nx?' al '+dIt(addD(nx.dal,-1)):''}</button>`}).join('')+
+    `<button class="pill" style="min-height:32px;padding:4px 12px;font-size:13px;border-style:dashed" data-act="rotVNew">+ Nuova dal…</button>`+(vs.length>1?`<button class="btn sm danger" data-act="rotVDel">Elimina versione</button>`:'');
+  const brushes=[{id:'',k:'·',label:'Libero'}].concat(S.codici.map(c=>({id:c.id,k:c.k,label:c.label,c}))).map(b=>{const on=(U.brush??(RC?RC.id:''))===b.id;
+    return `<button class="pill${on?' on':''}" style="min-height:34px;padding:3px 10px 3px 4px;display:inline-flex;align-items:center;gap:6px" data-act="brush" data-id="${b.id}"><span class="chip" style="${b.c?chipStyle(b.c):'background:var(--panel);color:var(--muted);border:1px dashed var(--line2)'}">${esc(b.k)}</span>${esc(b.label)}</button>`}).join('');
+  const fdt=k=>new Date(k+'T12:00').toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});
+  let h=`<thead><tr><th class="nm" rowspan="2">Persona</th>${[...Array(W)].map((_,w)=>`<th colspan="7" class="wh${w?' wk':''}">W${w+1} <small>${fdt(addD(V.start,w*7))}</small></th>`).join('')}<th class="chk" rowspan="2"></th></tr>
+    <tr>${[...Array(W*7)].map((_,i)=>`<th class="dh${i%7===0&&i?' wk':''}${i%7>4?' we':''}">${LDAY[i%7]}</th>`).join('')}</tr></thead><tbody>`;
+  const fillN=Array(W*7).fill(0),restN=Array(W*7).fill(0),fixedN={};
+  V.rows.forEach((row,ri)=>{const p=S.persone.find(x=>x.id===row.pid);const pr=rowChecks(V,row,rules,RC);
+    h+=`<tr><td class="nm"><button class="rname" data-act="rowMenu" data-ri="${ri}"><b>${esc(p?p.nome:'(eliminata)')}</b>${row.fill?`<i class="acb">${esc((rot.fill||[]).map(id=>(codeById(id)||{}).k).filter(Boolean).join('/')||'riempie')}</i>`:''}</button></td>`;
+    for(let i=0;i<W*7;i++){const w=Math.floor(i/7),d=i%7,cid=row.w[w][d],c=cid?codeById(cid):null;
+      if(c&&RC&&c.id===RC.id)restN[i]++;else if(c)(fixedN[c.id]=fixedN[c.id]||Array(W*7).fill(0))[i]++;else if(row.fill)fillN[i]++;
+      h+=`<td class="rc${d===0&&w?' wk':''}${d>4?' we':''}" data-ri="${ri}" data-i="${i}" title="${esc(p?p.nome:'')} · W${w+1} ${LDAY[d]}${c?' · '+esc(c.label):' · libero'}"><span style="${c?chipStyle(c):''}">${c?esc(c.k):''}</span></td>`}
+    h+=`<td class="chk" title="${esc(pr.join(' · ')||'Tutto a posto')}">${pr.length?'<b style="color:var(--bad)">!</b>':'<b style="color:var(--ok)">✓</b>'}</td></tr>`});
+  const foot=(lab,arr,low)=>`<tr><td class="nm">${lab}</td>${arr.map((v,i)=>`<td class="${i%7===0&&i?'wk ':''}${low&&low(v)?'low':'ok'}">${v}</td>`).join('')}<td class="chk"></td></tr>`;
+  const mn=R.minimi||{};let tf='';
+  if(RC)tf+=foot('Riposi',restN,null);
+  Object.keys(fixedN).forEach(id=>{const c=codeById(id),m=mn[id]||0;tf+=foot(`${esc(c.k)}${m?` · minimo ${m}`:''}`,fixedN[id],m?v=>v<m:null)});
+  const fillMin=(rot.fill||[]).reduce((a,id)=>a+(mn[id]||0),0);
+  tf+=foot(`Liberi da riempire${fillMin?` · minimo ${fillMin}`:''}`,fillN,fillMin?v=>v<fillMin:null);
+  const turnoCodes=S.codici.filter(c=>c.type==='turno');
+  const batches=(S.rotBatches||[]).filter(x=>x.rot===rot.id).map(x=>({x,n:rotMarks((p,k,m)=>m.b===x.b).length})).filter(y=>y.n);
+  return head+`
+  <div class="row small"><span class="muted" style="font-weight:700">Versioni</span>${vchips}</div>
+  <div class="row small muted" style="gap:8px 18px">
+    <label class="row" style="gap:6px">Reparto <select class="in sm" style="width:auto" data-ch="rotRep">${S.reparti.map(r=>`<option value="${r.id}"${r.id===rot.rep?' selected':''}>${esc(r.nome)}</option>`).join('')}</select></label>
+    <label class="row" style="gap:6px">Valida dal <input type="date" class="in sm" style="width:auto" value="${V.dal}" data-ch="rotDal"></label>
+    <label class="row" style="gap:6px">Inizio ciclo (un lunedì) <input type="date" class="in sm" style="width:auto" value="${V.start}" data-ch="rotStart"></label>
+    <span class="row" style="gap:6px">Settimane <button class="iconbtn" data-act="rotWm" aria-label="Togli l'ultima settimana">−</button><b style="color:var(--text)">${W}</b><button class="iconbtn" data-act="rotWp" aria-label="Aggiungi una settimana">+</button></span>
+    ${others.length?`<select class="in sm" style="width:auto" data-ch="rotAddP" aria-label="Aggiungi persona"><option value="">+ Aggiungi persona</option>${others.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}<option value="*">Tutte le altre (${others.length})</option></select>`:''}
+    <span class="row" style="gap:6px">Regole del reparto: <input type="number" min="0" max="7" class="in sm" style="width:56px" value="${rules.rest}" data-ch="rotRules" data-f="riposiSett" aria-label="Riposi a settimana"> riposi a settimana · massimo <input type="number" min="1" max="14" class="in sm" style="width:56px" value="${rules.max}" data-ch="rotRules" data-f="maxFila" aria-label="Giorni di fila"> giorni di fila</span>
+  </div>
+  <div class="card row" style="padding:10px 14px;gap:8px"><b class="small">Disegna con</b>${brushes}<span class="small muted">Clicca o trascina sulle celle. <b>Libero</b> = giorno che InTurno riempie da solo.</span></div>
+  ${V.rows.length?`<div class="gw rotw"><table class="g rotg">${h}</tbody><tfoot>${tf}</tfoot></table></div>
+  <div class="small muted">Accanto a ogni riga: <b style="color:var(--ok)">✓</b> tutto a posto, <b style="color:var(--bad)">!</b> c'è un avviso (passa sopra per leggerlo). Clic sul nome: sposta, svuota, «riceve i turni nei giorni liberi», togli.</div>`
+  :`<div class="card empty">Nessuna persona in questa versione. Aggiungile con «+ Aggiungi persona».</div>`}
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <div class="row"><b style="font-size:16px">Applica</b>
+      <label class="row small muted" style="gap:6px">dal <input type="date" class="in sm" style="width:auto" value="${rot.from||''}" data-ch="rotFrom"></label>
+      <label class="row small muted" style="gap:6px">al <input type="date" class="in sm" style="width:auto" value="${rot.to||''}" data-ch="rotTo"></label>
+      <span class="sp"></span><button class="btn pri" data-act="rotPreview">Anteprima e applica</button></div>
+    <div class="row" style="gap:8px 22px">
+      <label class="row" style="gap:6px"><input type="checkbox" data-ch="rotOpt" data-f="fixed"${rot.opt.fixed?' checked':''}> Turni fissi della tabella</label>
+      <label class="row" style="gap:6px"><input type="checkbox" data-ch="rotOpt" data-f="rest"${rot.opt.rest?' checked':''}> Sistema i riposi: ${rules.rest} a settimana, mai più di ${rules.max} giorni di fila</label>
+      <label class="row" style="gap:6px"><input type="checkbox" data-ch="rotOpt" data-f="fill"${rot.opt.fill?' checked':''}> Riempi i giorni liberi con</label>
+      <span class="row" style="gap:4px">${turnoCodes.map(c=>{const on=(rot.fill||[]).includes(c.id);return `<button class="pill${on?' on':''}" style="min-height:30px;padding:2px 10px;font-size:12.5px" data-act="rotFill" data-id="${c.id}">${on?'✓ ':''}${esc(c.k)}</button>`}).join('')}</span>
     </div>
-    <div><div class="small muted" style="font-weight:700;margin-bottom:6px">Persone (nell'ordine in cui parte la sequenza)</div><div class="row" style="gap:6px">${psAll.map(p=>{const on=!R.pids||R.pids.includes(p.id);return `<button class="pill${on?' on':''}" data-act="rPid" data-id="${p.id}">${on?'✓ ':''}${esc(p.nome)}</button>`}).join('')||'<span class="muted">Nessuna persona nel reparto.</span>'}</div></div>
-    <div class="row">${[['keepAbs','Sovrascrivi, ma mantieni ferie e assenze già inserite'],['empty','Compila solo le celle vuote'],['all','Sovrascrivi tutto']].map(([v,l])=>`<label class="row" style="gap:6px"><input type="radio" name="rmode" value="${v}" data-ch="rMode"${R.mode===v?' checked':''}>${l}</label>`).join('')}</div>
-    ${plan?`<div class="small muted" style="font-weight:700">Anteprima · primi ${Math.min(14,plan.n)} giorni dal ${dIt(R.dal)}</div>${prev}
-    <div class="row"><button class="btn pri" data-act="rApply"${plan.changes.length?'':' disabled'}>Applica (${plan.changes.length} ${plan.changes.length===1?'cella':'celle'})</button><span class="small muted">Puoi sempre correggere a mano le singole celle dalla griglia.</span></div>`:'<div class="muted">Controlla rotazione e date.</div>'}`}
+    <div class="small muted">Riempie solo le celle vuote: ferie, assenze e turni scritti a mano restano come sono. Nei giorni liberi rispetta i minimi del reparto ed evita turni con meno di 11 ore di stacco.</div>
+    ${batches.length?`<div class="row small" style="border-top:1px solid var(--line);padding-top:10px"><span class="muted">Già applicate:</span>${batches.map(({x,n})=>`<span class="pill" style="display:inline-flex;align-items:center;gap:8px;padding:3px 4px 3px 12px;min-height:30px">${dIt(x.from)} → ${dIt(x.to)} · ${n} celle <button class="btn sm danger" style="min-height:26px" data-act="rotUnapply" data-b="${x.b}">Togli</button></span>`).join('')}</div>`:''}
   </div>`;
 }
+function showMenu(html,anchor){const pop=$('#pop');pop.innerHTML=html;pop.hidden=false;const r=anchor.getBoundingClientRect();let x=r.left,y=r.bottom+6;if(x+260>innerWidth)x=innerWidth-266;pop.style.left=Math.max(6,x)+'px';pop.style.top=y+'px';if(y+pop.offsetHeight>innerHeight)pop.style.top=Math.max(6,r.top-pop.offsetHeight-6)+'px'}
+const mBtn=(act,label,extra)=>`<button class="navb" style="color:var(--text)" data-act="${act}" ${extra||''}>${label}</button>`;
+let RDRAG=null;
+function rotPaint(td){const rot=curRot();if(!rot)return;const V=curVer(rot),row=V.rows[+td.dataset.ri],i=+td.dataset.i;if(!row)return;
+  const v=U.brush??((restCode()||{}).id||'');row.w[Math.floor(i/7)][i%7]=v;const c=v?codeById(v):null;td.innerHTML=`<span style="${c?chipStyle(c):''}">${c?esc(c.k):''}</span>`}
+function startPreview(){const rot=curRot();if(!rot)return;if(!rot.from||!rot.to||rot.from>rot.to){toast('Controlla le date dal/al');return}
+  if(!rot.opt.fixed&&!rot.opt.rest&&!rot.opt.fill){toast('Scegli almeno un\'opzione');return}
+  const plan=rotPlan(rot,rot.from,rot.to,rot.opt);if(!plan||!plan.st.tot){toast('Nessuna cella vuota da riempire nel periodo scelto');return}
+  U.preview=plan;U.rep=rot.rep;U.view='turni';U.sel=null;const d=new Date(plan.st.from+'T12:00');U.y=d.getFullYear();U.m=d.getMonth();render()}
+function pvBar(){const p=U.preview;if(!p)return'';const s=p.st;
+  const parts=Object.entries(s.byCode).sort((a,b)=>b[1]-a[1]).map(([id,n])=>{const c=codeById(id);return `${n} ${esc(c?c.k:'?')}`}).join(', ');
+  return `<div class="card row noprint" style="background:var(--accent-soft);border-color:var(--accent)"><div class="sp" style="min-width:280px"><b>Anteprima rotazione «${esc(p.rot.nome)}»</b> · ${dIt(s.from)} → ${dIt(s.to)} · <b>${s.tot}</b> celle nuove, tratteggiate (${parts})${s.unc.length?` · <b style="color:var(--warn)">⚠ ${s.unc.length} turni fissi scoperti</b>`:''}<div class="small muted">Scorri i mesi per controllare. La griglia non cambia finché non premi Applica.</div></div>
+    <button class="btn" data-act="pvNo">Annulla</button><button class="btn pri" data-act="pvYes">✓ Applica</button></div>`}
 
 /* ================= SALDI ================= */
 function saldiOf(p,y){
@@ -466,7 +620,7 @@ function vImpostazioni(){
     <div class="muted">Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.</div>
     <div><button class="btn danger" data-act="reset">Cancella tutto…</button></div>
   </div>
-  <div class="small muted">InTurno · versione 1.0.1</div>`;
+  <div class="small muted">InTurno · versione 1.1 (prova)</div>`;
 }
 
 /* ================= PRIMO AVVIO ================= */
@@ -534,25 +688,27 @@ function wizFinish(withRot){
   S=s;
   const seq=parseSeq(W.seq).ids;
   const tc=S.codici.filter(c=>c.type==='turno'&&seq.includes(c.id));S.reparti.forEach(r=>tc.forEach(c=>r.minimi[c.id]=1));
-  if(seq.length)S.rotazioni.push({id:uid(),nome:'Rotazione base',seq});
   S.setupDone=true;
-  if(withRot&&seq.length){const st=W.start||TODAY;const end=addD(st,90);
-    S.reparti.forEach(r=>{const plan=rotPlan({rep:r.id,pids:null,rotId:S.rotazioni[0].id,dal:st,al:end,shift:null,mode:'all'});if(plan)plan.changes.forEach(([p,k,c])=>{if(!cell(p,k))setCell(p,k,c)})});
-    const d=new Date(st+'T12:00');U.y=d.getFullYear();U.m=d.getMonth()}
-  U.wiz=null;U.view='turni';U.rep='all';save();render();toast(withRot&&seq.length?'Rotazione applicata per 3 mesi':'Tutto pronto')}
+  const st=W.start||TODAY;let applied=0;
+  if(seq.length)S.reparti.forEach(r=>{const ps=visPersons(r.id).map(p=>p.id);if(!ps.length)return;
+    const rot=seqToRotation('Rotazione '+r.nome,r.id,seq,st,ps,Math.max(1,Math.round(seq.length/ps.length)));S.rotazioni.push(rot);
+    if(withRot){const plan=rotPlan(rot,st,addD(st,90),{fixed:true,rest:false,fill:false});if(plan)applied+=rotCommit(plan)}});
+  UNDO.length=0;
+  if(applied){const d=new Date(st+'T12:00');U.y=d.getFullYear();U.m=d.getMonth()}
+  U.wiz=null;U.view='turni';U.rep='all';save();render();toast(applied?'Rotazione applicata per 3 mesi: la trovi in Rotazioni':'Tutto pronto')}
 
 /* ================= azioni ================= */
 function persIdx(id){return S.persone.findIndex(p=>p.id===id)}
 const ACT={
-  rep:b=>{U.rep=b.dataset.id;U.sel=null;U.rot=null;render()},
-  view:(b,e)=>{e.preventDefault();U.view=b.dataset.v;U.sel=null;U.erase=false;document.body.classList.remove('erasing');if(b.dataset.v==='rotazioni')U.rot=null;render()},
+  rep:b=>{U.rep=b.dataset.id;U.sel=null;if(U.view==='rotazioni'){U.rotId=null;U.rotV=null}render()},
+  view:(b,e)=>{e.preventDefault();U.view=b.dataset.v;U.sel=null;U.erase=false;document.body.classList.remove('erasing');render()},
   mPrev:()=>{if(--U.m<0){U.m=11;U.y--}U.sel=null;renderMain()},
   mNext:()=>{if(++U.m>11){U.m=0;U.y++}U.sel=null;renderMain()},
   mToday:()=>{U.y=NOW.getFullYear();U.m=NOW.getMonth();renderMain()},
   yPrev:()=>{U.y--;renderMain()},yNext:()=>{U.y++;renderMain()},
   print:()=>{if(IN_FRAME){toast('La stampa funziona nell\'app installata');return}const h=document.querySelector('.printonly');if(h)h.style.display='';window.print();if(h)h.style.display='none'},
   csv:csvExport,
-  cell:b=>{if(U.erase)return;openPop(b)},
+  cell:b=>{if(U.preview){toast('Prima applica o annulla l\'anteprima della rotazione');return}if(U.erase)return;openPop(b)},
   erase:()=>{U.erase=!U.erase;U.sel=null;closePop();renderMain();document.body.classList.toggle('erasing',U.erase)},
   pick:b=>{if(!U.sel)return;const prev=cell(U.sel.pid,U.sel.k),nc=b.dataset.c||null;if(prev!==nc)pushUndo([[U.sel.pid,U.sel.k,prev]]);setCell(U.sel.pid,U.sel.k,nc);save();closePop();renderMain();if(!nc&&prev)toast('Cella svuotata',undoLast)},
   closePop:()=>closePop(),
@@ -560,25 +716,55 @@ const ACT={
   import:()=>{$('#fileIn').value='';$('#fileIn').click()},
   reset:async()=>{const t=await dlg({title:'Cancellare tutti i dati?',text:'Reparti, persone, codici e turni verranno eliminati da questo PC. Per confermare scrivi CANCELLA.',input:true,placeholder:'CANCELLA',ok:'Cancella tutto',danger:true});if(t&&t.trim().toUpperCase()==='CANCELLA'){S=blank();try{localStorage.removeItem(KEY)}catch(e){}U.wiz=null;U.rep='all';U.view='turni';render();toast('Dati cancellati')}},
   // rotazioni
-  rotAdd:()=>{const first=S.codici.filter(c=>c.type!=='assenza').slice(0,3).map(c=>c.id);S.rotazioni.push({id:uid(),nome:'Nuova rotazione',seq:first});save();renderMain()},
-  rotDel:async b=>{if(!await ask('Eliminare la rotazione?','I turni già applicati restano nella griglia.','Elimina',true))return;S.rotazioni=S.rotazioni.filter(r=>r.id!==b.dataset.id);if(U.rot&&U.rot.rotId===b.dataset.id)U.rot.rotId=(S.rotazioni[0]||{}).id||'';save();renderMain()},
-  rPid:b=>{const R=U.rot,all=visPersons(R.rep).map(p=>p.id);let cur=R.pids||all.slice();const id=b.dataset.id;cur=cur.includes(id)?cur.filter(x=>x!==id):all.filter(x=>cur.includes(x)||x===id);R.pids=cur.length===all.length?null:cur;R.shift=null;renderMain()},
-  rApply:async()=>{const plan=rotPlan(U.rot);if(!plan)return;if(!await ask('Applicare la rotazione?',`«${plan.rot.nome}» per ${plan.ps.length} persone dal ${dIt(U.rot.dal)} al ${dIt(U.rot.al)}. Cambiano ${plan.changes.length} celle.`,'Applica'))return;plan.changes.forEach(([p,k,c])=>setCell(p,k,c));save();toast('Rotazione applicata');const d=new Date(U.rot.dal+'T12:00');U.y=d.getFullYear();U.m=d.getMonth();U.rep=U.rot.rep;U.view='turni';render()},
+  // rotazioni
+  rotNew:async()=>{const n=await dlg({title:'Nuova rotazione',text:'Nome della rotazione (per esempio il reparto e l\'anno).',input:true,value:'Rotazione '+(U.rep!=='all'?(repById(U.rep)||{}).nome:(S.reparti[0]||{}).nome||''),ok:'Crea'});if(!n||!n.trim())return;
+    const nm=new Date(NOW.getFullYear(),NOW.getMonth()+1,1);const rot=newRotation(n.trim(),U.rep!=='all'?U.rep:S.reparti[0].id,ymd(nm.getFullYear(),nm.getMonth(),1));S.rotazioni.push(rot);U.rotId=rot.id;U.rotV=null;closePop();save();renderMain();toast('Ora aggiungi le persone e disegna le settimane')},
+  rotMenu:b=>showMenu(`<div class="ttl">${esc((curRot()||{}).nome||'')}</div>${mBtn('rotNew','+ Nuova rotazione')}${mBtn('rotDup','⧉ Duplica')}${mBtn('rotRen','✎ Rinomina')}${mBtn('rotDel','✕ Elimina','style="color:var(--bad)"')}`,b),
+  rotDup:()=>{const r=curRot();if(!r)return;const c=JSON.parse(JSON.stringify(r));c.id=uid();c.nome=r.nome+' (copia)';c.versions.forEach(v=>v.id=uid());S.rotazioni.push(c);U.rotId=c.id;U.rotV=null;closePop();save();renderMain();toast('Copia creata')},
+  rotRen:async()=>{const r=curRot();closePop();const n=await dlg({title:'Rinomina rotazione',input:true,value:r.nome,ok:'Salva'});if(n&&n.trim()){r.nome=n.trim();save();renderMain()}},
+  rotDel:async()=>{const r=curRot();closePop();if(!r||!await ask(`Eliminare la rotazione «${r.nome}»?`,'I turni già messi in griglia restano.','Elimina',true))return;S.rotazioni=S.rotazioni.filter(x=>x.id!==r.id);U.rotId=null;U.rotV=null;save();renderMain()},
+  rotVer:b=>{U.rotV=+b.dataset.i;renderMain()},
+  rotVNew:async()=>{const r=curRot(),base=curVer(r);const k=await dlg({title:'Nuova versione',text:'Da che giorno vale il nuovo schema? Quello attuale resta valido fino al giorno prima. La nuova versione parte uguale: poi la modifichi.',input:true,type:'date',value:addD(TODAY,1),ok:'Crea'});
+    if(!k)return;if(rotVersions(r).some(v=>v.dal===k)){toast('Esiste già una versione da quella data');return}
+    const W=base.weeks,off=(((Math.floor(diffD(base.start,mondayOf(k))/7))%W)+W)%W;
+    r.versions.push({id:uid(),dal:k,start:mondayOf(k),weeks:W,rows:base.rows.map(row=>({pid:row.pid,fill:row.fill,w:[...Array(W)].map((_,i)=>[...row.w[(i+off)%W]])}))});
+    U.rotV=rotVersions(r).findIndex(v=>v.dal===k);save();renderMain();toast('Nuova versione creata')},
+  rotVDel:async()=>{const r=curRot(),V=curVer(r);if(r.versions.length<2)return;if(!await ask('Eliminare questa versione?',`La versione dal ${dIt(V.dal)} viene eliminata. I turni già messi in griglia restano.`,'Elimina',true))return;r.versions=r.versions.filter(v=>v!==V);U.rotV=null;save();renderMain()},
+  rotWp:()=>{const V=curVer(curRot());if(V.weeks>=16)return;V.weeks++;V.rows.forEach(r=>{while(r.w.length<V.weeks)r.w.push(Array(7).fill(''))});save();renderMain()},
+  rotWm:async()=>{const V=curVer(curRot());if(V.weeks<=1)return;if(V.rows.some(r=>(r.w[V.weeks-1]||[]).some(Boolean))&&!await ask(`Togliere la settimana W${V.weeks}?`,'Quello che hai disegnato in quella settimana va perso.','Togli',true))return;V.weeks--;V.rows.forEach(r=>r.w.length=V.weeks);save();renderMain()},
+  brush:b=>{U.brush=b.dataset.id;renderMain()},
+  rowMenu:b=>{const V=curVer(curRot()),ri=+b.dataset.ri,row=V.rows[ri],p=S.persone.find(x=>x.id===row.pid);
+    showMenu(`<div class="ttl">${esc(p?p.nome:'')}</div>${mBtn('rowFill',(row.fill?'☑':'☐')+' Riceve i turni nei giorni liberi',`data-ri="${ri}"`)}${mBtn('rowUp','↑ Sposta su',`data-ri="${ri}"${ri?'':' disabled'}`)}${mBtn('rowDown','↓ Sposta giù',`data-ri="${ri}"${ri<V.rows.length-1?'':' disabled'}`)}${mBtn('rowClear','⌫ Svuota la riga',`data-ri="${ri}"`)}${mBtn('rowDel','✕ Togli dalla rotazione',`data-ri="${ri}" style="color:var(--bad)"`)}`,b)},
+  rowFill:b=>{const row=curVer(curRot()).rows[+b.dataset.ri];row.fill=!row.fill;closePop();save();renderMain()},
+  rowUp:b=>{const V=curVer(curRot()),i=+b.dataset.ri;if(i>0)[V.rows[i-1],V.rows[i]]=[V.rows[i],V.rows[i-1]];closePop();save();renderMain()},
+  rowDown:b=>{const V=curVer(curRot()),i=+b.dataset.ri;if(i<V.rows.length-1)[V.rows[i+1],V.rows[i]]=[V.rows[i],V.rows[i+1]];closePop();save();renderMain()},
+  rowClear:b=>{const V=curVer(curRot()),row=V.rows[+b.dataset.ri];closePop();row.w=[...Array(V.weeks)].map(()=>Array(7).fill(''));save();renderMain()},
+  rowDel:async b=>{const V=curVer(curRot()),i=+b.dataset.ri;closePop();if(!await ask('Togliere questa persona dalla rotazione?','Solo da questa versione. I turni già in griglia restano.','Togli',true))return;V.rows.splice(i,1);save();renderMain()},
+  rotFill:b=>{const r=curRot(),id=b.dataset.id;r.fill=(r.fill||[]).includes(id)?r.fill.filter(x=>x!==id):(r.fill||[]).concat(id);save();renderMain()},
+  rotPreview:()=>startPreview(),
+  rotUnapply:b=>{const x=(S.rotBatches||[]).find(y=>y.b===b.dataset.b);rotRemove((p,k,m)=>m.b===b.dataset.b,x?`applicata dal ${dIt(x.from)} al ${dIt(x.to)}`:'')},
+  pvNo:()=>{U.preview=null;renderMain();toast('Anteprima annullata')},
+  pvYes:()=>{const n=rotCommit(U.preview);U.preview=null;save();render();toast(`Rotazione applicata: ${n} celle`,undoLast)},
+  rotGrid:b=>{const a=ymd(U.y,U.m,1),z=ymd(U.y,U.m,dim(U.y,U.m)),ps=new Set(visPersons().map(p=>p.id));const n=rotMarks((p,k)=>ps.has(p)&&k>=a&&k<=z).length;
+    const rots=S.rotazioni.filter(r=>U.rep==='all'||r.rep===U.rep);
+    showMenu(`<div class="ttl">Rotazione · ${MESI[U.m]} ${U.y}</div>${rots.map(r=>mBtn('rotGo','🔁 '+esc(r.nome)+' — anteprima e applica…',`data-id="${r.id}"`)).join('')}${mBtn('rotGridRm',`✕ Togli la rotazione da ${MESI[U.m]}${n?` (${n} celle)`:''}`,n?'':'disabled')}${mBtn('rotGo','⚙︎ Apri la scheda Rotazioni')}`,b)},
+  rotGo:b=>{closePop();if(b.dataset.id){U.rotId=b.dataset.id;U.rotV=null}U.view='rotazioni';render()},
+  rotGridRm:()=>{closePop();const a=ymd(U.y,U.m,1),z=ymd(U.y,U.m,dim(U.y,U.m)),ps=new Set(visPersons().map(p=>p.id));rotRemove((p,k)=>ps.has(p)&&k>=a&&k<=z,`da ${MESI[U.m]} ${U.y}`)},
   // personale
   pAdd:()=>{const p={id:uid(),nome:'Nuova persona',reparti:U.rep!=='all'?[U.rep]:(S.reparti[0]?[S.reparti[0].id]:[]),ore:36,ferieIni:0,ferieAnno:26,rolIni:0,rolAnno:72,attivo:true};S.persone.push(p);save();render();setTimeout(()=>{const el=document.querySelector(`[data-ch="pNome"][data-id="${p.id}"]`);if(el){el.focus();el.select()}},30)},
   pPaste:async()=>{const t=await dlg({title:'Incolla un elenco di nomi',text:'Uno per riga, oppure separati da virgola. Puoi copiarli da una colonna di Excel.',area:'',placeholder:'Rossi Maria\nBianchi Paolo',ok:'Aggiungi'});if(!t)return;let n=0;t.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean).forEach(nm=>{S.persone.push({id:uid(),nome:nm,reparti:U.rep!=='all'?[U.rep]:(S.reparti[0]?[S.reparti[0].id]:[]),ore:36,ferieIni:0,ferieAnno:26,rolIni:0,rolAnno:72,attivo:true});n++});save();render();toast(n+' persone aggiunte')},
-  pDel:async b=>{const p=S.persone[persIdx(b.dataset.id)];if(!p||!await ask('Eliminare '+p.nome+'?','Vengono eliminati anche tutti i suoi turni. In alternativa puoi togliere la spunta «Attivo».','Elimina',true))return;S.persone.splice(persIdx(p.id),1);delete S.turni[p.id];save();render()},
+  pDel:async b=>{const p=S.persone[persIdx(b.dataset.id)];if(!p||!await ask('Eliminare '+p.nome+'?','Vengono eliminati anche tutti i suoi turni. In alternativa puoi togliere la spunta «Attivo».','Elimina',true))return;S.persone.splice(persIdx(p.id),1);delete S.turni[p.id];S.rotazioni.forEach(r=>(r.versions||[]).forEach(v=>v.rows=v.rows.filter(x=>x.pid!==p.id)));save();render()},
   pUp:b=>movePerson(b.dataset.id,-1),pDown:b=>movePerson(b.dataset.id,1),
   pRep:b=>{const p=S.persone[persIdx(b.dataset.id)];const r=b.dataset.r;p.reparti=p.reparti||[];p.reparti=p.reparti.includes(r)?p.reparti.filter(x=>x!==r):p.reparti.concat(r);save();render()},
   // reparti
   repAdd:()=>{S.reparti.push({id:uid(),nome:'Nuovo reparto',colore:REP_COLORS[S.reparti.length%REP_COLORS.length],minimi:{}});save();render()},
-  rDel:async b=>{const r=repById(b.dataset.id);if(!r||!await ask('Eliminare il reparto «'+r.nome+'»?','Le persone e i loro turni restano, senza questo reparto.','Elimina',true))return;S.reparti=S.reparti.filter(x=>x.id!==r.id);S.persone.forEach(p=>p.reparti=(p.reparti||[]).filter(x=>x!==r.id));if(U.rep===r.id)U.rep='all';save();render()},
+  rDel:async b=>{const r=repById(b.dataset.id);if(!r||!await ask('Eliminare il reparto «'+r.nome+'»?','Le persone e i loro turni restano, senza questo reparto.','Elimina',true))return;S.reparti=S.reparti.filter(x=>x.id!==r.id);S.rotazioni=S.rotazioni.filter(x=>x.rep!==r.id);S.persone.forEach(p=>p.reparti=(p.reparti||[]).filter(x=>x!==r.id));if(U.rep===r.id)U.rep='all';save();render()},
   // codici
   cAdd:()=>{S.codici.push(Object.assign(mkCode(''),{k:'',label:''}));save();renderMain()},
   codeDel:async b=>{const c=codeById(b.dataset.id);if(!c)return;let used=0;for(const p in S.turni)for(const k in S.turni[p])if(S.turni[p][k]===c.id)used++;
     if(!await ask(`Eliminare il codice «${c.k||'senza sigla'}»?`,used?`Verranno svuotate ${used} celle che lo usano.`:'Non è usato in nessuna cella.','Elimina',true))return;
     for(const p in S.turni)for(const k in S.turni[p])if(S.turni[p][k]===c.id)delete S.turni[p][k];
-    S.codici=S.codici.filter(x=>x.id!==c.id);S.rotazioni.forEach(r=>r.seq=r.seq.filter(id=>id!==c.id));S.reparti.forEach(r=>{if(r.minimi)delete r.minimi[c.id]});save();renderMain()},
+    S.codici=S.codici.filter(x=>x.id!==c.id);S.rotazioni.forEach(r=>{(r.versions||[]).forEach(v=>v.rows.forEach(row=>row.w.forEach(wk=>{for(let d=0;d<7;d++)if(wk[d]===c.id)wk[d]=''})));r.fill=(r.fill||[]).filter(id=>id!==c.id)});S.reparti.forEach(r=>{if(r.minimi)delete r.minimi[c.id]});save();renderMain()},
   // wizard
   wNext:()=>{const W=U.wiz;if(!wizCanGo(W.step+1))return;W.step=Math.min(4,W.step+1);renderWizard()},
   wPrev:()=>{U.wiz.step=Math.max(0,U.wiz.step-1);renderWizard()},
@@ -600,13 +786,14 @@ function editCode(list,el,isWiz){const c=list.find(x=>x.id===el.dataset.id);if(!
   c[f]=v;if(!isWiz)save();
   isWiz?renderWizard():renderMain()}
 const CH={
-  rotName:el=>{const r=S.rotazioni.find(x=>x.id===el.dataset.id);r.nome=el.value.trim()||'Rotazione';save();renderMain()},
-  rotSeq:el=>{const r=S.rotazioni.find(x=>x.id===el.dataset.id);const p=parseSeq(el.value);if(p.bad.length)toast('Codici sconosciuti ignorati: '+p.bad.join(', '));if(p.ids.length)r.seq=p.ids;save();renderMain()},
-  rRep:el=>{U.rot.rep=el.value;U.rot.pids=null;U.rot.shift=null;renderMain()},
-  rRot:el=>{U.rot.rotId=el.value;U.rot.shift=null;renderMain()},
-  rDal:el=>{U.rot.dal=el.value;renderMain()},rAl:el=>{U.rot.al=el.value;renderMain()},
-  rShift:el=>{U.rot.shift=Math.max(0,parseInt(el.value)||0);renderMain()},
-  rMode:el=>{U.rot.mode=el.value;renderMain()},
+  rotPick:el=>{U.rotId=el.value;U.rotV=null;renderMain()},
+  rotRep:el=>{curRot().rep=el.value;save();renderMain()},
+  rotDal:el=>{const r=curRot(),V=curVer(r),v=el.value;if(!v||r.versions.some(x=>x!==V&&x.dal===v)){toast('Data non valida o già usata');renderMain();return}V.dal=v;U.rotV=rotVersions(r).indexOf(V);save();renderMain()},
+  rotStart:el=>{const v=el.value;if(!v||dowM(v)!==0){toast('L\'inizio del ciclo deve essere un lunedì');renderMain();return}curVer(curRot()).start=v;save();renderMain()},
+  rotAddP:el=>{const V=curVer(curRot()),v=el.value;if(!v)return;const add=v==='*'?visPersons(curRot().rep).filter(p=>!V.rows.some(r=>r.pid===p.id)).map(p=>p.id):[v];add.forEach(pid=>V.rows.push(newRow(pid,V.weeks,true)));save();renderMain()},
+  rotRules:el=>{const r=repById(curRot().rep);r[el.dataset.f]=Math.max(0,parseInt(el.value)||0);save();renderMain()},
+  rotFrom:el=>{curRot().from=el.value;save()},rotTo:el=>{curRot().to=el.value;save()},
+  rotOpt:el=>{curRot().opt[el.dataset.f]=el.checked;save();renderMain()},
   pNome:el=>{const p=S.persone[persIdx(el.dataset.id)];p.nome=el.value.trim()||p.nome;save();renderSide()},
   pNum:el=>{const p=S.persone[persIdx(el.dataset.id)];p[el.dataset.f]=parseFloat(String(el.value).replace(',','.'))||0;save()},
   pAtt:el=>{const p=S.persone[persIdx(el.dataset.id)];p.attivo=el.checked;save();renderSide()},
@@ -625,10 +812,11 @@ const CH={
 };
 for(const k in HC)delete HC[k];
 
-document.addEventListener('contextmenu',e=>{const td=e.target.closest('.g td.c');if(!td)return;e.preventDefault();closePop();clearCell(td.dataset.p,td.dataset.k)});
-document.addEventListener('mousedown',e=>{if(!U.erase||e.button!==0)return;const td=e.target.closest('.g td.c');if(!td)return;e.preventDefault();DRAG=[];const p=clearCell(td.dataset.p,td.dataset.k,true);if(p)DRAG.push([td.dataset.p,td.dataset.k,p]);td.innerHTML=''});
-document.addEventListener('mouseover',e=>{if(!DRAG)return;const td=e.target.closest('.g td.c');if(!td)return;const p=clearCell(td.dataset.p,td.dataset.k,true);if(p){DRAG.push([td.dataset.p,td.dataset.k,p]);td.innerHTML=''}});
-document.addEventListener('mouseup',()=>{if(!DRAG)return;const l=DRAG;DRAG=null;if(l.length){pushUndo(l);save();renderMain();toast(l.length===1?'Cella svuotata':l.length+' celle svuotate',undoLast)}});
+document.addEventListener('contextmenu',e=>{const td=e.target.closest('.g td.c');if(!td)return;e.preventDefault();if(U.preview)return;closePop();clearCell(td.dataset.p,td.dataset.k)});
+document.addEventListener('mousedown',e=>{const rc=e.target.closest('.rotg td.rc');if(rc&&e.button===0){e.preventDefault();RDRAG=true;rotPaint(rc);return}
+  if(!U.erase||e.button!==0||U.preview)return;const td=e.target.closest('.g td.c');if(!td)return;e.preventDefault();DRAG=[];const p=clearCell(td.dataset.p,td.dataset.k,true);if(p)DRAG.push([td.dataset.p,td.dataset.k,p]);td.innerHTML=''});
+document.addEventListener('mouseover',e=>{if(RDRAG){const rc=e.target.closest('.rotg td.rc');if(rc)rotPaint(rc);return}if(!DRAG)return;const td=e.target.closest('.g td.c');if(!td)return;const p=clearCell(td.dataset.p,td.dataset.k,true);if(p){DRAG.push([td.dataset.p,td.dataset.k,p]);td.innerHTML=''}});
+document.addEventListener('mouseup',()=>{if(RDRAG){RDRAG=null;save();renderMain();return}if(!DRAG)return;const l=DRAG;DRAG=null;if(l.length){pushUndo(l);save();renderMain();toast(l.length===1?'Cella svuotata':l.length+' celle svuotate',undoLast)}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');
   if(!b){if(!e.target.closest('#pop'))closePop();return}
@@ -641,7 +829,7 @@ document.addEventListener('keydown',e=>{
   if(!$('#mback').hidden)return;
   if(S.setupDone&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){e.preventDefault();undoLast();return}
   if(U.erase&&e.key==='Escape'){ACT.erase();return}
-  if(!S.setupDone||U.view!=='turni'||!U.sel)return;
+  if(!S.setupDone||U.view!=='turni'||!U.sel||U.preview)return;
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key;
@@ -666,6 +854,7 @@ window.addEventListener('resize',closePop);
 document.addEventListener('scroll',closePop,true);
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+migrateRotations();
 render();
 </script>
 </body>
