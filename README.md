@@ -24,6 +24,8 @@ Per la versione da installare (con l'icona nel menu Start) serve pubblicare i fi
 ## Dove stanno i dati
 
 Nel browser o nell'app installata, solo su quel PC. Dall'app: Impostazioni e backup → «Scarica backup» crea un file `.json`.
+Informativa privacy: privacy.html (online su https://giorgiodomenici76-bit.github.io/inturno/privacy.html).
+
 Conservalo in un posto sicuro: serve per non perdere i dati e per spostarli su un altro computer («Apri un backup…»).
 
 Non mettere mai backup con dati reali in un repository pubblico.
