@@ -14,7 +14,7 @@ riportarlo identico, altrimenti il caricamento viene rifiutato. Nella scheda del
 - Questionario dell'età: app di utilità/produttività, nessun contenuto sensibile, nessuna comunicazione tra utenti, nessun acquisto.
 
 ## Pacchetto
-`InTurno-2.5.0.msixbundle`, dalla release `v2.4.0` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
+`InTurno-2.6.0.msixbundle`, dalla release `v2.4.0` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
 
 ## Descrizione breve
 Organizza i turni di lavoro di uno o più reparti: griglia mensile, rotazioni, copertura minima e saldi di ferie e ROL. Senza account: i dati restano sul tuo PC.

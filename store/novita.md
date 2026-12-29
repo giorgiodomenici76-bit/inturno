@@ -3,6 +3,11 @@
 Il testo sotto il titolo di ogni versione diventa «Novità di questa versione» nella scheda dello Store
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
+## 2.6.0
+• Stampa dei turni rifatta: titolo con mese e anno, griglia a linee nette con le settimane ben separate, domeniche e festività in rosa, i colori scelti da te e, sotto, quante persone ci sono per ogni turno con il minimo. Il nome del reparto compare nel titolo quando ne stampi uno solo
+• In Codici turno, la nuova colonna «In stampa» decide se un turno si stampa colorato, senza sfondo o con la sigla rossa o nera
+• Non esce più una seconda pagina vuota
+
 ## 2.5.0
 • Nuovo aspetto: colori più riposanti, carattere Inter, menu e finestre rinnovati, iniziali accanto ai nomi. I colori dei turni ora sono più morbidi: in Impostazioni puoi tornare a quelli scelti da te
 • Cerca una persona per nome direttamente nella griglia
