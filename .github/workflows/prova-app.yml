@@ -23,6 +23,14 @@ jobs:
           python "$RUNNER_TEMP/v/strumenti/crea-pacchetto.py" "$RUNNER_TEMP/v/uscita"
       - run: ./strumenti/prova-app.ps1 -Uscita uscita -Foto foto -Prima "$env:RUNNER_TEMP/v/uscita/InTurno-1.1.1.msixbundle"
         shell: pwsh
+      - name: Foto nel registro (temporaneo)
+        if: always()
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          Get-ChildItem foto/*.png | ForEach-Object {
+            $i=[Drawing.Image]::FromFile($_.FullName); $j="$env:RUNNER_TEMP/$($_.BaseName).jpg"; $i.Save($j,[Drawing.Imaging.ImageFormat]::Jpeg)
+            "FOTO $($_.BaseName) " + [Convert]::ToBase64String([IO.File]::ReadAllBytes($j)) }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

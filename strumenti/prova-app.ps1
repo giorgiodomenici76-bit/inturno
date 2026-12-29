@@ -10,9 +10,9 @@ New-Item -ItemType Directory -Force $Foto | Out-Null
 $bin = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\signtool.exe" | Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1).FullName
 $cert = New-SelfSignedCertificate -Type Custom -Subject $p.editore -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My `
   -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
-Export-Certificate $cert "$env:RUNNER_TEMP/prova.cer" | Out-Null
-Import-Certificate "$env:RUNNER_TEMP/prova.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
-Import-Certificate "$env:RUNNER_TEMP/prova.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+Export-Certificate -Cert $cert -FilePath "$env:RUNNER_TEMP/prova.cer" | Out-Null
+Import-Certificate -FilePath "$env:RUNNER_TEMP/prova.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+Import-Certificate -FilePath "$env:RUNNER_TEMP/prova.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
 function Installa($file) {
   $copia = "$env:RUNNER_TEMP/$([guid]::NewGuid().ToString('N')).msixbundle"
   Copy-Item $file $copia
