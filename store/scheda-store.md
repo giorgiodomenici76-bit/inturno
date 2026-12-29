@@ -47,4 +47,4 @@ turni, turnario, rotazione turni, ferie, ROL, reparto, personale
 6. `6-invio.png`: I turni del mese a ogni persona, con WhatsApp o email
 
 ## Note per la certificazione
-> The app is a PWA for planning work shifts. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links); nothing is sent automatically. To test it, click "Inizia da zero" on the first screen, pick a department, add a few names (one per line) and finish the wizard.
+> The app is a PWA for planning work shifts. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links); nothing is sent automatically. To test it, click "Start from scratch" ("Inizia da zero" in Italian) on the first screen, pick a department, add a few names (one per line) and finish the wizard.
