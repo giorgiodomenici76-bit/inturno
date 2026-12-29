@@ -4,7 +4,8 @@ Il testo sotto il titolo di ogni versione diventa «Novità di questa versione»
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
 ## 2.6.0
-• Stampa dei turni più pulita: solo il mese e la griglia, che riempie il foglio. Il nome del reparto compare nel titolo quando ne stampi uno solo
+• Stampa dei turni rifatta: titolo con mese e anno, griglia a linee nette con le settimane ben separate, domeniche e festività in rosa, i colori scelti da te e, sotto, quante persone ci sono per ogni turno con il minimo. Il nome del reparto compare nel titolo quando ne stampi uno solo
+• In Codici turno, la nuova colonna «In stampa» decide se un turno si stampa colorato, senza sfondo o con la sigla rossa o nera
 • Non esce più una seconda pagina vuota
 
 ## 2.5.0
