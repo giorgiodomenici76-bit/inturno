@@ -4,7 +4,7 @@ Il testo sotto il titolo di ogni versione diventa «Novità di questa versione»
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
 ## 2.7.0
-• Statistiche più chiare: ogni tipo di assenza usato ha la sua colonna, per esempio ROL, malattia o permessi, al posto di «Altre assenze»
+• Statistiche più chiare: i ROL hanno una colonna a parte, accanto alle ferie. Passa sopra il numero di «Altre assenze» per leggere quali sono
 • La colonna «Notti» compare solo se usi più di un turno di notte
 • Tolto il conteggio di sabati, domeniche e festivi
 

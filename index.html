@@ -795,6 +795,7 @@ const EN={
   'Celle scritte:':'Cells filled:',
   'nuovi avvisi:':'new warnings:',
   'Notti':'Nights',
+  'ROL (gg)':'TOIL (days)','Altre assenze (gg)':'Other absences (days)',
   'Ferie (gg)':'Holiday (days)',
   'Ore di assenza':'Absence hours',
   'Mese':'Month',
@@ -1382,7 +1383,7 @@ const regolePers=p=>{const rs=(p.reparti||[]).map(repById).filter(Boolean).map(r
 /* da/al sono sempre mesi interi. Le ore previste sono quelle settimanali in proporzione ai giorni, solo per i mesi con almeno una cella piena.
    Un'assenza vale una giornata di contratto (il ROL le sue ore), senza superare le ore della settimana. */
 function statPers(p,da,al,get){
-  const s={turni:0,cod:{},notti:0,ferie:0,ass:0,ore:0,oreAss:0,prev:0,senza:0,pieni:0},sett=p.ore==null?36:+p.ore||0,gior=sett/Math.max(1,7-regolePers(p).rest),mesi=new Set();
+  const s={turni:0,cod:{},notti:0,ferie:0,rol:0,ass:0,ore:0,oreAss:0,prev:0,senza:0,pieni:0},sett=p.ore==null?36:+p.ore||0,gior=sett/Math.max(1,7-regolePers(p).rest),mesi=new Set();
   for(let lun=mondayOf(da);lun<=al;lun=addD(lun,7)){
     const wk=[];let lav=0,acc=0;
     for(let i=0,k=lun;i<7;i++,k=addD(k,1)){const c=codeById(get(p.id,k));if(!c)continue;const h=c.type==='turno'?durata(c):0;lav+=h||0;wk.push([k,i,c,h])}
@@ -1390,10 +1391,10 @@ function statPers(p,da,al,get){
       if(k<da||k>al)continue;
       s.pieni++;mesi.add(k.slice(0,7));s.cod[c.id]=(s.cod[c.id]||0)+1;s.oreAss+=q;
       if(c.type==='turno'){s.turni++;if(h==null)s.senza++;else s.ore+=h;if(eNotte(c))s.notti++}
-      else if(c.type==='assenza'){if(c.scala==='ferie')s.ferie++;else s.ass++}}}
+      else if(c.type==='assenza'){if(c.scala==='ferie')s.ferie++;else{s.ass++;if(c.scala==='rol')s.rol++}}}}
   mesi.forEach(m=>s.prev+=sett/7*giorniServ(p,+m.slice(0,4),+m.slice(5)-1));
   s.diff=s.ore+s.oreAss-s.prev;return s}
-function codiciUsati(ps,da,al,get,tipo='turno'){const t=S.codici.filter(c=>c.type===tipo),u=new Set();ps.forEach(p=>{for(let k=da;k<=al;k=addD(k,1)){const c=get(p.id,k);if(c)u.add(c)}});const x=t.filter(c=>u.has(c.id));return x.length||tipo!=='turno'?x:t}
+function codiciUsati(ps,da,al,get){const t=S.codici.filter(c=>c.type==='turno'),u=new Set();ps.forEach(p=>{for(let k=da;k<=al;k=addD(k,1)){const c=get(p.id,k);if(c)u.add(c)}});const x=t.filter(c=>u.has(c.id));return x.length?x:t}
 const seP=(s,v)=>s.pieni?v:'—';
 /* Turni di lavoro senza orario (s.senza): se sono tutti così ore e notti non si sanno, se lo è solo una parte il numero è incompleto e prende un asterisco.
    La differenza dalle ore previste si dà solo quando gli orari ci sono tutti. */
@@ -1448,14 +1449,16 @@ function applicaPeriodo(){const r=pianoPeriodo();if(r.err||!r.list.length)return
   U.sel=null;save();chiudiScheda();renderMain();toast(`${tt('Celle scritte:')} ${r.list.length}${n?` · ⚠ ${tt('nuovi avvisi:')} ${n}`:''}`,undoLast)}
 
 /* ================= STATISTICHE ================= */
-/* «Notti» solo se i codici di notte usati sono più di uno: con uno solo ripeterebbe la sua colonna. Le assenze diverse dalle ferie hanno una colonna per codice, se usato nel periodo. */
-const colStat=(cods,ass)=>[{t:tt('Turni lavorati'),v:s=>s.turni},...cods.map(c=>({t:c.k,tip:c.label,v:s=>s.cod[c.id]||0})),...(cods.filter(eNotte).length>1?[{t:tt('Notti'),o:1,v:s=>seO(s,s.notti)}]:[]),
-  {t:tt('Ferie (gg)'),v:s=>s.ferie},...ass.filter(c=>c.scala!=='ferie').map(c=>({t:c.k,tip:c.label,v:s=>s.cod[c.id]||0})),{t:tt('Ore lavorate'),o:1,v:s=>seO(s,oreF(s.ore))},{t:tt('Ore di assenza'),v:s=>oreF(s.oreAss)},{t:tt('Ore previste'),v:s=>seP(s,oreF(s.prev))},{t:tt('Differenza'),v:seD},{t:tt('Avvisi'),v:s=>s.avv}];
-function sommaStat(l){const t={cod:{}};l.forEach(s=>{for(const k in s)if(k!=='cod')t[k]=(t[k]||0)+s[k];for(const c in s.cod)t.cod[c]=(t.cod[c]||0)+s.cod[c]});['turni','notti','ferie','ass','ore','oreAss','prev','diff','senza','pieni','avv'].forEach(k=>t[k]=t[k]||0);return t}
+/* «Notti» solo se i codici di notte usati sono più di uno: con uno solo ripeterebbe la sua colonna. Ferie e ROL hanno la loro colonna; le altre assenze stanno insieme, con il dettaglio passandoci sopra. */
+const eRol=c=>c.type==='assenza'&&c.scala==='rol',altreAss=()=>S.codici.filter(c=>c.type==='assenza'&&!c.scala);
+const colStat=cods=>[{t:tt('Turni lavorati'),v:s=>s.turni},...cods.map(c=>({t:c.k,tip:c.label,v:s=>s.cod[c.id]||0})),...(cods.filter(eNotte).length>1?[{t:tt('Notti'),o:1,v:s=>seO(s,s.notti)}]:[]),
+  {t:tt('Ferie (gg)'),v:s=>s.ferie},...(S.codici.some(eRol)?[{t:tt('ROL (gg)'),v:s=>s.rol}]:[]),
+  {t:tt('Altre assenze (gg)'),tip:altreAss().map(c=>c.label||c.k).join(', '),v:s=>s.ass-s.rol,det:s=>altreAss().filter(c=>s.cod[c.id]).map(c=>`${c.label||c.k}: ${s.cod[c.id]}`).join(' · ')},{t:tt('Ore lavorate'),o:1,v:s=>seO(s,oreF(s.ore))},{t:tt('Ore di assenza'),v:s=>oreF(s.oreAss)},{t:tt('Ore previste'),v:s=>seP(s,oreF(s.prev))},{t:tt('Differenza'),v:seD},{t:tt('Avvisi'),v:s=>s.avv}];
+function sommaStat(l){const t={cod:{}};l.forEach(s=>{for(const k in s)if(k!=='cod')t[k]=(t[k]||0)+s[k];for(const c in s.cod)t.cod[c]=(t.cod[c]||0)+s.cod[c]});['turni','notti','ferie','rol','ass','ore','oreAss','prev','diff','senza','pieni','avv'].forEach(k=>t[k]=t[k]||0);return t}
 function datiStat(){
   const anno=U.stP==='anno',y=U.y,da=anno?y+'-01-01':ymd(y,U.m,1),al=anno?y+'-12-31':ymd(y,U.m,dim(y,U.m)),ps=visPersons(null,da,al),p=visPersons(null,y+'-01-01',y+'-12-31').find(x=>x.id===U.stId)||null;
   const st=(q,a,b)=>Object.assign(statPers(q,a,b,cell),{avv:avvisiOf(q,a,b,cell).length}),chi=p?[p]:ps;
-  const per=anno?String(y):MESI[U.m]+' '+y,us=t=>codiciUsati(chi,p?y+'-01-01':da,p?y+'-12-31':al,cell,t),cols=colStat(us('turno'),us('assenza'));
+  const per=anno?String(y):MESI[U.m]+' '+y,cols=colStat(codiciUsati(chi,p?y+'-01-01':da,p?y+'-12-31':al,cell));
   if(p){const righe=MESI.map((n,m)=>({n,m,s:st(p,ymd(y,m,1),ymd(y,m,dim(y,m)))}));return{anno,p,per,cols,righe,prima:tt('Mese'),titolo:p.nome+' '+y,tot:anno?sommaStat(righe.map(x=>x.s)):righe[U.m].s,annoTot:sommaStat(righe.map(x=>x.s))}}
   const righe=ps.map(q=>({n:q.nome,id:q.id,s:st(q,da,al)}));return{anno,p,per,cols,righe,prima:tt('Persona'),titolo:repTitle()+' '+per,tot:sommaStat(righe.map(x=>x.s))}}
 function vStat(){
@@ -1468,7 +1471,7 @@ function vStat(){
   if(!ps.length)return head+`<div class="card empty">${tt('Nessuna persona.')}</div>`;
   const notte=S.codici.some(c=>c.type==='turno'&&eNotte(c));
   const tiles=`<div class="stats" style="display:flex!important">${tile(tt('Turni lavorati'),tot.turni)}${tile(tt('Ore lavorate'),seO(tot,oreF(tot.ore))+stella(tot))}${tile(tt('Differenza dalle ore previste'),seD(tot))}${notte?tile(tt('Notti'),seO(tot,tot.notti)+stella(tot)):''}${tile(tt('Giorni di assenza'),tot.ferie+tot.ass)}${tile(tt('Avvisi'),tot.avv,tot.avv?'var(--bad)':'')}</div>`;
-  const riga=(n,s,cl)=>`<tr${cl?` class="${cl}"`:''}><td>${n}</td>${cols.map(c=>`<td>${conStella(c,s)}</td>`).join('')}</tr>`;
+  const riga=(n,s,cl)=>`<tr${cl?` class="${cl}"`:''}><td>${n}</td>${cols.map(c=>{const d=c.det?c.det(s):'';return`<td${d?` title="${esc(d)}"`:''}>${conStella(c,s)}</td>`}).join('')}</tr>`;
   const con=righe.filter(x=>x.s.pieni),n=con.length||1,T=D.annoTot||tot,med={cod:{}};for(const k in T)if(k!=='cod')med[k]=T[k]/n;for(const c in T.cod)med.cod[c]=T.cod[c]/n;
   const f1=v=>typeof v==='number'?oreF(v):v;
   const tab=`<div class="tblw"><table class="tbl num"><thead><tr><th>${D.prima}</th>${cols.map(c=>`<th${c.tip?` title="${esc(c.tip)}"`:''}>${esc(c.t)}</th>`).join('')}</tr></thead><tbody>
