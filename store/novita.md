@@ -3,6 +3,11 @@
 Il testo sotto il titolo di ogni versione diventa «Novità di questa versione» nella scheda dello Store
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
+## 2.8.0
+• Nuova pagina Guida: spiega ogni pagina e ogni funzione a chi inizia da zero, dal primo avvio al lavoro di ogni mese, con le risposte ai problemi più comuni
+• Il pulsante con il punto interrogativo, in alto in ogni pagina, apre la guida nel punto giusto
+• Puoi cercare una parola nella guida e stamparla. Funziona senza connessione, in italiano e in inglese
+
 ## 2.7.0
 • Statistiche più chiare: i ROL hanno una colonna a parte, accanto alle ferie. Passa sopra il numero di «Altre assenze» per leggere quali sono
 • La colonna «Notti» compare solo se usi più di un turno di notte

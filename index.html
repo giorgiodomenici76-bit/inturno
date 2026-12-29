@@ -212,6 +212,22 @@ table.g{border-collapse:separate;border-spacing:0;font-size:12px}
 .pop .ttl{font-size:12px;font-weight:700;margin-bottom:8px}
 .empty{padding:40px;text-align:center;color:var(--muted)}
 
+/* guida */
+.guida{display:grid;grid-template-columns:230px minmax(0,780px);gap:20px;align-items:start}
+.guida nav{position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto;padding:2px}.guida nav .navb{min-height:34px;padding:6px 10px;justify-content:flex-start}.guida nav .navb svg{width:17px;height:17px}.guida nav #gIndice{margin-top:8px}
+.navb.on[data-act=guida]{color:var(--accent-t)}
+#gCorpo{display:flex;flex-direction:column;gap:14px;min-width:0}
+.gcap{padding:22px 26px;font-size:15px;line-height:1.6}.gcap h2{font-size:22px}.gcap h3{font-size:16px;margin:0 0 6px}
+.gcap section{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.gintro{color:var(--muted);margin:8px 0 0}
+.gcap p{margin:0 0 8px}.gcap ul,.gcap ol{margin:0 0 8px;padding-left:22px}.gcap li{margin:4px 0}
+.gcap dl{margin:6px 0 8px}.gcap dt{font-weight:700}.gcap dd{margin:0 0 8px;color:var(--muted)}
+.gcap .ui{font-weight:650;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:0 6px;font-size:.93em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.gcap .chip{height:21px;min-width:23px;vertical-align:1px}
+.gfig{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 16px;margin:4px 0 14px;font-size:13.5px;line-height:1.35}.gfig>div{display:flex;align-items:center;gap:10px}
+.gfig .g{flex:none;border-top:1px solid var(--line2);border-left:1px solid var(--line2)}.gfig .g td{width:42px;height:36px;cursor:default}
+@media screen{.gcap.soloCarta{display:none}}
+@media screen and (max-width:760px){.guida{grid-template-columns:minmax(0,1fr)}.guida nav{position:static;max-height:none}}
+
 /* wizard */
 .wiz{display:flex;min-height:100vh;flex-wrap:wrap}
 .wiz aside{flex:0 1 280px;min-width:240px;background:var(--panel);border-right:1px solid var(--line);padding:28px 20px;display:flex;flex-direction:column;gap:20px}
@@ -270,6 +286,7 @@ input[type=color]{width:38px;height:32px;border:1px solid var(--line2);border-ra
   .g.fit tr.cov td.low{background:#ffe58a!important;box-shadow:inset 0 0 0 2px #000}
   .cpt{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px;background:var(--c)}
   .g.fit th.tot{width:32px;font-size:7px;padding:0}.g.fit td.tot{font-size:10px}.g.fit.conT thead th b{font-size:11px}.g.fit.conT thead th.fe b::after{font-size:6px;margin:0}.g.fit.conT thead th:not(.tot):not(.nm){font-size:7.5px}.g.fit.conT td.c.long span{font-size:7.5px}
+  .guida{display:block}#gCorpo{display:block}.gcap{border:0;padding:0;font-size:11.5px;line-height:1.45;break-inside:auto!important;margin-bottom:9mm}.gcap h2{font-size:17px}.gcap h3{font-size:12.5px;break-after:avoid}.gcap>.row,.gintro{break-after:avoid;break-inside:avoid}.gcap h3+*{break-before:avoid}.gcap section{margin-top:3mm;padding-top:2.5mm}.gcap li,.gcap dt,.gfig{break-inside:avoid}.gcap dt{break-after:avoid}.gfig{font-size:11px}
   .tblw{overflow:visible;border:0}.tbl th,.tbl td{padding:4px 5px;font-size:11px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -295,6 +312,16 @@ const LANG=(()=>{let l=null;try{l=localStorage.getItem(KEY_LINGUA);if(l!=='it'&&
 const LOC=LANG==='it'?'it-IT':'en-GB';
 document.documentElement.lang=LANG;
 const EN={
+  'Guida':'Guide',
+  'Guida a questa pagina':'Guide to this page',
+  'Leggi la guida':'Read the guide',
+  'Torna al primo avvio':'Back to the first start',
+  'Stampa la guida':'Print the guide',
+  'Apri questa pagina':'Open this page',
+  'Capitoli della guida':'Guide chapters',
+  'Cerca nella guida…':'Search the guide…',
+  'Ogni pagina e ogni funzione, spiegate a chi inizia':'Every page and every feature, explained for beginners',
+  'Nessun risultato. Prova con una parola sola, per esempio «ferie».':'No results. Try a single word, for example “holiday”.',
   'Gennaio':'January',
   'Febbraio':'February',
   'Marzo':'March',
@@ -611,7 +638,7 @@ const EN={
   'Ricomincia da zero':'Start over',
   'Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.':'Deletes departments, people, codes and shifts from this PC and reopens the first-run setup. Make a backup first.',
   'Cancella tutto…':'Delete everything…',
-  'InTurno · versione 2.7 ·':'InTurno · version 2.7 ·',
+  'InTurno · versione 2.8 ·':'InTurno · version 2.8 ·',
   'Informativa privacy':'Privacy policy',
   'Benvenuto':'Welcome',
   'Come funziona':'How it works',
@@ -1010,6 +1037,8 @@ const ICONE={
   scudo:'<path d="M12 3l7.5 3v5.5c0 4.5-3.1 7.8-7.5 9.5-4.4-1.7-7.5-5-7.5-9.5V6z"/>',
   vuota:'<rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3.5 3"/>',
   avviso:'<path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17.3v.2"/>',
+  tasti:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.1M10 10h.1M14 10h.1M18 10h.1M8 14.2h8"/>',
+  guida:'<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.2-2.6 4M12 17.2v.1"/>',
   menu:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/>'};
 const listaRep=()=>[{id:'all',nome:tt('Tutti i reparti'),colore:'#9aa1ae',n:visPersons('all',TODAY).length}].concat(S.reparti.map(r=>({id:r.id,nome:r.nome,colore:r.colore,n:visPersons(r.id,TODAY).length})));
 const btnRep=r=>`<button class="navb${U.rep===r.id?' on':''}" data-act="rep" data-id="${r.id}"><span class="dot" style="background:${esc(r.colore)}"></span><span>${esc(r.nome)}</span><span class="n">${r.n}</span></button>`;
@@ -1017,7 +1046,7 @@ function renderSide(){
   if(premuto&&$('#savebox')){daRifare=true;return}
   const rid=ridotto(),reps=listaRep(),qui=reps.find(r=>r.id===U.rep)||reps[0];
   $('.app').classList.toggle('ridotto',rid);tipOff();
-  const nav=[['turni',tt('Turni')],['rotazioni',tt('Rotazioni')],['statistiche',tt('Statistiche')],['invio',tt('Invia ai dipendenti')],['saldi',tt('Saldi ferie e ROL')],['personale',tt('Personale')],['reparti',tt('Reparti')],['codici',tt('Codici turno')],['impostazioni',tt('Impostazioni e backup')]];
+  const nav=[['turni',tt('Turni')],['rotazioni',tt('Rotazioni')],['statistiche',tt('Statistiche')],['invio',tt('Invia ai dipendenti')],['saldi',tt('Saldi ferie e ROL')],['personale',tt('Personale')],['reparti',tt('Reparti')],['codici',tt('Codici turno')],['impostazioni',tt('Impostazioni e backup')],['guida',tt('Guida')]];
   const nm=rid?tt('Apri il menu'):tt('Riduci il menu'),et=l=>rid?`aria-label="${esc(l)}" data-tip="${esc(l)}"`:'';
   $('#side').innerHTML=`
   <div class="brand"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
@@ -1062,8 +1091,9 @@ function tipOn(e){const b=e.target.closest&&e.target.closest('.side [data-tip],.
 function renderMain(){
   tipOff();
   const v=U.view;
-  const f={turni:vTurni,rotazioni:vRotazioni,statistiche:vStat,invio:vInvio,saldi:vSaldi,personale:vPersonale,reparti:vReparti,codici:vCodici,impostazioni:vImpostazioni}[v]||vTurni;
+  const f={turni:vTurni,rotazioni:vRotazioni,statistiche:vStat,invio:vInvio,saldi:vSaldi,personale:vPersonale,reparti:vReparti,codici:vCodici,impostazioni:vImpostazioni,guida:vGuida}[v]||vTurni;
   $('#main').innerHTML=f();
+  const h=$('#main .head');if(v!=='guida'&&h)h.insertAdjacentHTML('beforeend',`<button class="iconbtn noprint" data-act="guida" data-id="${v}" title="${tt('Guida a questa pagina')}" aria-label="${tt('Guida a questa pagina')}">${ico(ICONE.guida)}</button>`);
   if(v==='turni'){const s=document.querySelector('.g td.sel');if(s)s.scrollIntoView({block:'nearest',inline:'nearest'})}
 }
 const repTitle=()=>U.rep==='all'?tt('Tutti i reparti'):(repById(U.rep)||{}).nome||'';
@@ -1076,7 +1106,7 @@ function monthDays(y,m){return[...Array(dim(y,m))].map((_,i)=>{const k=ymd(y,m,i
    Con una pagina sola il margine lo fa la pagina stessa: così Edge e l'app Windows non aggiungono indirizzo e data ai bordi. */
 const titoloStampa=()=>`${U.rep==='all'?'':repTitle()+' · '}${MESI[U.m]} ${U.y}`;
 let titoloPrima=null;
-function preparaStampa(){const g=document.querySelector('.g.fit'),b=document.body.classList;['una','fitte'].forEach(c=>b.remove(c));$('#pagina').textContent='';
+function preparaStampa(){const g=document.querySelector('.g.fit'),b=document.body.classList;['una','fitte'].forEach(c=>b.remove(c));$('#pagina').textContent=U.view==='guida'?'@media print{@page{size:A4 portrait;margin:14mm}}':'';
   if(titoloPrima===null)titoloPrima=document.title;if(!S.setupDone||U.view!=='turni')return;
   document.title=titoloStampa();if(!g)return;
   const righe=[...g.querySelectorAll('tr[data-nome]:not([hidden])')],n=righe.length||1,mm=Math.min(7.9,(172-6*g.querySelectorAll('tr.cov').length)/n-.3),una=mm>=5.2;
@@ -1647,21 +1677,348 @@ function vImpostazioni(){
     <div class="muted">${tt('Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.')}${NATIVA?' '+tt('La copia automatica si ferma e il suo file resta dov\'è: se non lo vuoi più, eliminalo tu.'):''}</div>
     <div><button class="btn danger" data-act="reset">${tt('Cancella tutto…')}</button></div>
   </div>
-  <div class="small muted">${tt('InTurno · versione 2.7 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
+  <div class="small muted">${tt('InTurno · versione 2.8 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
 }
+
+/* ================= GUIDA =================
+   Un capitolo per ogni pagina del menu, più l'inizio e i problemi comuni. Sta tutta qui dentro: funziona senza connessione.
+   Capitolo: [id, icona, titolo, pagina da aprire o '', introduzione, [[titolo della sezione, testo], …]].
+   [[Nome]] è un pulsante o una voce dell'app, scritto in italiano come nel codice: passa da tt(), così il nome è sempre quello sullo schermo. {{M}} è un codice colorato.
+   Se cambia una funzione, va cambiato anche il suo testo, in tutte e due le lingue. */
+const GUIDA=LANG==='it'?[
+['inizio','guida','Per iniziare','','InTurno prepara i turni di lavoro di uno o più gruppi di persone. Qui trovi le poche idee che servono per capirlo e l\'ordine giusto per partire.',[
+  ['Le quattro cose da sapere',`<ul><li><b>Reparto</b>: un gruppo di persone, per esempio Medicina o Cassa. Se gestisci un gruppo solo, ne basta uno.</li>
+   <li><b>Codice turno</b>: la sigla che scrivi nella griglia. {{M}} è mattino, {{N}} è notte, {{R}} è riposo, {{F}} è ferie. Sigle, orari e colori li decidi tu.</li>
+   <li><b>Griglia</b>: il mese intero, una riga per persona e una colonna per giorno. In ogni cella c'è un codice.</li>
+   <li><b>Rotazione</b>: uno schema che si ripete, per esempio due mattine, due pomeriggi, una notte. Serve per riempire la griglia senza scrivere ogni cella. È facoltativa.</li></ul>`],
+  ['Il primo avvio, passo per passo',`<p>La prima volta InTurno ti accompagna in quattro passaggi. Tutto quello che scegli si può cambiare dopo.</p>
+   <ol><li><b>Reparti.</b> Clicca quelli suggeriti oppure scrivi il nome e premi [[+ Aggiungi reparto]]. Ne serve almeno uno.</li>
+   <li><b>Codici turno.</b> Scegli il modello più vicino al tuo: [[Ciclo 24 ore]], [[Due turni]] o [[Giornaliero]]. Poi correggi sigle e orari nella tabella.</li>
+   <li><b>Personale.</b> Scrivi o incolla i nomi, uno per riga. Se hai più reparti, scegli prima il reparto in alto. Puoi anche saltare.</li>
+   <li><b>Rotazione.</b> È la sequenza di codici che si ripete, per esempio {{M}} {{M}} {{P}} {{P}} {{N}} {{S}} {{R}} {{R}}. Ogni persona parte da un punto diverso. Con [[Applica e apri InTurno]] la griglia si riempie per tre mesi, con [[Salta per ora]] parte vuota.</li></ol>
+   <p>Hai già un file di backup? Nella prima schermata premi [[Apri un backup…]] e ritrovi tutto.</p>`],
+  ['Che cosa controllare subito dopo',`<ol><li>In [[Codici turno]], che ogni turno di lavoro abbia l'orario giusto: senza orario le ore non si contano.</li>
+   <li>In [[Reparti]], quante persone servono per ogni turno. Il primo avvio mette 1 a tutti i turni della sequenza: correggi i numeri.</li>
+   <li>In [[Personale]], le ore settimanali di ognuno e le ferie e i ROL rimasti dall'anno prima.</li>
+   <li>In [[Impostazioni e backup]], le festività e la festa patronale.</li>
+   <li>In [[Turni]], il primo mese.</li></ol>`],
+  ['Dove sono i tuoi dati',`<p>I turni restano sul tuo computer: non c'è un account da creare e nessuno li riceve. InTurno salva da solo a ogni modifica, non c'è un pulsante «Salva».</p>
+   <p>Proprio perché sono solo lì, se il computer si rompe si perdono. Fai un <b>backup</b> ogni settimana: è spiegato nel capitolo sulle impostazioni.</p>`]]],
+['menu','menu','Il menu a sinistra','','Il menu è sempre visibile. Da qui cambi pagina, scegli il reparto, annulli gli errori e controlli il salvataggio.',[
+  ['Scegliere il reparto',`<p>In alto scegli [[Tutti i reparti]] oppure uno solo. La scelta vale per griglia, statistiche, invio, saldi e personale. Il numero accanto al nome dice quante persone sono in servizio oggi.</p>
+   <p>Per controllare se in un giorno manca qualcuno devi scegliere un reparto preciso.</p>`],
+  ['Aprire e ridurre il menu',`<p>Il pulsante in alto riduce il menu a sole icone, per lasciare più spazio alla griglia. Sugli schermi dei notebook parte già ridotto. Fermati con il mouse su un'icona per leggere il nome.</p>`],
+  ['Annullare un errore',`<p>[[↶ Annulla ultima modifica]] torna indietro di un passo, in qualunque pagina. Puoi premerlo più volte, fino a 50 modifiche. Funziona finché l'app resta aperta: quando la chiudi, l'elenco delle modifiche si azzera.</p>`],
+  ['Il riquadro del salvataggio',`<p>In basso leggi l'ora dell'ultimo salvataggio e da quanto tempo non fai un backup. Diventa giallo quando non hai mai fatto un backup, o se sono passati sette giorni. Con il menu ridotto, clicca la casella per aprirlo.</p>`]]],
+['turni','turni','Turni','turni','È la pagina principale: la griglia del mese. Qui scrivi i turni, li controlli e li stampi.',[
+  ['Leggere la griglia',`@@griglia@@<p>La colonna con il numero evidenziato è oggi. Una linea più spessa separa le settimane. Se passi il mouse su una cella leggi nome, data, turno, orario ed eventuali avvisi. Sotto la griglia ci sono le festività del mese e il significato delle sigle.</p>`],
+  ['Cambiare mese',`<p>Usa le frecce ‹ e › in alto. [[Oggi]] torna al mese corrente.</p>`],
+  ['Scrivere un turno',`<ol><li>Clicca la cella: si apre un riquadro con tutti i codici.</li><li>Clicca il codice.</li></ol>
+   <p><b>Più veloce, con la tastiera:</b> clicca una cella, poi scrivi la sigla. InTurno la inserisce e passa al giorno dopo, così puoi scrivere tutta la riga di seguito. Se una sigla è l'inizio di un'altra, come {{M}} e {{MAL}}, aspetta un attimo prima di inserirla: scrivi le lettere senza fermarti.</p>`],
+  ['Svuotare una cella',`<p>Clic destro sulla cella, oppure il tasto Canc, oppure [[Svuota]] nel riquadro.</p>
+   <p>Per svuotarne tante premi [[Gomma]] e trascina sulle celle. Quando hai finito premi [[Gomma attiva · Fine]] oppure Esc.</p>`],
+  ['Assegna periodo: ferie e turni su più giorni',`<p>[[Assegna periodo…]] scrive lo stesso codice su più giorni in un colpo solo. È il modo più comodo per le ferie.</p>
+   <ol><li>Scegli la persona, oppure tutto il gruppo.</li><li>Scegli il codice e le due date. L'ultimo giorno è compreso, al massimo un anno.</li>
+   <li>Se serve, togli la spunta ai giorni della settimana da saltare.</li>
+   <li>In [[Celle già piene]] decidi che cosa fare dove c'è già un turno. La scelta di partenza sostituisce i turni e lascia riposi e assenze.</li>
+   <li>Controlla quante celle verranno scritte e premi [[Assegna]].</li></ol>`],
+  ['I quattro riquadri in alto',`<dl><dt>[[Persone]]</dt><dd>quante sono in servizio nel mese.</dd>
+   <dt>[[Giorni sotto il minimo]]</dt><dd>i giorni in cui manca qualcuno. Si vede solo se scegli un reparto; con tutti i reparti c'è un trattino.</dd>
+   <dt>[[Celle vuote nel mese]]</dt><dd>quante celle devi ancora riempire.</dd>
+   <dt>[[Avvisi su riposi e giorni di fila]]</dt><dd>cliccalo per avere l'elenco. Clicca un avviso per andare alla cella.</dd></dl>`],
+  ['Gli avvisi',`<p>Il triangolo rosso su una cella può dire due cose:</p><ul><li>tra un turno e quello del giorno prima ci sono poche ore di riposo. Il minimo di partenza è 11 ore e si cambia in [[Impostazioni e backup]];</li>
+   <li>ci sono troppi giorni di lavoro di fila. Il massimo di partenza è 6 e si cambia in [[Rotazioni]], tra le regole del reparto.</li></ul><p>È solo un avviso: puoi tenere il turno com'è.</p>`],
+  ['Le righe della copertura',`<p>Se scegli un reparto, in fondo alla griglia vedi quante persone ci sono ogni giorno per ogni turno che ha un minimo. I numeri in giallo sono sotto il minimo. I minimi si scrivono in [[Reparti]].</p>`],
+  ['Griglia larga o con i totali',`<p>[[Griglia larga]] usa tutto lo spazio per i giorni. [[Con i totali]] aggiunge a destra, per ogni persona, i turni lavorati, quanti di ogni tipo, le assenze, le ore lavorate, quelle previste e la differenza.</p>`],
+  ['Cercare una persona',`<p>Scrivi una parte del nome nella casella in alto a sinistra della griglia: restano solo le righe che corrispondono. Per rivederle tutte cancella il testo.</p>`],
+  ['Rotazione ▾',`<p>[[Rotazione ▾]] elenca le rotazioni già create e porta alla loro pagina, dove le applichi. Da qui puoi anche togliere dal mese le celle messe da una rotazione.</p>`],
+  ['Stampare',`<p>[[Stampa]] prepara il mese che stai guardando su un foglio A4 orizzontale. Se le persone sono tante, usa più pagine. Per stampare un reparto solo, sceglilo prima nel menu. Per salvare un PDF scegli la stampante PDF nella finestra di stampa.</p>
+   <p>Se hai cercato un nome, si stampano solo le righe visibili.</p>`],
+  ['Esportare per Excel',`<p>[[Esporta per Excel]] scarica il mese in un file .csv che si apre con Excel. Con la vista [[Con i totali]] ci sono anche i totali. È una copia da leggere: se la cambi, InTurno non se ne accorge.</p>`]]],
+['rotazioni','rotazioni','Rotazioni','rotazioni','Una rotazione è uno schema di settimane che si ripete. Lo disegni una volta, poi InTurno riempie la griglia per tutti i mesi che vuoi.',[
+  ['Creare una rotazione',`<ol><li>Premi [[+ Nuova rotazione]] e dai un nome. Se ne hai già una, la voce è nel pulsante ⋯ in alto.</li>
+   <li>Aggiungi le persone con [[+ Aggiungi persona]], anche tutte insieme.</li>
+   <li>Scegli quante settimane dura il ciclo con − e +. Si parte da 4 e si arriva a 16. Finita l'ultima, si ricomincia dalla prima.</li>
+   <li>Accanto a [[Disegna con]] scegli un codice, poi clicca o trascina sulle celle. W1 è la prima settimana, W2 la seconda.</li>
+   <li>Lascia [[Libero]] nei giorni che vuoi far completare a InTurno.</li></ol><p>Disegnare la rotazione non cambia ancora i turni: per quello devi applicarla.</p>`],
+  ['Applicarla alla griglia',`<ol><li>In fondo alla pagina, in [[Applica]], scrivi le date dal e al.</li><li>Scegli che cosa deve fare:
+   <dl><dt>[[Turni fissi della tabella]]</dt><dd>scrive i codici che hai disegnato.</dd><dt>[[Sistema i riposi:]]</dt><dd>dà a ognuno i riposi della settimana ed evita di superare i giorni di fila permessi. I riposi che hai disegnato sono i giorni preferiti, ma può spostarli.</dd>
+   <dt>[[Riempi i giorni liberi con]]</dt><dd>completa i giorni liberi con i turni che hai spuntato lì accanto. Rispetta i minimi del reparto e distribuisce i turni in modo equo.</dd></dl></li>
+   <li>Premi [[Anteprima e applica]]. Torni alla griglia, con le celle nuove tratteggiate. Scorri i mesi e controlla.</li><li>Premi [[✓ Applica]] per confermare, oppure [[Annulla]].</li></ol>
+   <p>La rotazione riempie <b>solo le celle vuote</b>. Ferie, assenze e turni scritti a mano restano come sono. Per questo conviene mettere prima le ferie e poi applicarla.</p>`],
+  ['Segni e conteggi della tabella',`<ul><li><b style="color:var(--ok)">✓</b> la riga è a posto.</li><li><b style="color:var(--bad)">!</b> c'è qualcosa da vedere, per esempio pochi riposi in una settimana. Passaci sopra per leggerlo.</li>
+   <li>In basso, per ogni giorno, vedi quante persone riposano, quante hanno un turno fisso e quante sono libere. In giallo, sotto il minimo.</li></ul>`],
+  ['Il menu di ogni persona',`<p>Clicca un nome nella tabella per spostare la riga, svuotarla o togliere la persona dalla rotazione. La voce [[Riceve i turni nei giorni liberi]] decide se InTurno può riempire i suoi giorni liberi. Per chi hai aggiunto tu dalla tabella è già attiva.</p>`],
+  ['Regole del reparto',`<p>Sono i riposi a settimana e il massimo di giorni di lavoro di fila. Si parte da 2 e 6. Valgono per tutto il reparto: la seconda serve anche per gli avvisi nella griglia.</p>`],
+  ['Date del ciclo e versioni',`<dl><dt>[[Valida dal]]</dt><dd>il primo giorno in cui lo schema vale.</dd><dt>[[Inizio ciclo (un lunedì)]]</dt><dd>il lunedì da cui si conta la settimana W1.</dd>
+   <dt>[[+ Nuova dal…]]</dt><dd>crea una nuova versione, che vale da una certa data. Quella vecchia resta valida fino al giorno prima. Usala quando lo schema cambia durante l'anno, senza toccare i mesi passati.</dd></dl>`],
+  ['Cambiare o togliere una rotazione già applicata',`<p>Se cambi il disegno, la griglia non si aggiorna da sola. In [[Già applicate:]] premi [[Togli]] accanto al periodo, poi applica di nuovo. Vengono tolte solo le celle messe dalla rotazione e non cambiate a mano.</p>
+   <p>Dal pulsante ⋯ puoi duplicare, rinominare o eliminare la rotazione. Se la elimini, i turni già in griglia restano.</p>`]]],
+['statistiche','statistiche','Statistiche','statistiche','Qui vedi se turni, notti e ore sono distribuiti bene tra le persone.',[
+  ['Scegliere che cosa guardare',`<p>Scegli tutte le persone o una sola, e [[Mese]] o [[Anno]]. Le frecce cambiano periodo. Clicca un nome per vedere l'anno di quella persona, mese per mese. Clicca un mese per vedere solo quello.</p>`],
+  ['Le colonne della tabella',`<dl><dt>[[Turni lavorati]]</dt><dd>quanti turni di lavoro in tutto. Accanto c'è una colonna per ogni tipo.</dd>
+   <dt>[[Notti]]</dt><dd>compare se usi più di un turno di notte. Una notte è un turno con almeno 3 ore tra mezzanotte e le 5.</dd>
+   <dt>[[Ferie (gg)]] e [[ROL (gg)]]</dt><dd>i giorni con un codice che scala dalle ferie o dai ROL.</dd>
+   <dt>[[Altre assenze (gg)]]</dt><dd>tutte le altre, come la malattia. Passa sopra il numero per il dettaglio.</dd>
+   <dt>[[Ore lavorate]]</dt><dd>la durata dei turni, tolta la pausa.</dd>
+   <dt>[[Ore di assenza]]</dt><dd>quanto valgono ferie e assenze: una giornata di contratto ognuna, e per i ROL le loro ore.</dd>
+   <dt>[[Ore previste]]</dt><dd>le ore settimanali della persona, in proporzione ai giorni del mese.</dd>
+   <dt>[[Differenza]]</dt><dd>lavorate più assenze, meno previste. Con il + ha fatto più ore, con il − ne ha fatte meno.</dd>
+   <dt>[[Avvisi]]</dt><dd>i riposi troppo corti e i giorni di fila di troppo.</dd></dl>
+   <p>Sono compresi anche i turni futuri già scritti. I numeri aiutano a bilanciare i turni, non servono per la busta paga.</p>`],
+  ['Un trattino o un asterisco al posto delle ore',`<p>A qualche codice mancano gli orari. Premi [[Scrivi gli orari]] nell'avviso giallo e compilali. L'asterisco segna un numero incompleto.</p>`],
+  ['Stampare ed esportare',`<p>[[Stampa]] e [[Esporta per Excel]] usano la persona e il periodo che stai guardando.</p>`]]],
+['invio','invio','Invia ai dipendenti','invio','Manda a ognuno i suoi turni del mese con WhatsApp o con una email.',[
+  ['Come si invia',`<ol><li>Scegli il mese con le frecce.</li><li>La prima volta premi [[Aggiungi contatti]] e scrivi cellulare o email. Se il numero non è italiano, metti anche il prefisso.</li>
+   <li>Premi [[WhatsApp]] oppure [[Email]] accanto alla persona. Si apre il messaggio già scritto.</li><li>Controllalo e premi Invia <b>lì</b>. InTurno non spedisce nulla da solo.</li></ol>
+   <p>Si invia a una persona alla volta. Se un pulsante è grigio, quella persona non ha turni nel mese.</p>`],
+  ['Leggere prima il messaggio',`<p>[[Leggi il messaggio]] lo mostra senza aprire nulla. Con [[Copia]] puoi incollarlo dove vuoi.</p>`],
+  ['Una nota per tutti',`<p>Quello che scrivi in [[Nota in fondo a ogni messaggio (facoltativa)]] finisce in tutti i messaggi. Se una email diventa troppo lunga, InTurno usa le sigle al posto dei nomi dei turni e, se non basta, toglie la nota.</p>`],
+  ['Che cosa vuol dire lo stato',`<p>Vedi il giorno in cui hai aperto il messaggio, non se è stato spedito o letto. Se leggi [[messaggio cambiato dopo]], hai modificato i turni o la nota: conviene mandarlo di nuovo.</p>`],
+  ['Il motivo delle assenze resta privato',`<p>Malattia, permessi 104 e le altre assenze che non scalano ferie o ROL compaiono solo come [[Assente]].</p>`]]],
+['saldi','saldi','Saldi ferie e ROL','saldi','Quante ferie e quanti ROL restano a ogni persona. Le ferie sono in giorni, i ROL in ore.',[
+  ['Da dove vengono i numeri',`<p>Non scrivi nulla in questa pagina: InTurno fa il conto.</p><dl><dt>A inizio anno</dt><dd>quello che restava dall'anno prima. Lo scrivi in [[Personale]] per l'anno di partenza; per gli anni dopo lo calcola InTurno.</dd>
+   <dt>Maturate</dt><dd>la quota annua divisa per dodici, per i mesi passati fino a quello in corso.</dd><dt>[[Usate e pianificate]]</dt><dd>le ferie che hai messo in griglia in tutto l'anno, anche quelle future.</dd><dt>[[Saldo]]</dt><dd>inizio anno + maturate − usate.</dd></dl>
+   <p><b>Esempio, a giugno:</b> 5 giorni a inizio anno, 26 all'anno. In sei mesi ne maturano 13. Se in griglia ce ne sono 10, il saldo è 5 + 13 − 10 = 8.</p>`],
+  ['Se il saldo è rosso',`<p>È sotto zero. Può essere normale nei primi mesi: le ferie estive già scritte contano subito, mentre la quota matura un mese alla volta. Per una previsione guarda l'anno prossimo, che parte da quello che resta a fine anno.</p>`],
+  ['Chi inizia o finisce durante l\'anno',`<p>Matura tutti i mesi in cui è in servizio almeno un giorno. Le date si scrivono in [[Personale]].</p>`],
+  ['Quali codici tolgono ferie e ROL',`<p>Lo decidi in [[Codici turno]], nella colonna [[Scala dai saldi]]. Di partenza {{F}} toglie un giorno di ferie e {{ROL}} toglie 8 ore.</p>`]]],
+['personale','personale','Personale','personale','L\'elenco delle persone, con reparti, contatti, date di servizio, ore e ferie.',[
+  ['Aggiungere persone',`<p>[[+ Aggiungi persona]] crea una riga nuova: scrivi il nome. Con [[Incolla un elenco…]] ne aggiungi tante insieme, una per riga, anche copiate da Excel. Non mettere virgole tra cognome e nome: la virgola separa due persone.</p>
+   <p>Le persone nuove vanno nel reparto scelto nel menu. Se vedi tutti i reparti, vanno nel primo.</p>`],
+  ['Le colonne',`<dl><dt>Frecce ↑ ↓</dt><dd>cambiano l'ordine, anche nella griglia.</dd><dt>[[Scheda]]</dt><dd>apre cellulare, email e tutti gli altri dati della persona.</dd>
+   <dt>[[In servizio (dal – al)]]</dt><dd>facoltative. Servono per chi arriva o va via: fuori da quelle date la persona non compare, ma i suoi turni restano salvati.</dd>
+   <dt>[[Reparti]]</dt><dd>clicca per aggiungere o togliere. Una persona può stare in più reparti.</dd><dt>[[Ore/sett.]]</dt><dd>le ore del contratto. Servono per le ore previste. Si parte da 36.</dd>
+   <dt>[[Ferie residue (gg)]] e [[ROL residui (h)]]</dt><dd>quello che restava all'inizio dell'anno di riferimento, non oggi.</dd>
+   <dt>[[Ferie annue (gg)]] e [[ROL annui (h)]]</dt><dd>quanto spetta in un anno. Si parte da 26 giorni e 72 ore: controlla il tuo contratto.</dd></dl>`],
+  ['Quando una persona va via',`<p>Scrivi la data di fine servizio. <b>Non</b> usare ✕: elimina la persona con tutti i suoi turni, anche quelli passati.</p>`]]],
+['reparti','reparti','Reparti','reparti','I gruppi di lavoro e quante persone servono ogni giorno.',[
+  ['Creare e cambiare un reparto',`<p>Premi [[+ Nuovo reparto]], poi scrivi il nome nel riquadro e scegli il colore. ✕ elimina il reparto e le sue rotazioni; le persone e i loro turni restano.</p>`],
+  ['Minimi di copertura',`<p>Per ogni turno scrivi quante persone servono al giorno. Per esempio almeno 2 al mattino e 1 di notte. InTurno segna in giallo i giorni in cui ne mancano, e ne tiene conto quando una rotazione riempie i giorni liberi. Con 0 non controlla nulla.</p>
+   <p>I minimi sono uguali per tutti i giorni, compresi sabato e domenica.</p>`]]],
+['codici','codici','Codici turno','codici','Le sigle che usi nella griglia, con orari e colori.',[
+  ['Aggiungere o cambiare un codice',`<p>Premi [[+ Aggiungi codice]] e compila la riga in fondo. Se cambi una sigla, i turni già scritti si aggiornano da soli. Se elimini un codice, le celle che lo usano si svuotano: InTurno ti dice prima quante sono.</p>`],
+  ['Le colonne',`<dl><dt>[[Codice]]</dt><dd>la sigla, al massimo 4 caratteri. Non ce ne possono essere due uguali.</dd><dt>[[Descrizione]]</dt><dd>il nome completo, che si legge anche nei messaggi ai dipendenti.</dd>
+   <dt>[[Dalle]] e [[Alle]]</dt><dd>l'orario, scritto come 07:00. Se la fine viene prima dell'inizio, il turno finisce il giorno dopo.</dd>
+   <dt>[[Pausa (min)]]</dt><dd>i minuti non pagati, tolti dalle ore. Dalle 08:00 alle 17:00 con 60 minuti di pausa sono 8 ore.</dd>
+   <dt>[[Tipo]]</dt><dd>[[Turno]] è lavoro, [[Riposo]] è un giorno libero, [[Assenza]] è ferie, malattia o permesso.</dd>
+   <dt>[[Scala dai saldi]]</dt><dd>se il codice toglie un giorno di ferie o delle ore di ROL. Per i ROL scrivi accanto quante ore.</dd>
+   <dt>[[In stampa]]</dt><dd>se sul foglio il codice è colorato, senza sfondo o con la sigla rossa o nera.</dd></dl>`],
+  ['Da non togliere',`<p>Tieni sempre un codice di tipo [[Riposo]]: le rotazioni lo usano per mettere i riposi. Se ne hai più di uno, usano quello con sigla {{R}}. {{S}}, lo smonto, è il giorno dopo la notte.</p>`]]],
+['impostazioni','impostazioni','Impostazioni e backup','impostazioni','Le scelte generali e, soprattutto, la copia di sicurezza dei tuoi dati.',[
+  ['Le scelte generali',`<dl><dt>[[Nome dell'organizzazione]]</dt><dd>compare in alto nel menu.</dd><dt>[[Anno di riferimento dei residui]]</dt><dd>l'anno a cui si riferiscono le ferie e i ROL residui scritti in Personale. Non cambiarlo ogni gennaio: gli anni dopo si calcolano da soli.</dd>
+   <dt>[[Ore di riposo minime tra due turni]]</dt><dd>sotto questo numero compare un avviso. Con 0 non c'è controllo.</dd><dt>[[Colori dei turni]]</dt><dd>più morbidi, oppure esattamente quelli scelti in Codici turno. Vale solo per lo schermo.</dd>
+   <dt>[[Lingua]]</dt><dd>italiano o inglese. I nomi che hai scritto tu non cambiano.</dd></dl>`],
+  ['Festività',`<p>Spunta quelle da evidenziare in rosso e scrivi la festa patronale come giorno/mese, per esempio 24/06. Le domeniche sono sempre in rosso.</p>`],
+  ['Fare un backup',`<p>Premi [[Scarica backup]]. Si crea un file, di solito nella cartella Download, con dentro tutto: persone, turni, codici e impostazioni. Copialo su una chiavetta o in una cartella come OneDrive. Contiene dati personali: conservalo in un posto sicuro.</p>`],
+  ['Recuperare un backup o cambiare computer',`<ol><li>Installa InTurno sul nuovo computer.</li><li>Nella prima schermata premi [[Apri un backup…]] e scegli il file.</li></ol>
+   <p>Se InTurno contiene già dei turni, il backup <b>li sostituisce tutti</b>, non li aggiunge.</p>`],
+  ['Copia automatica (solo app Windows)',`<p>Con [[Scegli la cartella…]] InTurno tiene aggiornato da solo un file di backup a ogni modifica. Meglio una chiavetta o una cartella di OneDrive, così lo ritrovi anche se il PC si rompe. Se la cartella non c'è più, compare un avviso: ricollega la chiavetta e premi [[Riprova]].</p>
+   <p>Il file è uno solo e segue anche gli errori. Ogni tanto scarica lo stesso un backup a mano, per avere una copia più vecchia.</p>`],
+  ['Ricominciare da zero',`<p>[[Cancella tutto…]] elimina tutti i dati e riapre il primo avvio. Non si può annullare: fai prima un backup.</p>`]]],
+['mese','turni','Il lavoro di ogni mese','','Una volta impostato InTurno, un mese si prepara così.',[
+  ['In otto passi',`<ol><li>In [[Turni]], vai al mese da preparare e scegli il reparto.</li><li>Scrivi ferie e assenze già note con [[Assegna periodo…]].</li>
+   <li>Se usi una rotazione, applicala: riempie quello che resta vuoto.</li><li>Completa a mano le celle vuote.</li><li>Guarda i giorni sotto il minimo e gli avvisi, e correggi.</li>
+   <li>In [[Statistiche]], controlla che notti e ore siano distribuite bene.</li><li>Stampa i turni o mandali da [[Invia ai dipendenti]].</li><li>Fai un backup.</li></ol>`],
+  ['Se un turno cambia durante il mese',`<p>Correggi la cella. Poi in [[Invia ai dipendenti]] guarda chi ha la scritta [[messaggio cambiato dopo]] e manda di nuovo i turni solo a loro.</p>`]]],
+['tasti','tasti','Tasti rapidi','','Funzionano nella pagina Turni, dopo aver cliccato una cella. Ctrl+Z vale in tutte le pagine.',[
+  ['Elenco dei tasti',`<dl><dt>Lettere e numeri</dt><dd>scrivono il turno con quella sigla e passano al giorno dopo.</dd><dt>Frecce</dt><dd>spostano la cella scelta.</dd><dt>Canc</dt><dd>svuota la cella e passa al giorno dopo.</dd>
+   <dt>Clic destro</dt><dd>svuota la cella.</dd><dt>Esc</dt><dd>chiude il riquadro o spegne la gomma.</dd><dt>Ctrl+Z (su Mac Cmd+Z)</dt><dd>annulla l'ultima modifica. Mentre scrivi in una casella, annulla solo il testo.</dd></dl>`]]],
+['problemi','avviso','Se qualcosa non torna','','Le domande più comuni di chi inizia.',[
+  ['Una persona non compare nella griglia',`<p>Controlla il reparto scelto nel menu, il testo nella casella di ricerca e, in [[Personale]], le date di servizio e i reparti della persona.</p>`],
+  ['Non vedo i giorni scoperti',`<p>Scegli un reparto nel menu e controlla che in [[Reparti]] i minimi siano più di zero.</p>`],
+  ['Le ore sono un trattino',`<p>Manca l'orario di un turno. Scrivilo in [[Codici turno]], nelle colonne Dalle e Alle.</p>`],
+  ['La rotazione non riempie nulla',`<p>Le celle del periodo sono già piene, oppure le date sono sbagliate. Controlla anche che la rotazione abbia delle persone e che [[Valida dal]] non sia dopo il periodo scelto.</p>`],
+  ['Ho cambiato la rotazione ma i turni sono uguali',`<p>La griglia cambia solo quando applichi. Togli il periodo già applicato, poi applica di nuovo.</p>`],
+  ['Non posso cliccare le celle',`<p>C'è un'anteprima aperta: premi [[✓ Applica]] o [[Annulla]] in alto. Se la cella è a righe, quel giorno la persona non è in servizio.</p>`],
+  ['Non c\'è il pulsante WhatsApp',`<p>Manca il cellulare, oppure non è valido. Apri [[Scheda]] e correggilo.</p>`],
+  ['Ho cancellato qualcosa per sbaglio',`<p>Premi [[↶ Annulla ultima modifica]], anche più volte. Se hai già chiuso l'app, apri l'ultimo backup.</p>`],
+  ['Uso InTurno dal browser',`<p>I turni stanno nel browser: se cancelli i dati di navigazione spariscono, e in un altro browser non li trovi. Fai spesso un backup.</p>`]]]
+]:[
+['inizio','guida','Getting started','','InTurno plans the shifts of one or more teams. Here are the few ideas you need, and the right order to start in.',[
+  ['Four things to know',`<ul><li><b>Department</b>: a group of people, such as Medicine or Checkout. If you manage a single team, one is enough.</li>
+   <li><b>Shift code</b>: the letters you put in the grid. {{M}} is morning, {{N}} is night, {{R}} is rest, {{F}} is holiday. You decide the letters, times and colours.</li>
+   <li><b>Grid</b>: the whole month, with one row per person and one column per day. Each cell holds a code.</li>
+   <li><b>Rotation</b>: a pattern that repeats, such as two mornings, two afternoons, one night. It fills the grid so you don't have to type every cell. It is optional.</li></ul>`],
+  ['The first start, step by step',`<p>The first time, InTurno takes you through four steps. You can change everything later.</p>
+   <ol><li><b>Departments.</b> Click the suggested ones, or type a name and press [[+ Aggiungi reparto]]. You need at least one.</li>
+   <li><b>Shift codes.</b> Choose the model closest to yours: [[Ciclo 24 ore]], [[Due turni]] or [[Giornaliero]]. Then correct the codes and times in the table.</li>
+   <li><b>Staff.</b> Type or paste the names, one per line. If you have several departments, choose the department at the top first. You can also skip this.</li>
+   <li><b>Rotation.</b> The sequence of codes that repeats, for example {{M}} {{M}} {{P}} {{P}} {{N}} {{S}} {{R}} {{R}}. Each person starts at a different point. [[Applica e apri InTurno]] fills the grid for three months, [[Salta per ora]] leaves it empty.</li></ol>
+   <p>Already have a backup file? On the first screen press [[Apri un backup…]] and everything comes back.</p>`],
+  ['What to check next',`<ol><li>In [[Codici turno]], that every work shift has the right times: without times, hours are not counted.</li>
+   <li>In [[Reparti]], how many people each shift needs. The first start sets 1 for every shift in the sequence: correct the numbers.</li>
+   <li>In [[Personale]], each person's weekly hours, and the holiday and TOIL left over from last year.</li>
+   <li>In [[Impostazioni e backup]], the public holidays.</li>
+   <li>In [[Turni]], the first month.</li></ol>`],
+  ['Where your data is',`<p>Your shifts stay on your computer: there is no account to create and nobody receives them. InTurno saves by itself after every change, so there is no “Save” button.</p>
+   <p>Because they are only there, they are lost if the computer breaks. Make a <b>backup</b> every week: the settings chapter explains how.</p>`]]],
+['menu','menu','The menu on the left','','The menu is always visible. Use it to change page, choose the department, undo mistakes and check that your work is saved.',[
+  ['Choosing the department',`<p>At the top choose [[Tutti i reparti]] or a single one. The choice applies to the grid, statistics, sending, balances and staff. The number next to the name is how many people are employed today.</p>
+   <p>To check whether someone is missing on a day, choose one specific department.</p>`],
+  ['Opening and shrinking the menu',`<p>The button at the top shrinks the menu to icons, leaving more room for the grid. On laptop screens it starts shrunk. Rest the mouse on an icon to read its name.</p>`],
+  ['Undoing a mistake',`<p>[[↶ Annulla ultima modifica]] goes back one step, on any page. You can press it several times, up to 50 changes. It works while the app is open: closing the app clears the list of changes.</p>`],
+  ['The save box',`<p>At the bottom you can read the time of the last save and how long ago you made a backup. It turns yellow if you have never made a backup, or after seven days. With the menu shrunk, click the box to open it.</p>`]]],
+['turni','turni','Shifts','turni','This is the main page: the grid of the month. Here you enter, check and print the shifts.',[
+  ['Reading the grid',`@@griglia@@<p>The column with the highlighted number is today. A thicker line separates the weeks. Rest the mouse on a cell to read the name, date, shift, times and any warnings. Below the grid are the holidays of the month and the meaning of the codes.</p>`],
+  ['Changing month',`<p>Use the ‹ and › arrows at the top. [[Oggi]] goes back to the current month.</p>`],
+  ['Entering a shift',`<ol><li>Click the cell: a box opens with all the codes.</li><li>Click the code.</li></ol>
+   <p><b>Faster, with the keyboard:</b> click a cell, then type the code. InTurno enters it and moves to the next day, so you can type a whole row in one go. If one code is the start of another, it waits a moment before entering it: type the letters without pausing.</p>`],
+  ['Clearing a cell',`<p>Right-click the cell, press Delete, or choose [[Svuota]] in the box.</p>
+   <p>To clear many, press [[Gomma]] and drag over the cells. When you are done press [[Gomma attiva · Fine]] or Esc.</p>`],
+  ['Fill a period: holidays and shifts over several days',`<p>[[Assegna periodo…]] writes the same code on several days at once. It is the easiest way to enter holidays.</p>
+   <ol><li>Choose the person, or the whole group.</li><li>Choose the code and the two dates. The last day is included, up to one year.</li>
+   <li>If needed, untick the days of the week to skip.</li>
+   <li>In [[Celle già piene]] decide what to do where there is already a shift. The starting choice replaces shifts and keeps rest days and absences.</li>
+   <li>Check how many cells will be written and press [[Assegna]].</li></ol>`],
+  ['The four boxes at the top',`<dl><dt>[[Persone]]</dt><dd>how many are employed in the month.</dd>
+   <dt>[[Giorni sotto il minimo]]</dt><dd>the days when someone is missing. It only shows when you choose a department; with all departments there is a dash.</dd>
+   <dt>[[Celle vuote nel mese]]</dt><dd>how many cells you still have to fill.</dd>
+   <dt>[[Avvisi su riposi e giorni di fila]]</dt><dd>click it for the list. Click a warning to go to its cell.</dd></dl>`],
+  ['Warnings',`<p>The red triangle on a cell can mean two things:</p><ul><li>there are too few hours of rest between a shift and the one of the day before. The minimum starts at 11 hours and you change it in [[Impostazioni e backup]];</li>
+   <li>there are too many working days in a row. The maximum starts at 6 and you change it in [[Rotazioni]], in the department rules.</li></ul><p>It is only a warning: you can keep the shift as it is.</p>`],
+  ['The coverage rows',`<p>When you choose a department, the bottom of the grid shows how many people there are each day for every shift with a minimum. Yellow numbers are below the minimum. You set the minimums in [[Reparti]].</p>`],
+  ['Wide grid or with totals',`<p>[[Griglia larga]] uses all the space for the days. [[Con i totali]] adds, for each person, shifts worked, how many of each type, absences, hours worked, expected hours and the difference.</p>`],
+  ['Finding a person',`<p>Type part of the name in the box at the top left of the grid: only matching rows remain. Clear the text to see everyone again.</p>`],
+  ['Rotation ▾',`<p>[[Rotazione ▾]] lists the rotations you have created and takes you to their page, where you apply them. From here you can also remove from the month the cells a rotation filled.</p>`],
+  ['Printing',`<p>[[Stampa]] prepares the month you are viewing on a landscape A4 sheet. With many people it uses more pages. To print one department, choose it in the menu first. To save a PDF, choose the PDF printer in the print window.</p>
+   <p>If you have searched for a name, only the visible rows are printed.</p>`],
+  ['Exporting for Excel',`<p>[[Esporta per Excel]] downloads the month as a .csv file that opens in Excel. In the [[Con i totali]] view it includes the totals. It is a copy to read: changes you make there do not reach InTurno.</p>`]]],
+['rotazioni','rotazioni','Rotations','rotazioni','A rotation is a pattern of weeks that repeats. You draw it once, then InTurno fills the grid for as many months as you like.',[
+  ['Creating a rotation',`<ol><li>Press [[+ Nuova rotazione]] and give it a name. If you already have one, the option is in the ⋯ button at the top.</li>
+   <li>Add people with [[+ Aggiungi persona]], even all at once.</li>
+   <li>Choose how many weeks the cycle lasts with − and +. It starts at 4 and goes up to 16. After the last week it begins again from the first.</li>
+   <li>Next to [[Disegna con]] choose a code, then click or drag over the cells. W1 is the first week, W2 the second.</li>
+   <li>Leave [[Libero]] on the days you want InTurno to complete.</li></ol><p>Drawing the rotation does not change the shifts yet: for that you have to apply it.</p>`],
+  ['Applying it to the grid',`<ol><li>At the bottom of the page, in [[Applica]], enter the from and to dates.</li><li>Choose what it should do:
+   <dl><dt>[[Turni fissi della tabella]]</dt><dd>writes the codes you drew.</dd><dt>[[Sistema i riposi:]]</dt><dd>gives everyone their weekly rest days and avoids going over the allowed days in a row. The rest days you drew are the preferred ones, but it can move them.</dd>
+   <dt>[[Riempi i giorni liberi con]]</dt><dd>completes open days with the shifts you tick beside it. It respects the department minimums and shares the shifts fairly.</dd></dl></li>
+   <li>Press [[Anteprima e applica]]. You go back to the grid, with the new cells dashed. Browse the months and check.</li><li>Press [[✓ Applica]] to confirm, or [[Annulla]].</li></ol>
+   <p>The rotation fills <b>only empty cells</b>. Holidays, absences and shifts you typed stay as they are. So it is best to enter holidays first and apply it afterwards.</p>`],
+  ['Marks and counts in the table',`<ul><li><b style="color:var(--ok)">✓</b> the row is fine.</li><li><b style="color:var(--bad)">!</b> there is something to look at, such as too few rest days in a week. Rest the mouse on it to read it.</li>
+   <li>At the bottom, for each day, you see how many people rest, how many have a fixed shift and how many are open. Yellow means below the minimum.</li></ul>`],
+  ['The menu of each person',`<p>Click a name in the table to move the row, clear it or remove the person from the rotation. [[Riceve i turni nei giorni liberi]] decides whether InTurno may fill their open days. It is already on for people you add from the table.</p>`],
+  ['Department rules',`<p>These are the rest days per week and the maximum working days in a row. They start at 2 and 6. They apply to the whole department: the second one is also used for the warnings in the grid.</p>`],
+  ['Cycle dates and versions',`<dl><dt>[[Valida dal]]</dt><dd>the first day the pattern applies.</dd><dt>[[Inizio ciclo (un lunedì)]]</dt><dd>the Monday from which week W1 is counted.</dd>
+   <dt>[[+ Nuova dal…]]</dt><dd>creates a new version that applies from a certain date. The old one stays valid until the day before. Use it when the pattern changes during the year, without touching past months.</dd></dl>`],
+  ['Changing or removing a rotation already applied',`<p>If you change the drawing, the grid does not update by itself. In [[Già applicate:]] press [[Togli]] next to the period, then apply again. Only cells filled by the rotation and not changed by hand are removed.</p>
+   <p>The ⋯ button lets you duplicate, rename or delete the rotation. If you delete it, the shifts already in the grid stay.</p>`]]],
+['statistiche','statistiche','Statistics','statistiche','See whether shifts, nights and hours are shared fairly.',[
+  ['Choosing what to look at',`<p>Choose everyone or one person, and [[Mese]] or [[Anno]]. The arrows change the period. Click a name to see that person's year, month by month. Click a month to see only that one.</p>`],
+  ['The columns of the table',`<dl><dt>[[Turni lavorati]]</dt><dd>all the work shifts. Beside it there is a column for each type.</dd>
+   <dt>[[Notti]]</dt><dd>appears if you use more than one night shift. A night is a shift with at least 3 hours between midnight and 5.</dd>
+   <dt>[[Ferie (gg)]] and [[ROL (gg)]]</dt><dd>days with a code deducted from holiday or TOIL.</dd>
+   <dt>[[Altre assenze (gg)]]</dt><dd>all the others, such as sick leave. Rest the mouse on the number for details.</dd>
+   <dt>[[Ore lavorate]]</dt><dd>the length of the shifts, minus the break.</dd>
+   <dt>[[Ore di assenza]]</dt><dd>what holidays and absences are worth: one contract day each, and for TOIL its own hours.</dd>
+   <dt>[[Ore previste]]</dt><dd>the person's weekly hours, in proportion to the days of the month.</dd>
+   <dt>[[Differenza]]</dt><dd>worked plus absence, minus expected. + means more hours than expected, − means fewer.</dd>
+   <dt>[[Avvisi]]</dt><dd>rests that are too short and too many days in a row.</dd></dl>
+   <p>Future shifts already entered are included. The numbers help you balance shifts, they are not meant for payroll.</p>`],
+  ['A dash or an asterisk instead of the hours',`<p>Some codes have no times. Press [[Scrivi gli orari]] in the yellow notice and fill them in. The asterisk marks an incomplete number.</p>`],
+  ['Printing and exporting',`<p>[[Stampa]] and [[Esporta per Excel]] use the person and period you are viewing.</p>`]]],
+['invio','invio','Send to staff','invio','Send each person their shifts for the month by WhatsApp or email.',[
+  ['How to send',`<ol><li>Choose the month with the arrows.</li><li>The first time, press [[Aggiungi contatti]] and enter a mobile number or email. Write the number with its country code, for example +44.</li>
+   <li>Press [[WhatsApp]] or [[Email]] next to the person. The message opens, already written.</li><li>Check it and press Send <b>there</b>. InTurno never sends anything by itself.</li></ol>
+   <p>You send to one person at a time. If a button is grey, that person has no shifts in the month.</p>`],
+  ['Reading the message first',`<p>[[Leggi il messaggio]] shows it without opening anything. With [[Copia]] you can paste it wherever you like.</p>`],
+  ['A note for everyone',`<p>What you write in [[Nota in fondo a ogni messaggio (facoltativa)]] goes into every message. If an email gets too long, InTurno uses the codes instead of the shift names and, if that is not enough, leaves out the note.</p>`],
+  ['What the status means',`<p>You see the day you opened the message, not whether it was sent or read. If you see [[messaggio cambiato dopo]], you have changed the shifts or the note: it is worth sending it again.</p>`],
+  ['The reason for absences stays private',`<p>Sick leave, carer's leave and other absences not deducted from holiday or TOIL appear only as [[Assente]].</p>`]]],
+['saldi','saldi','Holiday and TOIL balances','saldi','How much holiday and time off in lieu (TOIL) each person has left. Holiday is in days, TOIL in hours.',[
+  ['Where the numbers come from',`<p>You don't type anything on this page: InTurno does the sums.</p><dl><dt>At the start of the year</dt><dd>what was left from the year before. You enter it in [[Personale]] for the starting year; InTurno works out later years.</dd>
+   <dt>Accrued</dt><dd>the annual amount divided by twelve, for the months up to and including the current one.</dd><dt>[[Usate e pianificate]]</dt><dd>the holidays entered in the grid for the whole year, future ones included.</dd><dt>[[Saldo]]</dt><dd>start of year + accrued − used.</dd></dl>
+   <p><b>Example, in June:</b> 5 days at the start of the year, 26 a year. In six months 13 accrue. If there are 10 in the grid, the balance is 5 + 13 − 10 = 8.</p>`],
+  ['If the balance is red',`<p>It is below zero. This can be normal in the first months: summer holidays already entered count straight away, while the annual amount accrues month by month. For a forecast look at next year, which starts from what is left at the end of this one.</p>`],
+  ['People who start or leave during the year',`<p>They accrue every month in which they are employed for at least one day. You enter the dates in [[Personale]].</p>`],
+  ['Which codes use up holiday and TOIL',`<p>You decide in [[Codici turno]], in the [[Scala dai saldi]] column. To begin with, {{F}} takes one day of holiday and {{ROL}} takes 8 hours.</p>`]]],
+['personale','personale','Staff','personale','The list of people, with departments, contacts, employment dates, hours and holidays.',[
+  ['Adding people',`<p>[[+ Aggiungi persona]] creates a new row: type the name. [[Incolla un elenco…]] adds many at once, one per line, even copied from Excel. Don't put commas between surname and first name: a comma separates two people.</p>
+   <p>New people go into the department chosen in the menu. If you are viewing all departments, they go into the first one.</p>`],
+  ['The columns',`<dl><dt>Arrows ↑ ↓</dt><dd>change the order, in the grid too.</dd><dt>[[Scheda]]</dt><dd>opens the mobile number, email and all the person's other details.</dd>
+   <dt>[[In servizio (dal – al)]]</dt><dd>optional. For people who join or leave: outside those dates the person is not shown, but their shifts stay saved.</dd>
+   <dt>[[Reparti]]</dt><dd>click to add or remove. A person can be in several departments.</dd><dt>[[Ore/sett.]]</dt><dd>contract hours, used for the expected hours. They start at 36.</dd>
+   <dt>[[Ferie residue (gg)]] and [[ROL residui (h)]]</dt><dd>what was left at the start of the reference year, not today.</dd>
+   <dt>[[Ferie annue (gg)]] and [[ROL annui (h)]]</dt><dd>the amount due in a year. They start at 26 days and 72 hours: check your contract.</dd></dl>`],
+  ['When someone leaves',`<p>Enter the end date. Do <b>not</b> use ✕: it deletes the person with all their shifts, past ones included.</p>`]]],
+['reparti','reparti','Departments','reparti','The teams, and how many people you need each day.',[
+  ['Creating and changing a department',`<p>Press [[+ Nuovo reparto]], then type the name in the box and choose the colour. ✕ deletes the department and its rotations; the people and their shifts stay.</p>`],
+  ['Minimum coverage',`<p>For each shift enter how many people you need per day. For example at least 2 in the morning and 1 at night. InTurno marks in yellow the days when someone is missing, and takes this into account when a rotation fills open days. With 0 there is no check.</p>
+   <p>The minimums are the same every day, Saturday and Sunday included.</p>`]]],
+['codici','codici','Shift codes','codici','The codes you use in the grid, with times and colours.',[
+  ['Adding or changing a code',`<p>Press [[+ Aggiungi codice]] and fill in the row at the bottom. If you change a code, shifts already entered update by themselves. If you delete one, the cells that use it are cleared: InTurno tells you first how many there are.</p>`],
+  ['The columns',`<dl><dt>[[Codice]]</dt><dd>the letters, 4 characters at most. No two can be the same.</dd><dt>[[Descrizione]]</dt><dd>the full name, also shown in the messages to staff.</dd>
+   <dt>[[Dalle]] and [[Alle]]</dt><dd>the times, written like 07:00. If the end is before the start, the shift ends the next day.</dd>
+   <dt>[[Pausa (min)]]</dt><dd>unpaid minutes, taken off the hours. From 08:00 to 17:00 with a 60-minute break is 8 hours.</dd>
+   <dt>[[Tipo]]</dt><dd>[[Turno]] is work, [[Riposo]] is a day off, [[Assenza]] is holiday, sick leave or other leave.</dd>
+   <dt>[[Scala dai saldi]]</dt><dd>whether the code takes a day of holiday or some hours of TOIL. For TOIL enter the hours beside it.</dd>
+   <dt>[[In stampa]]</dt><dd>whether on paper the code is coloured, has no background, or has red or black letters.</dd></dl>`],
+  ['Do not remove',`<p>Always keep one code of type [[Riposo]]: rotations use it to set rest days. If you have more than one, they use the one with the code {{R}}. {{S}} is the day after a night shift.</p>`]]],
+['impostazioni','impostazioni','Settings and backup','impostazioni','General choices and, above all, the safety copy of your data.',[
+  ['General choices',`<dl><dt>[[Nome dell'organizzazione]]</dt><dd>shown at the top of the menu.</dd><dt>[[Anno di riferimento dei residui]]</dt><dd>the year that the holiday and TOIL balances entered in Staff refer to. Don't change it every January: later years are worked out for you.</dd>
+   <dt>[[Ore di riposo minime tra due turni]]</dt><dd>below this number you get a warning. With 0 there is no check.</dd><dt>[[Colori dei turni]]</dt><dd>softer, or exactly those chosen in Shift codes. Only for the screen.</dd>
+   <dt>[[Lingua]]</dt><dd>Italian or English. The names you typed do not change.</dd></dl>`],
+  ['Public holidays',`<p>Tick the ones to highlight in red. The list has the Italian public holidays. You can add one local holiday as day/month, for example 24/06. Sundays are always red.</p>`],
+  ['Making a backup',`<p>Press [[Scarica backup]]. It creates a file, usually in the Downloads folder, with everything in it: people, shifts, codes and settings. Copy it to a USB stick or a folder such as OneDrive. It contains personal data: keep it somewhere safe.</p>`],
+  ['Restoring a backup or changing computer',`<ol><li>Install InTurno on the new computer.</li><li>On the first screen press [[Apri un backup…]] and choose the file.</li></ol>
+   <p>If InTurno already contains shifts, the backup <b>replaces them all</b>, it does not add to them.</p>`],
+  ['Automatic copy (Windows app only)',`<p>With [[Scegli la cartella…]] InTurno keeps one backup file up to date after every change. A USB stick or a OneDrive folder is best, so you still have it if the PC breaks. If the folder is no longer there you get a notice: reconnect the stick and press [[Riprova]].</p>
+   <p>There is only one file, and it follows your mistakes too. Now and then download a backup by hand as well, to have an older copy.</p>`],
+  ['Starting over',`<p>[[Cancella tutto…]] deletes all the data and opens the first start again. It cannot be undone: make a backup first.</p>`]]],
+['mese','turni','The monthly routine','','Once InTurno is set up, this is how you prepare a month.',[
+  ['In eight steps',`<ol><li>In [[Turni]], go to the month and choose the department.</li><li>Enter the holidays and absences you already know with [[Assegna periodo…]].</li>
+   <li>If you use a rotation, apply it: it fills what is still empty.</li><li>Complete the empty cells by hand.</li><li>Look at the days below minimum and the warnings, and correct them.</li>
+   <li>In [[Statistiche]], check that nights and hours are shared fairly.</li><li>Print the shifts, or send them from [[Invia ai dipendenti]].</li><li>Make a backup.</li></ol>`],
+  ['If a shift changes during the month',`<p>Correct the cell. Then in [[Invia ai dipendenti]] look for [[messaggio cambiato dopo]] and send the shifts again only to those people.</p>`]]],
+['tasti','tasti','Keyboard shortcuts','','They work on the Shifts page, after clicking a cell. Ctrl+Z works on every page.',[
+  ['List of keys',`<dl><dt>Letters and numbers</dt><dd>enter the shift with that code and move to the next day.</dd><dt>Arrows</dt><dd>move the selected cell.</dd><dt>Delete</dt><dd>clears the cell and moves to the next day.</dd>
+   <dt>Right-click</dt><dd>clears the cell.</dd><dt>Esc</dt><dd>closes the box or turns off the eraser.</dd><dt>Ctrl+Z (Cmd+Z on a Mac)</dt><dd>undoes the last change. While you are typing in a box, it only undoes the text.</dd></dl>`]]],
+['problemi','avviso','If something looks wrong','','The most common questions when starting out.',[
+  ['A person is not in the grid',`<p>Check the department chosen in the menu, the text in the search box and, in [[Personale]], the person's employment dates and departments.</p>`],
+  ['I can\'t see the days with missing people',`<p>Choose a department in the menu and check that the minimums in [[Reparti]] are above zero.</p>`],
+  ['The hours are a dash',`<p>A shift has no times. Enter them in [[Codici turno]], in the From and To columns.</p>`],
+  ['The rotation fills nothing',`<p>The cells of that period are already full, or the dates are wrong. Also check that the rotation has people in it and that [[Valida dal]] is not after the period you chose.</p>`],
+  ['I changed the rotation but the shifts are the same',`<p>The grid only changes when you apply. Remove the period already applied, then apply again.</p>`],
+  ['I can\'t click the cells',`<p>A preview is open: press [[✓ Applica]] or [[Annulla]] at the top. If the cell is striped, the person is not employed on that day.</p>`],
+  ['There is no WhatsApp button',`<p>The mobile number is missing or not valid. Open [[Scheda]] and correct it.</p>`],
+  ['I deleted something by mistake',`<p>Press [[↶ Annulla ultima modifica]], several times if needed. If you have already closed the app, open your latest backup.</p>`],
+  ['I use InTurno in the browser',`<p>The shifts are inside the browser: if you clear the browsing data they disappear, and you won't find them in another browser. Make backups often.</p>`]]]
+];
+/* Le celle disegnate nella guida usano gli stessi stili della griglia vera */
+const figGriglia=()=>{const m=mkCode('M'),s=(x='')=>`<span class="${x}" style="${chipStyle(m)}">${esc(m.k)}</span>`,it=LANG==='it';
+  return`<div class="gfig">${[['c',s(),it?'un turno':'a shift'],['c av',s(),it?'un turno con un avviso':'a shift with a warning'],['c hol','',it?'domenica o festività, ancora vuota':'Sunday or holiday, still empty'],['c',s('pv'),it?'proposta di una rotazione, non ancora applicata':'suggested by a rotation, not applied yet'],['c fuori','',it?'la persona non è in servizio':'the person is not employed'],
+    ['ok','2',it?'persone presenti, minimo raggiunto':'people present, minimum reached'],['low','1',it?'persone presenti, sotto il minimo':'people present, below the minimum']]
+    .map(([c,h,t])=>`<div><table class="g" aria-hidden="true"><tbody><tr${c[0]==='c'?'':' class="cov"'}><td class="${c}">${h}</td></tr></tbody></table><span>${t}</span></div>`).join('')}</div>`};
+const gTesto=h=>h.replace('@@griglia@@',figGriglia).replace(/\[\[(.+?)\]\]/g,(_,x)=>`<b class="ui">${esc(tt(x))}</b>`).replace(/\{\{(.+?)\}\}/g,(_,k)=>{const c=mkCode(k);return`<span class="chip" style="${chipStyle(c)}">${esc(c.k)}</span>`});
+const gPulito=h=>gTesto(h.replace('@@griglia@@','')).replace(/<[^>]+>/g,'').toLowerCase();
+const gCap=()=>GUIDA.find(c=>c[0]===U.guida)||GUIDA[0];
+const gSez=([t,h])=>`<section><h3>${esc(t)}</h3>${gTesto(h)}</section>`;
+function gCorpo(){const q=(U.gCerca||'').trim().toLowerCase();
+  if(q){const r=GUIDA.map(c=>[c,c[5].filter(([t,h])=>t.toLowerCase().includes(q)||gPulito(h).includes(q))]).filter(x=>x[1].length);
+    return r.map(([c,s])=>`<article class="card gcap"><button class="lnk" data-act="guida" data-id="${c[0]}">${esc(c[2])} ›</button>${s.map(gSez).join('')}</article>`).join('')||`<div class="card empty">${tt('Nessun risultato. Prova con una parola sola, per esempio «ferie».')}</div>`}
+  const ora=gCap(),i=GUIDA.indexOf(ora),vai=(c,l)=>c?`<button class="btn" data-act="guida" data-id="${c[0]}">${l(esc(c[2]))}</button>`:'<span></span>';
+  // a schermo un capitolo alla volta; sulla carta tutti
+  return GUIDA.map(c=>`<article class="card gcap${c===ora?'':' soloCarta'}"><div class="row"><h2>${esc(c[2])}</h2><span class="sp"></span>${c[3]&&S.setupDone?`<button class="btn sm noprint" data-act="view" data-v="${c[3]}">${tt('Apri questa pagina')}</button>`:''}</div><p class="gintro">${esc(c[4])}</p>${c[5].map(gSez).join('')}</article>`).join('')
+    +`<div class="row noprint" style="justify-content:space-between">${vai(GUIDA[i-1],t=>'‹ '+t)}${vai(GUIDA[i+1],t=>t+' ›')}</div>`}
+const gIndice=()=>GUIDA.map(c=>`<button class="navb${!U.gCerca&&c===gCap()?' on':''}" data-act="guida" data-id="${c[0]}"${!U.gCerca&&c===gCap()?' aria-current="true"':''}>${ico(ICONE[c[1]])}${esc(c[2])}</button>`).join('');
+function vGuida(){
+  return`<div class="head"><div class="t"><small>${tt('Ogni pagina e ogni funzione, spiegate a chi inizia')}</small><h1>${tt('Guida')}</h1></div>
+    ${S.setupDone?`<button class="btn noprint" data-act="print">${tt('Stampa la guida')}</button>`:`<button class="btn pri" data-act="guidaEsci">${tt('Torna al primo avvio')}</button>`}</div>
+  <div class="guida"><nav class="noprint" aria-label="${tt('Capitoli della guida')}"><input class="in sm" id="gCerca" type="search" autocomplete="off" placeholder="${tt('Cerca nella guida…')}" aria-label="${tt('Cerca nella guida…')}" value="${esc(U.gCerca||'')}"><div id="gIndice">${gIndice()}</div></nav><div id="gCorpo">${gCorpo()}</div></div>`}
 
 /* ================= PRIMO AVVIO ================= */
 function wizInit(){const nm=new Date(NOW.getFullYear(),NOW.getMonth()+1,1);
   U.wiz={step:0,org:'',sel:[],model:0,codes:MODELS[0].keys.concat(ABS).map(mkCode),people:{},newRep:'',seq:MODELS[0].seq,start:ymd(nm.getFullYear(),nm.getMonth(),1),tab:0}}
 function renderWizard(){
   if(!U.wiz)wizInit();const W=U.wiz;
+  if(W.guida){$('#root').innerHTML=`<main class="main">${vGuida()}</main>`;return}
   const steps=[[tt('Benvenuto'),tt('Come funziona')],[tt('Reparti'),tt('Uno o più gruppi')],[tt('Codici turno'),tt('Orari e colori')],[tt('Personale'),tt('Chi lavora dove')],[tt('Rotazione'),tt('Facoltativa')]];
   let body='';
   if(W.step===0)body=`<div style="padding-top:40px;display:flex;flex-direction:column;gap:18px">
     <div class="kicker" style="text-transform:uppercase;letter-spacing:.04em">${tt('Benvenuto in InTurno')}</div>
     <h1 style="font-size:40px;line-height:1.1">${tt('Organizza i turni del tuo gruppo, in pochi minuti.')}</h1>
     <p class="muted" style="font-size:17px;margin:0;max-width:560px">${tt('Ti guidiamo in quattro passaggi: reparti, tipi di turno, persone e prima rotazione. Potrai cambiare tutto anche dopo.')}</p>
-    <div class="row"><button class="btn pri" style="min-height:46px;padding:0 22px" data-act="wNext">${tt('Inizia da zero')}</button><button class="btn" style="min-height:46px;padding:0 22px" data-act="import">${tt('Apri un backup…')}</button></div>
+    <div class="row"><button class="btn pri" style="min-height:46px;padding:0 22px" data-act="wNext">${tt('Inizia da zero')}</button><button class="btn" style="min-height:46px;padding:0 22px" data-act="import">${tt('Apri un backup…')}</button><button class="btn ghost" style="min-height:46px" data-act="guida" data-id="inizio">${tt('Leggi la guida')}</button></div>
     <p class="small muted" style="margin:0">${tt('Hai già un file di backup di InTurno? Usa «Apri un backup».')}</p>${COPIA.on&&COPIA.file?`<div class="card" style="max-width:560px"><b>${tt('C\'è una copia automatica dei tuoi turni')}${COPIA.ora?' · '+oraCopia():''}</b><div class="muted" style="margin-top:6px;overflow-wrap:anywhere">${tt('Per ritrovarli premi «Apri un backup» e scegli questo file:')} ${esc(COPIA.file)}</div></div>`:''}${NATIVA?`<div class="card" style="display:flex;flex-direction:column;gap:10px;max-width:560px"><b>${tt('Usavi già InTurno su questo PC?')}</b><div class="muted">${tt('La versione di prima teneva i turni in Microsoft Edge. Apri la pagina di recupero, scarica il backup, poi torna qui e scegli «Apri un backup».')}</div><div><a class="btn" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://giorgiodomenici76-bit.github.io/inturno/?sposta">${tt('Recupera i turni di prima')}</a></div></div>`:''}<div style="width:160px">${selLingua()}</div></div>`;
   if(W.step===1){const all=SUGG.concat(W.sel.filter(n=>!SUGG.includes(n)));
     body=`<div class="kicker">${tt('Passaggio 1 di 4')}</div><h1 style="font-size:30px">${tt('Quali reparti gestisci?')}</h1>
@@ -1747,6 +2104,8 @@ const ACT={
   copiaScegli:()=>alPC('scegli'),
   copiaRiprova:()=>{COPIA.attesa=true;copiaOra()},
   copiaFerma:()=>copiaFerma(),
+  guida:b=>{closePop();U.guida=b.dataset.id;U.gCerca='';U.sel=null;if(U.erase)ACT.erase();if(S.setupDone){U.view='guida';render()}else{U.wiz.guida=true;renderWizard()}scrollTo(0,0)},
+  guidaEsci:()=>{U.wiz.guida=false;renderWizard();scrollTo(0,0)},
   vista:b=>{S.vistaTurni=b.dataset.v;save(true);renderMain()},
   periodo:()=>apriPeriodo(),
   avvisi:b=>{const ps=visPersons(),da=ymd(U.y,U.m,1),al=ymd(U.y,U.m,dim(U.y,U.m)),get=(pid,k)=>cell(pid,k)||(U.preview&&U.preview.gen[pid]&&U.preview.gen[pid][k])||null;
@@ -1883,6 +2242,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const el=e.target.closest('[data-ch]');if(!el||!CH[el.dataset.ch])return;tocco=[el.dataset.ch,el.dataset.f,el.dataset.id,el.dataset.c].join('|');try{CH[el.dataset.ch](el,e)}finally{tocco=''}});
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&(el.dataset.ch==='wPeople'||el.dataset.ch==='wOrg'))CH[el.dataset.ch](el,e);if(el.id==='wNewRep'&&U.wiz)U.wiz.newRep=el.value;
+  if(el.id==='gCerca'){U.gCerca=el.value;$('#gIndice').innerHTML=gIndice();$('#gCorpo').innerHTML=gCorpo();return}
   if(el.id==='cerca'){U.cerca=el.value;U.sel=null;closePop();document.querySelectorAll('.g td.sel').forEach(x=>x.classList.remove('sel'));const q=U.cerca.trim().toLowerCase();document.querySelectorAll('.g tr[data-nome]').forEach(t=>{t.hidden=!t.dataset.nome.includes(q)})}});
 document.addEventListener('keydown',e=>{
   if(e.target.id==='wNewRep'&&e.key==='Enter'){e.preventDefault();ACT.wAddRep();return}
