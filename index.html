@@ -239,22 +239,33 @@ input[type=color]{width:38px;height:32px;border:1px solid var(--line2);border-ra
 .prev .r{display:flex;gap:3px;align-items:center}
 .prev .r>b{width:140px;flex:none;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+.printonly{display:none}
 @media print{
   @page{size:A4 landscape;margin:8mm}
   :root{color-scheme:light;--bg:#fff;--panel:#fff;--panel2:#f1f3f8;--line:#e6e9f0;--line2:#d6dae4;--text:#141824;--muted:#5c6577;--faint:#8a93a3;--accent:#4f46e5;--accent-t:#4f46e5;--accent-soft:#eef0ff;--ok:#15803d;--bad:#dc2626;--warn:#b45309;--warn-bg:#fef3c7;--we:#eceef5;--hol:#fbcfcf;--holh:#d63a41;--sett:#7c869c;--rip:#e3e7ef;--ript:#566176;--vetro:rgba(255,255,255,.82);--ombra:0 12px 36px rgba(20,24,36,.16)} /* sulla carta sempre chiaro */
-  body{background:#fff;color:#000}
+  html,body{height:auto}body{background:#fff;color:#000}
+  .app,.main{display:block;min-height:0}.main>*+*{margin-top:12px} /* a blocchi: con l'altezza dello schermo usciva una pagina vuota */
+  .printonly{display:block}
   .side,.noprint,.stats,.pop,.toast,.tip{display:none!important}
-  .card,.tbl tr{break-inside:avoid}
-  .main{padding:0}
+  .card,.tbl tr,.g tr{break-inside:avoid}
+  .main,.una .main{padding:0}.una .main{padding:8mm}
   .main .gw{max-height:none;overflow:visible;border:0}
-  .g td.c{height:22px}.g .nm{min-width:110px}
+  .g .nm{min-width:110px}
   .g thead th{position:static}.head{position:static;margin:0;padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}.ini,.cerca{display:none}.nmst{display:inline}
-  .g.fit{min-width:0!important}.g.fit thead .nm{width:110px}.g.fit th.tot{width:39px}.g.fit thead th{min-width:0;font-size:8.5px}.g.fit thead th.tot{font-size:8px;padding:0}.g.fit td.tot{font-size:10.5px}
-  .g.fit td.c span{font-size:10px;inset:1px}.g.fit td.c.long span{font-size:7.5px}.g td.c.av::after,.avi,.legav{display:none}
+  .g.fit{min-width:0!important}.g.fit thead .nm{width:140px}.g.fit.conT thead .nm{width:110px}.g.fit th.tot{width:32px}.g.fit.conT thead th b{font-size:11px}.g.fit thead th{min-width:0;font-size:8.5px}.g.fit thead th.tot{font-size:7px;padding:0}.g.fit td.tot{font-size:10.5px}
+  /* turni del mese: solo titolo e griglia, con le righe alte quanto serve per riempire il foglio (--hr, da preparaStampa) */
+  h1.printonly{font-size:22px;line-height:1.1;margin:0;color:#141824}.gw{margin-top:3mm!important}
+  .g.fit td.c{height:var(--hr,8mm)}.g .cov,.gsotto{display:none}
+  .g.fit .nm{padding:0 6px;background:#fff!important}.g .nm b{line-height:1.15}.g .nm small{line-height:1.1}.unrep .g .nm small{display:none}.fitte .g .nm b{font-size:10.5px}.fitte .g .nm small{font-size:8px}
+  .g.fit{border-top:1px solid var(--line2);border-left:1px solid var(--line2)}
+  .g.fit th.td,.g.fit th.td.hol{box-shadow:none}.g.fit th.td b,.g.fit th.td.hol b{display:block;padding:0;background:none;color:inherit}.g.fit th.td b{color:var(--text)}.g.fit th.td.hol b{color:#fff}
+  .g td.c.sel,.g td.c:hover{outline:0}
+  .g.fit td.c span{font-size:13px;inset:1.5px;border-radius:5px}.g.fit td.c.long span{font-size:9.5px}.g.fit.conT td.c span{font-size:10px;inset:1px}.g.fit.conT td.c.long span{font-size:7.5px}.g td.c.av::after{display:none}
   .tblw{overflow:visible;border:0}.tbl th,.tbl td{padding:4px 5px;font-size:11px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
+<style id="pagina"></style>
 </head>
 <body>
 <div id="root"></div>
@@ -590,7 +601,7 @@ const EN={
   'Ricomincia da zero':'Start over',
   'Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.':'Deletes departments, people, codes and shifts from this PC and reopens the first-run setup. Make a backup first.',
   'Cancella tutto…':'Delete everything…',
-  'InTurno · versione 2.5 ·':'InTurno · version 2.5 ·',
+  'InTurno · versione 2.6 ·':'InTurno · version 2.6 ·',
   'Informativa privacy':'Privacy policy',
   'Benvenuto':'Welcome',
   'Come funziona':'How it works',
@@ -1049,6 +1060,19 @@ const repTitle=()=>U.rep==='all'?tt('Tutti i reparti'):(repById(U.rep)||{}).nome
 
 /* ================= TURNI ================= */
 function monthDays(y,m){return[...Array(dim(y,m))].map((_,i)=>{const k=ymd(y,m,i+1),wd=new Date(y,m,i+1).getDay();const f=festaDi(k);return{d:i+1,k,wd,f,we:wd===0||wd===6,hol:!!f||wd===0,lun:wd===1&&i>0}})}
+/* ---- stampa ----
+   Il reparto sta nel titolo solo se se ne stampa uno. Le righe riempiono un foglio A4 orizzontale; oltre 28 persone si va su più pagine, con l'intestazione ripetuta.
+   Con una pagina sola il margine lo fa la pagina stessa: così Edge e l'app Windows non aggiungono indirizzo e data ai bordi. */
+const titoloStampa=()=>`${U.rep==='all'?'':repTitle()+' · '}${MESI[U.m]} ${U.y}`;
+let titoloPrima=null;
+function preparaStampa(){const g=document.querySelector('.g.fit'),b=document.body.classList;['una','unrep','fitte'].forEach(c=>b.remove(c));$('#pagina').textContent='';
+  if(titoloPrima===null)titoloPrima=document.title;if(!S.setupDone||U.view!=='turni')return;
+  document.title=titoloStampa();if(!g)return;
+  const n=g.querySelectorAll('tr[data-nome]:not([hidden])').length||1,mm=Math.min(14,168/n),una=mm>=6;
+  g.style.setProperty('--hr',(una?mm:7).toFixed(2)+'mm');b.toggle('una',una);b.toggle('unrep',S.reparti.length<2);b.toggle('fitte',mm<9);
+  if(una)$('#pagina').textContent='@media print{@page{size:A4 landscape;margin:0}}'}
+window.addEventListener('beforeprint',preparaStampa);
+window.addEventListener('afterprint',()=>{if(titoloPrima!==null){document.title=titoloPrima;titoloPrima=null}});
 const iniziali=n=>{const x=String(n).trim().split(/\s+/).filter(Boolean);return((x[0]||'?')[0]+(x.length>1?x[x.length-1][0]:(x[0]||'').slice(1,2))).toUpperCase()};
 /* Ricerca per nome: nasconde le righe, senza cambiare i conteggi */
 const trovato=p=>!U.cerca||p.nome.toLowerCase().includes(U.cerca.trim().toLowerCase());
@@ -1059,7 +1083,7 @@ function vTurni(){
    <div class="seg" role="group" aria-label="${tt('Vista della griglia')}">${[['larga',tt('Griglia larga')],['totali',tt('Con i totali')]].map(([v,l])=>`<button data-act="vista" data-v="${v}" class="${vistaT()===v?'on':''}" aria-pressed="${vistaT()===v}">${l}</button>`).join('')}</div>
    <button class="btn" data-act="periodo">${tt('Assegna periodo…')}</button><button class="btn${U.erase?' on':''}" data-act="erase" aria-pressed="${U.erase?'true':'false'}" title="${tt('Clicca o trascina sulle celle per svuotarle')}">${U.erase?tt('Gomma attiva · Fine'):tt('Gomma')}</button><button class="btn" data-act="print">${tt('Stampa')}</button><button class="btn" data-act="csv">${tt('Esporta per Excel')}</button><button class="btn" data-act="view" data-v="invio">${tt('Invia')}</button>
    <button class="btn pri" data-act="rotGrid">${tt('Rotazione ▾')}</button></div>${pvBar()}
-   <h1 class="printonly" style="display:none">${esc(repTitle())} · ${MESI[m]} ${y}</h1>`;
+   <h1 class="printonly">${esc(titoloStampa())}</h1>`;
   if(!ps.length)return head+`<div class="card empty">${S.persone.some(p=>U.rep==='all'||(p.reparti||[]).includes(U.rep))?tt('Nessuna persona in servizio in questo mese'):tt('Nessuna persona')+' '+(U.rep==='all'?tt('inserita'):tt('in questo reparto'))}.<br><br><button class="btn pri" data-act="view" data-v="personale">${tt('Aggiungi persone')}</button></div>`;
   let empty=0,nAv=0;
   const conTot=vistaT()==='totali',da=days[0].k,al=days[days.length-1].k,get=(pid,k)=>cell(pid,k)||(U.preview&&U.preview.gen[pid]&&U.preview.gen[pid][k])||null;
@@ -1081,9 +1105,9 @@ function vTurni(){
   return head+`<div class="stats gr noprint"><div class="stat"><i class="ic">${ico(ICONE.personale)}</i><span>${tt('Persone')}</span><b>${ps.length}</b></div>
     <div class="stat"><i class="ic${under?' w':''}">${ico(ICONE.scudo)}</i><span>${tt('Giorni sotto il minimo')}</span><b style="color:${under?'var(--warn)':'inherit'}">${U.rep==='all'?'—':under}</b></div>
     <div class="stat"><i class="ic${empty?' w':''}">${ico(ICONE.vuota)}</i><span>${tt('Celle vuote nel mese')}</span><b>${empty}</b></div>
-    <button class="stat" data-act="avvisi"${nAv?'':' disabled'}><i class="ic${nAv?' w':''}">${ico(ICONE.avviso)}</i><span>${tt('Avvisi su riposi e giorni di fila')}</span><b style="color:${nAv?'var(--bad)':'inherit'}">${nAv}</b></button></div>${conTot?avvisoOrari(sommaStat(somme)):''}
-   <div class="gw"><table class="g fit" style="--n:${ps.length+(cov.match(/<tr/g)||[]).length};min-width:${184+30*days.length+48*TC.length}px"><thead>${thead}</thead><tbody>${body}${cov}</tbody></table></div>
-   <div class="legend">${days.some(d=>d.f)?`<span class="fst"><i></i>${days.filter(d=>d.f).map(d=>d.d+' '+esc(d.f)).join(' · ')}</span>`:''}${legend}${nAv?`<span class="legav"><b class="avi"></b>${tt('Avviso: passa sopra la cella per leggerlo')}</span>`:''}</div>
+    <button class="stat" data-act="avvisi"${nAv?'':' disabled'}><i class="ic${nAv?' w':''}">${ico(ICONE.avviso)}</i><span>${tt('Avvisi su riposi e giorni di fila')}</span><b style="color:${nAv?'var(--bad)':'inherit'}">${nAv}</b></button></div>${conTot?avvisoOrari(sommaStat(somme)).replace('avor','avor noprint'):''}
+   <div class="gw"><table class="g fit${conTot?' conT':''}" style="--n:${ps.length+(cov.match(/<tr/g)||[]).length};min-width:${184+30*days.length+48*TC.length}px"><thead>${thead}</thead><tbody>${body}${cov}</tbody></table></div>
+   <div class="legend gsotto">${days.some(d=>d.f)?`<span class="fst"><i></i>${days.filter(d=>d.f).map(d=>d.d+' '+esc(d.f)).join(' · ')}</span>`:''}${legend}${nAv?`<span class="legav"><b class="avi"></b>${tt('Avviso: passa sopra la cella per leggerlo')}</span>`:''}</div>
    ${conTot?`<div class="small muted noprint">${notaOre()}</div>`:''}
    <div class="small muted noprint">${U.erase?'<b>'+tt('Gomma attiva:')+'</b> '+tt('clicca o trascina sulle celle per svuotarle. Premi «Fine» o Esc per tornare normale.')+'':tt('Clicca una cella per scegliere il turno. Per svuotare: clic destro sulla cella, oppure Canc, oppure la Gomma per svuotarne tante trascinando. Ctrl+Z annulla.')}${U.rep==='all'?tt(' Scegli un reparto a sinistra per vedere la copertura.'):''}</div>`;
 }
@@ -1605,7 +1629,7 @@ function vImpostazioni(){
     <div class="muted">${tt('Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.')}${NATIVA?' '+tt('La copia automatica si ferma e il suo file resta dov\'è: se non lo vuoi più, eliminalo tu.'):''}</div>
     <div><button class="btn danger" data-act="reset">${tt('Cancella tutto…')}</button></div>
   </div>
-  <div class="small muted">${tt('InTurno · versione 2.5 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
+  <div class="small muted">${tt('InTurno · versione 2.6 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
 }
 
 /* ================= PRIMO AVVIO ================= */
@@ -1695,7 +1719,7 @@ const ACT={
   mNext:()=>{if(++U.m>11){U.m=0;U.y++}U.sel=null;renderMain()},
   mToday:()=>{U.y=NOW.getFullYear();U.m=NOW.getMonth();renderMain()},
   yPrev:()=>{U.y--;renderMain()},yNext:()=>{U.y++;renderMain()},
-  print:()=>{if(IN_FRAME){toast(tt('La stampa funziona nell\'app installata'));return}const h=document.querySelector('.printonly');if(h)h.style.display='';window.print();if(h)h.style.display='none'},
+  print:()=>{if(IN_FRAME){toast(tt('La stampa funziona nell\'app installata'));return}preparaStampa();window.print()},
   csv:csvExport,
   cell:b=>{if(U.preview){toast(tt('Prima applica o annulla l\'anteprima della rotazione'));return}if(U.erase)return;if(fuoriServ(b.dataset.p,b.dataset.k)){closePop();return}openPop(b)},
   erase:()=>{U.erase=!U.erase;U.sel=null;closePop();renderMain();document.body.classList.toggle('erasing',U.erase)},

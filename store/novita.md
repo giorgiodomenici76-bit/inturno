@@ -3,6 +3,10 @@
 Il testo sotto il titolo di ogni versione diventa «Novità di questa versione» nella scheda dello Store
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
+## 2.6.0
+• Stampa dei turni più pulita: solo il mese e la griglia, che riempie il foglio. Il nome del reparto compare nel titolo quando ne stampi uno solo
+• Non esce più una seconda pagina vuota
+
 ## 2.5.0
 • Nuovo aspetto: colori più riposanti, carattere Inter, menu e finestre rinnovati, iniziali accanto ai nomi. I colori dei turni ora sono più morbidi: in Impostazioni puoi tornare a quelli scelti da te
 • Cerca una persona per nome direttamente nella griglia
