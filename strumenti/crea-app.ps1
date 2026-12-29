@@ -19,7 +19,7 @@ New-Item -ItemType Directory $pk, $bundle | Out-Null
 
 dotnet publish "$radice/windows/InTurno.csproj" -c Release -o $exe "-p:Version=$v"
 Remove-Item "$exe/*.xml", "$exe/*.Wpf.dll" -ErrorAction SilentlyContinue
-foreach ($f in 'InTurno.exe', 'app/index.html', 'app/privacy.html', 'app/privacy-en.html', 'runtimes/win-x64/native/WebView2Loader.dll') {
+foreach ($f in 'InTurno.exe', 'app/index.html', 'app/privacy.html', 'app/privacy-en.html', 'app/inter.woff2', 'runtimes/win-x64/native/WebView2Loader.dll') {
   if (-not (Test-Path "$exe/$f")) { throw "Manca $f" }
 }
 Compress-Archive $exe "$Uscita/InTurno-$v-prova.zip" -Force

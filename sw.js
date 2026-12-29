@@ -1,6 +1,6 @@
 // InTurno – service worker: rende l'app disponibile anche senza connessione.
-const CACHE = 'inturno-v2.4.0';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './privacy.html', './privacy-en.html'];
+const CACHE = 'inturno-v2.5.0';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './inter.woff2', './privacy.html', './privacy-en.html'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
