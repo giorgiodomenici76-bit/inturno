@@ -14,7 +14,7 @@ riportarlo identico, altrimenti il caricamento viene rifiutato. Nella scheda del
 - Questionario dell'età: app di utilità/produttività, nessun contenuto sensibile, nessuna comunicazione tra utenti, nessun acquisto.
 
 ## Pacchetto
-`InTurno-2.0.0.msixbundle`, dalla release `v2.0.0` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
+`InTurno-2.1.0.msixbundle`, dalla release `v2.1.0` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
 
 ## Descrizione breve
 Organizza i turni di lavoro di uno o più reparti: griglia mensile, rotazioni, copertura minima e saldi di ferie e ROL. Senza account: i dati restano sul tuo PC.
@@ -28,6 +28,9 @@ Una procedura guidata ti fa creare reparti, codici turno, persone e una prima ro
 • Rotazioni a settimane, con anteprima prima di applicarle
 • Riempimento automatico dei giorni liberi, che rispetta i minimi ed evita turni troppo ravvicinati
 • Controllo della copertura minima per ogni turno e reparto
+• Avvisi se il riposo tra due turni è troppo corto o i giorni di fila sono troppi
+• Totali di ore, turni e notti, e statistiche per mese o anno, del gruppo o di una persona
+• Ferie o turni su un intero periodo in un colpo solo
 • Saldi di ferie e ROL, compresi quelli già pianificati
 • Invio dei turni a ogni persona con WhatsApp o email: il messaggio è già scritto, tu lo confermi
 • Stampa ed esportazione per Excel
