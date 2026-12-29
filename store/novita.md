@@ -3,6 +3,11 @@
 Il testo sotto il titolo di ogni versione diventa «Novità di questa versione» nella scheda dello Store
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
+## 2.3.0
+• Copia automatica: a ogni modifica InTurno aggiorna da solo un file di backup nella cartella che scegli, anche su una chiavetta o su OneDrive. Il file è uno solo e viene sempre sovrascritto
+• Il pulsante «Annulla ultima modifica» si accende sempre anche dopo aver disegnato una rotazione
+Per attivarla premi «Attiva la copia automatica» in basso a sinistra.
+
 ## 2.2.0
 • Data di inizio e di fine servizio per ogni persona, al posto della spunta «Attivo»: compare in griglia, rotazioni, totali e invio solo nei giorni in cui è in servizio
 • I turni fuori da quelle date non si perdono: restano salvati e tornano visibili se cambi le date

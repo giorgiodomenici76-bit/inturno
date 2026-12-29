@@ -277,6 +277,21 @@ const EN={
   'Impostazioni e backup':'Settings and backup',
   'Il tuo gruppo':'Your team',
   'Reparto':'Department',
+  'Copia automatica attiva':'Automatic copy is on',
+  'Copia automatica':'Automatic copy',
+  '⚠ Copia automatica non riuscita':'⚠ Automatic copy failed',
+  'Attiva la copia automatica':'Turn on automatic copy',
+  'A ogni modifica InTurno aggiorna da solo un file di backup nella cartella che scegli. Il file è uno solo e viene sempre sovrascritto. Per essere al sicuro anche se il PC si rompe, scegli una chiavetta o una cartella di OneDrive.':'After every change InTurno updates a backup file in the folder you choose. There is only one file and it is always overwritten. To be safe even if the PC breaks, choose a USB stick or a OneDrive folder.',
+  'Ultima copia non riuscita: controlla che la cartella ci sia ancora.':'The last copy failed: check that the folder is still there.',
+  'Attiva':'On',
+  'ultima copia':'last copy',
+  'Cambia cartella…':'Change folder…',
+  'Scegli la cartella…':'Choose the folder…',
+  'Riprova':'Try again',
+  'Disattiva':'Turn off',
+  'La copia automatica si ferma e il suo file resta dov\'è: se non lo vuoi più, eliminalo tu.':'The automatic copy stops and its file stays where it is: if you no longer want it, delete it yourself.',
+  'C\'è una copia automatica dei tuoi turni':'There is an automatic copy of your shifts',
+  'Per ritrovarli premi «Apri un backup» e scegli questo file:':'To get them back, press “Open a backup” and choose this file:',
   '● Salvato in automatico':'● Saved automatically',
   '↶ Annulla ultima modifica':'↶ Undo last change',
   'Annulla l\'ultima modifica, in qualunque pagina (Ctrl+Z)':'Undo the last change, on any page (Ctrl+Z)',
@@ -509,7 +524,7 @@ const EN={
   'Ricomincia da zero':'Start over',
   'Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.':'Deletes departments, people, codes and shifts from this PC and reopens the first-run setup. Make a backup first.',
   'Cancella tutto…':'Delete everything…',
-  'InTurno · versione 2.2 ·':'InTurno · version 2.2 ·',
+  'InTurno · versione 2.3 ·':'InTurno · version 2.3 ·',
   'Informativa privacy':'Privacy policy',
   'Benvenuto':'Welcome',
   'Come funziona':'How it works',
@@ -786,7 +801,26 @@ if(!S||!S.v)S=blank();
    muto = cose che non si annullano (vista della griglia, data del backup, messaggi aperti). */
 const UNDO=[];
 let saveOk=true,saveAt=null,LAST=null,tocco='',ultimo={k:'',t:0};
-function scrivi(t){try{localStorage.setItem(KEY,t);saveOk=true;saveAt=new Date()}catch(e){saveOk=false;toast(tt('Impossibile salvare: spazio esaurito o archivio bloccato'))}renderSaveBox()}
+function scrivi(t){copiaTraPoco();try{localStorage.setItem(KEY,t);saveOk=true;saveAt=new Date()}catch(e){saveOk=false;toast(tt('Impossibile salvare: spazio esaurito o archivio bloccato'))}renderSaveBox()}
+/* Copia automatica del backup, solo nell'app Windows: un file solo, sempre sovrascritto, che scrive Programma.cs nella cartella scelta.
+   Dati vuoti non si copiano mai, e dopo «Cancella tutto» o un nuovo primo avvio la copia si ferma: così non sostituisce quella buona. */
+const COPIA={on:false,err:false,ora:0,file:'',attesa:false,t:null,h:''},KEY_COPIA='inturno-copia';
+const alPC=m=>{if(NATIVA)window.chrome.webview.postMessage(m)};
+function copiaTraPoco(){if(!COPIA.on)return;COPIA.attesa=true;clearTimeout(COPIA.t);COPIA.t=setTimeout(copiaOra,2000)}
+function copiaOra(){clearTimeout(COPIA.t);if(!COPIA.on||!COPIA.attesa)return;COPIA.attesa=false;if(!S.setupDone||!S.persone.length)return;
+  COPIA.h=hashT(JSON.stringify(S));alPC('copia\n'+JSON.stringify(Object.assign({app:'InTurno'},S),null,1))}
+function copiaFerma(){if(!COPIA.on)return;clearTimeout(COPIA.t);COPIA.on=COPIA.attesa=false;alPC('spegni')}
+function dalPC(m){const[st,ora,...f]=String(m).split('\n');
+  Object.assign(COPIA,{on:st!=='spenta',err:st==='errore',ora:+ora||0,file:f.join('\n')});
+  if(st==='fatta')try{localStorage.setItem(KEY_COPIA,COPIA.h)}catch(e){}
+  if(st==='scelta'){COPIA.attesa=true;copiaOra();toast(tt('Copia automatica attiva'))}
+  if(st==='attiva'&&S.setupDone){let h='';try{h=localStorage.getItem(KEY_COPIA)}catch(e){}if(!COPIA.ora||h!==hashT(JSON.stringify(S))){COPIA.attesa=true;copiaOra()}} // rimasta indietro
+  if(!S.setupDone){if(U.wiz&&U.wiz.step===0)render()}else{renderSaveBox();const c=$('#copia');if(c)c.innerHTML=cardCopia()}}
+const oraCopia=()=>COPIA.ora?new Date(COPIA.ora).toLocaleString(LOC,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+function cardCopia(){return`<h2 style="font-size:17px">${tt('Copia automatica')}</h2>
+    <div class="muted">${tt('A ogni modifica InTurno aggiorna da solo un file di backup nella cartella che scegli. Il file è uno solo e viene sempre sovrascritto. Per essere al sicuro anche se il PC si rompe, scegli una chiavetta o una cartella di OneDrive.')}</div>
+    ${COPIA.on?`<div>${COPIA.err?`<b style="color:var(--bad)">${tt('Ultima copia non riuscita: controlla che la cartella ci sia ancora.')}</b>`:`<b>${tt('Attiva')}</b>${COPIA.ora?' · '+tt('ultima copia')+' '+oraCopia():''}`}<div class="small muted" style="overflow-wrap:anywhere">${esc(COPIA.file)}</div></div>`:''}
+    <div class="row"><button class="btn${COPIA.on?'':' pri'}" data-act="copiaScegli">${COPIA.on?tt('Cambia cartella…'):tt('Scegli la cartella…')}</button>${COPIA.on?`${COPIA.err?`<button class="btn" data-act="copiaRiprova">${tt('Riprova')}</button>`:''}<button class="btn" data-act="copiaFerma">${tt('Disattiva')}</button>`:''}</div>`}
 function save(muto){const n=JSON.stringify(S);if(n===LAST)return;
   if(!muto&&LAST&&JSON.parse(LAST).setupDone){const t=Date.now(),insieme=tocco&&tocco===ultimo.k&&t-ultimo.t<3000; // lo stesso campo cambiato di continuo conta come una modifica sola
     if(!insieme){UNDO.push({s:LAST,view:U.view,y:U.y,m:U.m,rep:U.rep});if(UNDO.length>50)UNDO.shift()}
@@ -828,7 +862,8 @@ function render(){
 /* Uscire da un campo premendo un pulsante della barra salva e ridisegna: se si rifacesse la barra a tasto premuto, il clic andrebbe perso. */
 let premuto=false,daRifare=false;
 document.addEventListener('pointerdown',()=>{premuto=true},true);
-['pointerup','pointercancel','blur'].forEach(t=>window.addEventListener(t,()=>setTimeout(()=>{premuto=false;if(daRifare){daRifare=false;if($('#side'))renderSide()}},60),t!=='blur'));
+// anche mouseup: se la cella premuta viene ridisegnata, pointerup può non arrivare
+['pointerup','pointercancel','mouseup','blur'].forEach(t=>window.addEventListener(t,()=>setTimeout(()=>{premuto=false;if(daRifare){daRifare=false;if($('#side'))renderSide()}},60),t!=='blur'));
 function renderSide(){
   if(premuto&&$('#savebox')){daRifare=true;return}
   const reps=[{id:'all',nome:tt('Tutti i reparti'),colore:'#9aa1ae',n:visPersons('all',TODAY).length}].concat(S.reparti.map(r=>({id:r.id,nome:r.nome,colore:r.colore,n:visPersons(r.id,TODAY).length})));
@@ -845,12 +880,12 @@ function renderSide(){
 function renderSaveBox(){
   const el=$('#savebox');if(!el)return;if(premuto&&el.firstChild){daRifare=true;return}
   const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
-  const warn=!saveOk||days===null||days>=7;
+  const warn=!saveOk||(COPIA.on?COPIA.err:days===null||days>=7);
   el.className='savebox'+(warn?' warn':'');
   $('#annulla').setAttribute('aria-disabled',!UNDO.length);
   el.innerHTML=`<span>${saveOk?tt('● Salvato in automatico')+(saveAt?' · '+saveAt.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):''):tt('⚠ Salvataggio non riuscito')}</span>
-   <span>${days===null?tt('Nessun backup ancora'):tt('Ultimo backup: ')+(days===0?tt('oggi'):days===1?tt('ieri'):days+tt(' giorni fa'))}</span>
-   <button class="btn sm" data-act="backup">${tt('Fai un backup ora')}</button>`;
+   <span>${COPIA.on?(COPIA.err?tt('⚠ Copia automatica non riuscita'):tt('Copia automatica')+(COPIA.ora?': '+oraCopia():'')):days===null?tt('Nessun backup ancora'):tt('Ultimo backup: ')+(days===0?tt('oggi'):days===1?tt('ieri'):days+tt(' giorni fa'))}</span>
+   ${COPIA.on?(COPIA.err?`<button class="btn sm" data-act="copiaRiprova">${tt('Riprova')}</button>`:''):`<button class="btn sm" data-act="backup">${tt('Fai un backup ora')}</button>${NATIVA?`<button class="btn sm" data-act="copiaScegli">${tt('Attiva la copia automatica')}</button>`:''}`}`;
 }
 function renderMain(){
   const v=U.view;
@@ -1391,12 +1426,13 @@ function vImpostazioni(){
     <div class="muted">${tt('I dati restano solo su questo PC, dentro l\'app. Fai un backup ogni tanto e conservalo in una cartella sicura (per esempio OneDrive o una chiavetta): serve per non perdere nulla e per spostare InTurno su un altro computer.')}</div>
     <div class="row"><button class="btn pri" data-act="backup">${tt('Scarica backup')}</button><button class="btn" data-act="import">${tt('Apri un backup…')}</button><span class="small muted">${tt('Dati occupati:')} ${fmt(size/1024)} KB</span></div>
   </div>
+  ${NATIVA?`<div class="card" id="copia" style="display:flex;flex-direction:column;gap:10px">${cardCopia()}</div>`:''}
   <div class="card" style="display:flex;flex-direction:column;gap:10px">
     <h2 style="font-size:17px">${tt('Ricomincia da zero')}</h2>
-    <div class="muted">${tt('Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.')}</div>
+    <div class="muted">${tt('Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.')}${NATIVA?' '+tt('La copia automatica si ferma e il suo file resta dov\'è: se non lo vuoi più, eliminalo tu.'):''}</div>
     <div><button class="btn danger" data-act="reset">${tt('Cancella tutto…')}</button></div>
   </div>
-  <div class="small muted">${tt('InTurno · versione 2.2 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
+  <div class="small muted">${tt('InTurno · versione 2.3 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
 }
 
 /* ================= PRIMO AVVIO ================= */
@@ -1411,7 +1447,7 @@ function renderWizard(){
     <h1 style="font-size:40px;line-height:1.1">${tt('Organizza i turni del tuo gruppo, in pochi minuti.')}</h1>
     <p class="muted" style="font-size:17px;margin:0;max-width:560px">${tt('Ti guidiamo in quattro passaggi: reparti, tipi di turno, persone e prima rotazione. Potrai cambiare tutto anche dopo.')}</p>
     <div class="row"><button class="btn pri" style="min-height:46px;padding:0 22px" data-act="wNext">${tt('Inizia da zero')}</button><button class="btn" style="min-height:46px;padding:0 22px" data-act="import">${tt('Apri un backup…')}</button></div>
-    <p class="small muted" style="margin:0">${tt('Hai già un file di backup di InTurno? Usa «Apri un backup».')}</p>${NATIVA?`<div class="card" style="display:flex;flex-direction:column;gap:10px;max-width:560px"><b>${tt('Usavi già InTurno su questo PC?')}</b><div class="muted">${tt('La versione di prima teneva i turni in Microsoft Edge. Apri la pagina di recupero, scarica il backup, poi torna qui e scegli «Apri un backup».')}</div><div><a class="btn" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://giorgiodomenici76-bit.github.io/inturno/?sposta">${tt('Recupera i turni di prima')}</a></div></div>`:''}<div style="width:160px">${selLingua()}</div></div>`;
+    <p class="small muted" style="margin:0">${tt('Hai già un file di backup di InTurno? Usa «Apri un backup».')}</p>${COPIA.on&&COPIA.file?`<div class="card" style="max-width:560px"><b>${tt('C\'è una copia automatica dei tuoi turni')}${COPIA.ora?' · '+oraCopia():''}</b><div class="muted" style="margin-top:6px;overflow-wrap:anywhere">${tt('Per ritrovarli premi «Apri un backup» e scegli questo file:')} ${esc(COPIA.file)}</div></div>`:''}${NATIVA?`<div class="card" style="display:flex;flex-direction:column;gap:10px;max-width:560px"><b>${tt('Usavi già InTurno su questo PC?')}</b><div class="muted">${tt('La versione di prima teneva i turni in Microsoft Edge. Apri la pagina di recupero, scarica il backup, poi torna qui e scegli «Apri un backup».')}</div><div><a class="btn" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://giorgiodomenici76-bit.github.io/inturno/?sposta">${tt('Recupera i turni di prima')}</a></div></div>`:''}<div style="width:160px">${selLingua()}</div></div>`;
   if(W.step===1){const all=SUGG.concat(W.sel.filter(n=>!SUGG.includes(n)));
     body=`<div class="kicker">${tt('Passaggio 1 di 4')}</div><h1 style="font-size:30px">${tt('Quali reparti gestisci?')}</h1>
     <p class="muted" style="margin:0">${tt('Ogni reparto ha le sue persone e i suoi minimi di copertura. Se gestisci un solo gruppo, scegline uno.')}</p>
@@ -1461,7 +1497,7 @@ function wizFinish(withRot){
     s.reparti.forEach(r=>{(W.people[r.nome]||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(nm=>{
     let p=s.persone.find(x=>x.nome.toLowerCase()===nm.toLowerCase());
     if(p){if(!p.reparti.includes(r.id))p.reparti.push(r.id)}else s.persone.push({id:uid(),nome:nm,reparti:[r.id],ore:36,ferieIni:0,ferieAnno:26,rolIni:0,rolAnno:72})})});
-  S=s;
+  copiaFerma();S=s;
   const seq=parseSeq(W.seq).ids;
   const tc=S.codici.filter(c=>c.type==='turno'&&seq.includes(c.id));S.reparti.forEach(r=>tc.forEach(c=>r.minimi[c.id]=1));
   S.setupDone=true;
@@ -1489,6 +1525,9 @@ const ACT={
   pick:b=>{if(!U.sel)return;const prev=cell(U.sel.pid,U.sel.k),nc=b.dataset.c||null;const nuovo=scriviCella(U.sel.pid,U.sel.k,prev,nc);save();closePop();renderMain();if(nuovo)toast(nuovo,undoLast);else if(!nc&&prev)toast(tt('Cella svuotata'),undoLast)},
   closePop:()=>closePop(),
   annulla:()=>undoLast(),
+  copiaScegli:()=>alPC('scegli'),
+  copiaRiprova:()=>{COPIA.attesa=true;copiaOra()},
+  copiaFerma:()=>copiaFerma(),
   vista:b=>{S.vistaTurni=b.dataset.v;save(true);renderMain()},
   periodo:()=>apriPeriodo(),
   avvisi:b=>{const ps=visPersons(),da=ymd(U.y,U.m,1),al=ymd(U.y,U.m,dim(U.y,U.m)),get=(pid,k)=>cell(pid,k)||(U.preview&&U.preview.gen[pid]&&U.preview.gen[pid][k])||null;
@@ -1500,7 +1539,7 @@ const ACT={
   stCsv:()=>{const t=datiStat();csvFile(`InTurno ${tt('Statistiche')} ${t.titolo}.csv`,[[t.prima].concat(t.cols.map(c=>c.t))].concat(t.righe.map(x=>[x.n].concat(t.cols.map(c=>c.v(x.s))))))},
   backup:()=>{if(!IN_FRAME)S.lastBackup=Date.now();const d=new Date();download(`InTurno backup ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`,JSON.stringify(Object.assign({app:'InTurno'},S),null,1),'application/json');if(IN_FRAME)return;save(true);renderSaveBox();toast(tt('Backup scaricato: conservalo in un posto sicuro'))},
   import:()=>{$('#fileIn').value='';$('#fileIn').click()},
-  reset:async()=>{const t=await dlg({title:tt('Cancellare tutti i dati?'),text:tt('Reparti, persone, codici e turni verranno eliminati da questo PC. Per confermare scrivi CANCELLA.'),input:true,placeholder:tt('CANCELLA'),ok:tt('Cancella tutto'),danger:true});if(t&&t.trim().toUpperCase()===tt('CANCELLA')){S=blank();UNDO.length=0;LAST=null;try{localStorage.removeItem(KEY)}catch(e){}U.wiz=null;U.rep='all';U.view='turni';render();toast(tt('Dati cancellati'))}},
+  reset:async()=>{const t=await dlg({title:tt('Cancellare tutti i dati?'),text:tt('Reparti, persone, codici e turni verranno eliminati da questo PC. Per confermare scrivi CANCELLA.'),input:true,placeholder:tt('CANCELLA'),ok:tt('Cancella tutto'),danger:true});if(t&&t.trim().toUpperCase()===tt('CANCELLA')){copiaFerma();S=blank();UNDO.length=0;LAST=null;try{localStorage.removeItem(KEY)}catch(e){}U.wiz=null;U.rep='all';U.view='turni';render();toast(tt('Dati cancellati'))}},
   // rotazioni
   // rotazioni
   rotNew:async()=>{const n=await dlg({title:tt('Nuova rotazione'),text:tt('Nome della rotazione (per esempio il reparto e l\'anno).'),input:true,value:nomeRot(U.rep!=='all'?(repById(U.rep)||{}).nome:(S.reparti[0]||{}).nome||''),ok:tt('Crea')});if(!n||!n.trim())return;
@@ -1658,8 +1697,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===wind
 migrateRotations();
 LAST=JSON.stringify(S);UNDO.length=0;
 render();
-// Chiamata dall'app Windows prima di chiudere la finestra: riscrive tutto per sicurezza.
-window.salvaSubito=()=>{try{if(S.setupDone)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return true};
+// Chiamata dall'app Windows prima di chiudere la finestra: riscrive tutto per sicurezza e manda la copia in attesa.
+window.salvaSubito=()=>{try{if(S.setupDone)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}copiaOra();alPC('finito');return true};
+if(NATIVA){window.chrome.webview.addEventListener('message',e=>dalPC(e.data));alPC('stato')}
 if(SPOSTA){if(S.setupDone)ask(tt('I tuoi turni sono qui'),tt('Scarica il backup, poi torna nell\'app InTurno e scegli «Apri un backup»: troverai il file nella cartella Download.'),tt('Scarica backup')).then(v=>{if(v)ACT.backup()});
   else dlg({title:tt('Qui non ci sono turni'),text:tt('In questo browser non ci sono dati di InTurno. Se usi più profili di Edge, apri questa pagina nel profilo che usavi con InTurno. Se hai un file di backup, aprilo nell\'app.'),noCancel:true})}
 </script>

@@ -14,7 +14,7 @@ riportarlo identico, altrimenti il caricamento viene rifiutato. Nella scheda del
 - Questionario dell'età: app di utilità/produttività, nessun contenuto sensibile, nessuna comunicazione tra utenti, nessun acquisto.
 
 ## Pacchetto
-`InTurno-2.2.0.msixbundle`, dalla release `v2.2.0` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
+`InTurno-2.3.0.msixbundle`, dalla release `v2.3.0` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
 
 ## Descrizione breve
 Organizza i turni di lavoro di uno o più reparti: griglia mensile, rotazioni, copertura minima e saldi di ferie e ROL. Senza account: i dati restano sul tuo PC.
@@ -42,7 +42,7 @@ CONDIVIDI E CONSERVA
 • Salvataggio automatico a ogni modifica, e un pulsante per annullare l'ultima in ogni pagina
 • Invio dei turni a ogni persona con WhatsApp o email: il messaggio è già scritto, tu lo confermi
 • Stampa ed esportazione per Excel
-• Backup in un file, da conservare o spostare su un altro PC
+• Backup in un file, da conservare o spostare su un altro PC, anche con copia automatica nella cartella che scegli
 
 I TUOI DATI RESTANO TUOI
 Tutto il programma è installato sul PC e funziona anche senza connessione. Nomi, turni e saldi restano sul tuo computer, salvo i turni che scegli di inviare tu. Nessun account, nessun server, nessuna pubblicità.
@@ -62,6 +62,7 @@ Statistiche per mese o per anno
 Saldi di ferie e ROL
 Date di inizio e fine servizio per ogni persona
 Salvataggio automatico e annullamento dell'ultima modifica
+Copia automatica del backup nella cartella che scegli
 Turni inviati a ogni persona con WhatsApp o email
 Stampa ed esportazione per Excel
 Funziona senza connessione e senza account
