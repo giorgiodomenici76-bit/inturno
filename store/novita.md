@@ -3,6 +3,10 @@
 Il testo sotto il titolo di ogni versione diventa «Novità di questa versione» nella scheda dello Store
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
+## 2.9.0
+• Il messaggio WhatsApp con i turni è più facile da leggere: settimane separate, turni in grassetto e un simbolo per mattino, pomeriggio, notte, riposo e ferie
+• Le email restano un elenco semplice. Malattia e permessi 104 compaiono sempre come «Assente», senza il motivo
+
 ## 2.8.0
 • Nuova pagina Guida: spiega ogni pagina e ogni funzione a chi inizia da zero, dal primo avvio al lavoro di ogni mese, con le risposte ai problemi più comuni
 • Il pulsante con il punto interrogativo, in alto in ogni pagina, apre la guida nel punto giusto
