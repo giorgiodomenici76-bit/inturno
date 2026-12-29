@@ -611,7 +611,7 @@ const EN={
   'Ricomincia da zero':'Start over',
   'Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.':'Deletes departments, people, codes and shifts from this PC and reopens the first-run setup. Make a backup first.',
   'Cancella tutto…':'Delete everything…',
-  'InTurno · versione 2.6 ·':'InTurno · version 2.6 ·',
+  'InTurno · versione 2.7 ·':'InTurno · version 2.7 ·',
   'Informativa privacy':'Privacy policy',
   'Benvenuto':'Welcome',
   'Come funziona':'How it works',
@@ -795,9 +795,8 @@ const EN={
   'Celle scritte:':'Cells filled:',
   'nuovi avvisi:':'new warnings:',
   'Notti':'Nights',
-  'Sabati, domeniche e festivi':'Weekends and holidays',
+  'ROL (gg)':'TOIL (days)','Altre assenze (gg)':'Other absences (days)',
   'Ferie (gg)':'Holiday (days)',
-  'Altre assenze (gg)':'Other absences (days)',
   'Ore di assenza':'Absence hours',
   'Mese':'Month',
   'Anno':'Year',
@@ -822,7 +821,8 @@ const EN={
   'Salvato':'Saved',
   'Copia ferma':'No copy',
   'Non salvato':'Not saved',
-  'Sono compresi i turni già pianificati; i mesi senza turni non contano. Una notte è un turno con almeno 3 ore tra mezzanotte e le 5.':'Shifts already planned are included; months without shifts do not count. A night is a shift with at least 3 hours between midnight and 5 am.',
+  'Sono compresi i turni già pianificati; i mesi senza turni non contano.':'Shifts already planned are included; months without shifts do not count.',
+  'Una notte è un turno con almeno 3 ore tra mezzanotte e le 5.':'A night is a shift with at least 3 hours between midnight and 5 am.',
   'Chi lavora in più reparti ha qui il totale di tutti i suoi turni.':'People working in several departments show the total of all their shifts here.',
   'Lingua':'Language',
   'Cerca un nome…':'Search a name…',
@@ -844,7 +844,7 @@ const EN={
   'Festa patronale':'Local holiday',
   'Festività da evidenziare':'Holidays to highlight',
   'Tutte':'All',
-  'Le festività scelte sono in rosso nella griglia e contano in «Sabati, domeniche e festivi» delle statistiche. Quelle che togli diventano giorni normali. Le domeniche sono sempre in rosso.':'The holidays you choose are red in the grid and count in “Weekends and holidays” in the statistics. Those you remove become ordinary days. Sundays are always red.',
+  'Le festività scelte sono in rosso nella griglia e hanno la ✦ nella stampa. Quelle che togli diventano giorni normali. Le domeniche sono sempre in rosso.':'The holidays you choose are red in the grid and marked ✦ when printed. Those you remove become ordinary days. Sundays are always red.',
   'Nessuna':'None',
   'Cambiando lingua, i nomi che hai già inserito (reparti, codici, rotazioni) restano come sono.':'When you change language, names you have already entered (departments, codes, rotations) stay as they are.'
 };
@@ -882,13 +882,12 @@ const ask=(title,text,ok,danger)=>dlg({title,text,ok:ok||tt('Conferma'),danger})
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
 const HC={};
 /* Festività italiane, scelte una per una in Impostazioni: S.festNo sono quelle tolte, S.festivi='no' vuol dire nessuna.
-   Quelle scelte sono in rosso nella griglia e contano come festivi nelle statistiche. San Francesco è festa nazionale dal 2026. */
+   Quelle scelte sono in rosso nella griglia e nella stampa. San Francesco è festa nazionale dal 2026. */
 const FESTE=[['01-01',tt('Capodanno')],['01-06',tt('Epifania')],['pasquetta',tt('Lunedì dell\'Angelo')],['04-25',tt('Liberazione')],['05-01',tt('Festa del lavoro')],['06-02',tt('Festa della Repubblica')],['08-15',tt('Ferragosto')],['10-04',tt('San Francesco'),2026],['11-01',tt('Ognissanti')],['12-08',tt('Immacolata')],['12-25',tt('Natale')],['12-26',tt('Santo Stefano')]];
 const festaOn=id=>S.festivi!=='no'&&!(S.festNo||[]).includes(id);
 const festaData=(id,y)=>{if(id!=='pasquetta')return y+'-'+id;const e=easter(y);e.setDate(e.getDate()+1);return ymd(y,e.getMonth(),e.getDate())};
 function feste(y){if(!HC[y]){const o={};if(S.patrono)o[y+'-'+S.patrono]=tt('Festa patronale');FESTE.forEach(([id,n,da])=>{if(festaOn(id)&&y>=(da||0))o[festaData(id,y)]=n});HC[y]=o}return HC[y]}
 const festaDi=k=>feste(+k.slice(0,4))[k]||'';
-const isHol=k=>!!festaDi(k);
 function download(name,text,type){if(IN_FRAME){dlg({title:tt('Download non disponibile nell\'anteprima'),text:tt('Nell\'app installata il file «')+name+tt('» si scarica con un clic. Qui puoi copiare il contenuto e incollarlo in un file di testo.'),area:text,readOnly:true,ok:tt('Copia'),cancel:tt('Chiudi')}).then(v=>{if(v){try{navigator.clipboard.writeText(text).then(()=>toast(tt('Copiato')))}catch(e){}}});return}const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ================= dati ================= */
@@ -1384,15 +1383,15 @@ const regolePers=p=>{const rs=(p.reparti||[]).map(repById).filter(Boolean).map(r
 /* da/al sono sempre mesi interi. Le ore previste sono quelle settimanali in proporzione ai giorni, solo per i mesi con almeno una cella piena.
    Un'assenza vale una giornata di contratto (il ROL le sue ore), senza superare le ore della settimana. */
 function statPers(p,da,al,get){
-  const s={turni:0,cod:{},notti:0,fest:0,ferie:0,ass:0,ore:0,oreAss:0,prev:0,senza:0,pieni:0},sett=p.ore==null?36:+p.ore||0,gior=sett/Math.max(1,7-regolePers(p).rest),mesi=new Set();
+  const s={turni:0,cod:{},notti:0,ferie:0,rol:0,ass:0,ore:0,oreAss:0,prev:0,senza:0,pieni:0},sett=p.ore==null?36:+p.ore||0,gior=sett/Math.max(1,7-regolePers(p).rest),mesi=new Set();
   for(let lun=mondayOf(da);lun<=al;lun=addD(lun,7)){
     const wk=[];let lav=0,acc=0;
     for(let i=0,k=lun;i<7;i++,k=addD(k,1)){const c=codeById(get(p.id,k));if(!c)continue;const h=c.type==='turno'?durata(c):0;lav+=h||0;wk.push([k,i,c,h])}
     for(const[k,i,c,h]of wk){const q=c.type==='assenza'?Math.min(c.scala==='rol'?+c.ore||0:gior,Math.max(0,sett-lav-acc)):0;acc+=q;
       if(k<da||k>al)continue;
       s.pieni++;mesi.add(k.slice(0,7));s.cod[c.id]=(s.cod[c.id]||0)+1;s.oreAss+=q;
-      if(c.type==='turno'){s.turni++;if(h==null)s.senza++;else s.ore+=h;if(eNotte(c))s.notti++;if(i>4||isHol(k))s.fest++}
-      else if(c.type==='assenza'){if(c.scala==='ferie')s.ferie++;else s.ass++}}}
+      if(c.type==='turno'){s.turni++;if(h==null)s.senza++;else s.ore+=h;if(eNotte(c))s.notti++}
+      else if(c.type==='assenza'){if(c.scala==='ferie')s.ferie++;else{s.ass++;if(c.scala==='rol')s.rol++}}}}
   mesi.forEach(m=>s.prev+=sett/7*giorniServ(p,+m.slice(0,4),+m.slice(5)-1));
   s.diff=s.ore+s.oreAss-s.prev;return s}
 function codiciUsati(ps,da,al,get){const t=S.codici.filter(c=>c.type==='turno'),u=new Set();ps.forEach(p=>{for(let k=da;k<=al;k=addD(k,1)){const c=get(p.id,k);if(c)u.add(c)}});const x=t.filter(c=>u.has(c.id));return x.length?x:t}
@@ -1450,9 +1449,12 @@ function applicaPeriodo(){const r=pianoPeriodo();if(r.err||!r.list.length)return
   U.sel=null;save();chiudiScheda();renderMain();toast(`${tt('Celle scritte:')} ${r.list.length}${n?` · ⚠ ${tt('nuovi avvisi:')} ${n}`:''}`,undoLast)}
 
 /* ================= STATISTICHE ================= */
-const colStat=cods=>[{t:tt('Turni lavorati'),v:s=>s.turni},...cods.map(c=>({t:c.k,tip:c.label,v:s=>s.cod[c.id]||0})),{t:tt('Notti'),o:1,v:s=>seO(s,s.notti)},{t:tt('Sabati, domeniche e festivi'),v:s=>s.fest},
-  {t:tt('Ferie (gg)'),v:s=>s.ferie},{t:tt('Altre assenze (gg)'),v:s=>s.ass},{t:tt('Ore lavorate'),o:1,v:s=>seO(s,oreF(s.ore))},{t:tt('Ore di assenza'),v:s=>oreF(s.oreAss)},{t:tt('Ore previste'),v:s=>seP(s,oreF(s.prev))},{t:tt('Differenza'),v:seD},{t:tt('Avvisi'),v:s=>s.avv}];
-function sommaStat(l){const t={cod:{}};l.forEach(s=>{for(const k in s)if(k!=='cod')t[k]=(t[k]||0)+s[k];for(const c in s.cod)t.cod[c]=(t.cod[c]||0)+s.cod[c]});['turni','notti','fest','ferie','ass','ore','oreAss','prev','diff','senza','pieni','avv'].forEach(k=>t[k]=t[k]||0);return t}
+/* «Notti» solo se i codici di notte usati sono più di uno: con uno solo ripeterebbe la sua colonna. Ferie e ROL hanno la loro colonna; le altre assenze stanno insieme, con il dettaglio passandoci sopra. */
+const eRol=c=>c.type==='assenza'&&c.scala==='rol',altreAss=()=>S.codici.filter(c=>c.type==='assenza'&&!c.scala);
+const colStat=cods=>[{t:tt('Turni lavorati'),v:s=>s.turni},...cods.map(c=>({t:c.k,tip:c.label,v:s=>s.cod[c.id]||0})),...(cods.filter(eNotte).length>1?[{t:tt('Notti'),o:1,v:s=>seO(s,s.notti)}]:[]),
+  {t:tt('Ferie (gg)'),v:s=>s.ferie},...(S.codici.some(eRol)?[{t:tt('ROL (gg)'),v:s=>s.rol}]:[]),
+  {t:tt('Altre assenze (gg)'),tip:altreAss().map(c=>c.label||c.k).join(', '),v:s=>s.ass-s.rol,det:s=>altreAss().filter(c=>s.cod[c.id]).map(c=>`${c.label||c.k}: ${s.cod[c.id]}`).join(' · ')},{t:tt('Ore lavorate'),o:1,v:s=>seO(s,oreF(s.ore))},{t:tt('Ore di assenza'),v:s=>oreF(s.oreAss)},{t:tt('Ore previste'),v:s=>seP(s,oreF(s.prev))},{t:tt('Differenza'),v:seD},{t:tt('Avvisi'),v:s=>s.avv}];
+function sommaStat(l){const t={cod:{}};l.forEach(s=>{for(const k in s)if(k!=='cod')t[k]=(t[k]||0)+s[k];for(const c in s.cod)t.cod[c]=(t.cod[c]||0)+s.cod[c]});['turni','notti','ferie','rol','ass','ore','oreAss','prev','diff','senza','pieni','avv'].forEach(k=>t[k]=t[k]||0);return t}
 function datiStat(){
   const anno=U.stP==='anno',y=U.y,da=anno?y+'-01-01':ymd(y,U.m,1),al=anno?y+'-12-31':ymd(y,U.m,dim(y,U.m)),ps=visPersons(null,da,al),p=visPersons(null,y+'-01-01',y+'-12-31').find(x=>x.id===U.stId)||null;
   const st=(q,a,b)=>Object.assign(statPers(q,a,b,cell),{avv:avvisiOf(q,a,b,cell).length}),chi=p?[p]:ps;
@@ -1467,8 +1469,9 @@ function vStat(){
     <div class="seg"><button data-act="${anno?'yPrev':'mPrev'}" aria-label="${anno?tt('Anno precedente'):tt('Mese precedente')}">‹</button><button data-act="mToday">${tt('Oggi')}</button><button data-act="${anno?'yNext':'mNext'}" aria-label="${anno?tt('Anno successivo'):tt('Mese successivo')}">›</button></div>
     <button class="btn" data-act="print">${tt('Stampa')}</button><button class="btn" data-act="stCsv">${tt('Esporta per Excel')}</button></div></div>`;
   if(!ps.length)return head+`<div class="card empty">${tt('Nessuna persona.')}</div>`;
-  const tiles=`<div class="stats" style="display:flex!important">${tile(tt('Turni lavorati'),tot.turni)}${tile(tt('Ore lavorate'),seO(tot,oreF(tot.ore))+stella(tot))}${tile(tt('Differenza dalle ore previste'),seD(tot))}${tile(tt('Notti'),seO(tot,tot.notti)+stella(tot))}${tile(tt('Sabati, domeniche e festivi'),tot.fest)}${tile(tt('Giorni di assenza'),tot.ferie+tot.ass)}${tile(tt('Avvisi'),tot.avv,tot.avv?'var(--bad)':'')}</div>`;
-  const riga=(n,s,cl)=>`<tr${cl?` class="${cl}"`:''}><td>${n}</td>${cols.map(c=>`<td>${conStella(c,s)}</td>`).join('')}</tr>`;
+  const notte=S.codici.some(c=>c.type==='turno'&&eNotte(c));
+  const tiles=`<div class="stats" style="display:flex!important">${tile(tt('Turni lavorati'),tot.turni)}${tile(tt('Ore lavorate'),seO(tot,oreF(tot.ore))+stella(tot))}${tile(tt('Differenza dalle ore previste'),seD(tot))}${notte?tile(tt('Notti'),seO(tot,tot.notti)+stella(tot)):''}${tile(tt('Giorni di assenza'),tot.ferie+tot.ass)}${tile(tt('Avvisi'),tot.avv,tot.avv?'var(--bad)':'')}</div>`;
+  const riga=(n,s,cl)=>`<tr${cl?` class="${cl}"`:''}><td>${n}</td>${cols.map(c=>{const d=c.det?c.det(s):'';return`<td${d?` title="${esc(d)}"`:''}>${conStella(c,s)}</td>`}).join('')}</tr>`;
   const con=righe.filter(x=>x.s.pieni),n=con.length||1,T=D.annoTot||tot,med={cod:{}};for(const k in T)if(k!=='cod')med[k]=T[k]/n;for(const c in T.cod)med.cod[c]=T.cod[c]/n;
   const f1=v=>typeof v==='number'?oreF(v):v;
   const tab=`<div class="tblw"><table class="tbl num"><thead><tr><th>${D.prima}</th>${cols.map(c=>`<th${c.tip?` title="${esc(c.tip)}"`:''}>${esc(c.t)}</th>`).join('')}</tr></thead><tbody>
@@ -1482,7 +1485,7 @@ function vStat(){
   const cc=S.codici.filter(c=>tot.cod[c.id]).map(c=>[c,tot.cod[c.id]]).sort((a,b)=>b[1]-a[1]),cm=Math.max(1,...cc.map(x=>x[1]));
   const cod=cc.length?`<div class="card"><h2 style="font-size:17px;margin-bottom:14px">${tt('Giorni per codice ·')} ${D.per}</h2><div class="barre">${cc.map(([c,v])=>`<div class="nb"><span class="chip" style="${chipStyle(c)}">${esc(c.k)}</span> ${esc(c.label)}</div><div class="tr" title="${esc(c.label||c.k)}: ${v}"><i style="left:0;width:${(v/cm*100).toFixed(2)}%"></i></div><div class="vb">${v}</div>`).join('')}</div></div>`:'';
   return head+tiles+avvisoOrari(T)+(con.length?'':`<div class="card muted">${tt('Nessun turno in questo periodo.')}</div>`)+tab+`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;align-items:start">${ore}${cod}</div>
-  <div class="small muted">${notaOre()} ${tt('Sono compresi i turni già pianificati; i mesi senza turni non contano. Una notte è un turno con almeno 3 ore tra mezzanotte e le 5.')}${S.reparti.length>1?' '+tt('Chi lavora in più reparti ha qui il totale di tutti i suoi turni.'):''}</div>`}
+  <div class="small muted">${notaOre()} ${tt('Sono compresi i turni già pianificati; i mesi senza turni non contano.')}${notte?' '+tt('Una notte è un turno con almeno 3 ore tra mezzanotte e le 5.'):''}${S.reparti.length>1?' '+tt('Chi lavora in più reparti ha qui il totale di tutti i suoi turni.'):''}</div>`}
 
 /* ================= PERSONALE ================= */
 /* Riga sotto le date: avvisa solo se c'è qualcosa da sapere. */
@@ -1630,7 +1633,7 @@ function vImpostazioni(){
     <div class="row"><h2 style="font-size:17px">${tt('Festività da evidenziare')}</h2><span class="sp"></span><button class="btn sm" data-act="festeTutte" data-v="1">${tt('Tutte')}</button><button class="btn sm" data-act="festeTutte" data-v="">${tt('Nessuna')}</button></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 14px">${FESTE.map(([id,n])=>`<label class="row" style="gap:8px;flex-wrap:nowrap"><input type="checkbox" data-ch="festa" data-id="${id}"${festaOn(id)?' checked':''}> <span>${esc(n)} <span class="small muted">${new Date(festaData(id,NOW.getFullYear())+'T12:00').toLocaleDateString(LOC,{day:'numeric',month:'short'})}</span></span></label>`).join('')}</div>
     <label class="f" style="max-width:220px"><span>${tt('Festa patronale (giorno/mese)')}</span><input class="in" placeholder="${tt('es. 24/06')}" value="${S.patrono?S.patrono.split('-').reverse().join('/'):''}" data-ch="sPatr"></label>
-    <div class="small muted">${tt('Le festività scelte sono in rosso nella griglia e contano in «Sabati, domeniche e festivi» delle statistiche. Quelle che togli diventano giorni normali. Le domeniche sono sempre in rosso.')}</div>
+    <div class="small muted">${tt('Le festività scelte sono in rosso nella griglia e hanno la ✦ nella stampa. Quelle che togli diventano giorni normali. Le domeniche sono sempre in rosso.')}</div>
   </div>
   <div class="small muted">${tt('Cambiando lingua, i nomi che hai già inserito (reparti, codici, rotazioni) restano come sono.')}</div>
   <div class="card" style="display:flex;flex-direction:column;gap:10px">
@@ -1644,7 +1647,7 @@ function vImpostazioni(){
     <div class="muted">${tt('Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.')}${NATIVA?' '+tt('La copia automatica si ferma e il suo file resta dov\'è: se non lo vuoi più, eliminalo tu.'):''}</div>
     <div><button class="btn danger" data-act="reset">${tt('Cancella tutto…')}</button></div>
   </div>
-  <div class="small muted">${tt('InTurno · versione 2.6 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
+  <div class="small muted">${tt('InTurno · versione 2.7 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
 }
 
 /* ================= PRIMO AVVIO ================= */
