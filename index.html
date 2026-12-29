@@ -580,6 +580,14 @@ const EN={
   'Scheda salvata':'Details saved',
   'Assente':'Absent',
   'Turni di':'Shifts for',
+  'Orario completo in PDF':'Full schedule as a PDF',
+  'Tutti i turni del mese in un foglio, da mandare al gruppo. Malattia, permessi 104 e simili compaiono come «Ass», senza il motivo.':'All the shifts for the month on one sheet, to send to the group. Sick leave, carer\'s leave and similar appear as “Abs”, without the reason.',
+  'Condividi il PDF':'Share the PDF',
+  'Salva il PDF':'Save the PDF',
+  'Ass':'Abs',
+  'PDF salvato: ora allegalo nella chat':'PDF saved: now attach it in the chat',
+  'Condivisione non riuscita: salva il PDF e allegalo nella chat':'Sharing failed: save the PDF and attach it in the chat',
+  'Il PDF si crea nell\'app installata':'The PDF can be created in the installed app',
   'In WhatsApp le parole tra asterischi appaiono in grassetto e la nota in corsivo.':'In WhatsApp, words between asterisks turn bold and the note turns italic.',
   ': aperto il':': opened on',
   'messaggio cambiato dopo':'message changed since',
@@ -1590,31 +1598,66 @@ function testoTurni(p,y,m,breve,senzaNota){
     if(c){const l=(c.label||c.k).slice(0,30);if(c.type==='assenza'&&!c.scala)t=tt('Assente');else t=(breve&&c.type==='turno'?c.k:l)+(c.type==='turno'&&c.from&&c.to?` ${c.from}-${c.to}`:'')}
     return `${GG[d.wd]} ${d.d}: ${t}`});
   return `${tt('Turni di')} ${meseMin(m)} ${y}\n${p.nome}\n\n${righe.join('\n')}${S.invioNota&&!senzaNota?'\n\n'+S.invioNota:''}`}
-/* WhatsApp: settimane separate, grassetti ed emoji. Anche qui le assenze che non sono ferie o ROL sono tutte «Assente», con lo stesso segno. */
+/* WhatsApp: settimane separate e grassetti. Niente emoji: aperte da wa.me possono arrivare rovinate. */
 const WA_MAX=2000; // come per l'email: Windows può non aprire i collegamenti oltre circa 2048 caratteri
 const waPulito=t=>String(t||'').replace(/[*`]/g,'').replace(/\s+/g,' ').trim(); // asterischi e accenti gravi romperebbero i grassetti
-function emojiTurno(c){
-  if(!c)return'▫️';
-  if(c.type==='assenza')return c.scala==='ferie'?'🌴':c.scala==='rol'?'🕘':'⚪';
-  if(c.type==='riposo')return c.k==='S'||/smonto|off after/i.test(c.label||'')?'💤':'🏠';
-  if(eNotte(c))return'🌙';const a=mins(c.from);return a==null?'🔹':a<720?'☀️':'🌇'}
 function testoWa(p,y,m){
   const gg=monthDays(y,m).filter(d=>inServ(p,d.k)),nota=waPulito(S.invioNota),sett=[];
   gg.forEach(d=>{if(!sett.length||d.wd===1)sett.push([]);sett[sett.length-1].push(d)});
-  const mk=(emoji,breve)=>{
+  const mk=breve=>{
     const riga=d=>{const c=codeById(cell(p.id,d.k));let t='-';
       if(c){const n=waPulito((c.label||c.k).slice(0,30));
         t=c.type==='assenza'&&!c.scala?tt('Assente'):c.type==='turno'?`*${(breve&&waPulito(c.k))||n||'?'}*${c.from&&c.to?` ${c.from}-${c.to}`:''}`:n}
-      return `${emoji?emojiTurno(c)+' ':''}${GG[d.wd]} ${d.d}: ${t}`};
+      return `${GG[d.wd]} ${d.d}: ${t}`};
     const blocchi=sett.map(w=>{const a=w[0].d,b=w[w.length-1].d;return `*${a===b?a:a+'-'+b} ${meseMin(m)}*\n${w.map(riga).join('\n')}`});
     return `*${tt('Turni di')} ${meseMin(m)} ${y}*\n${waPulito(p.nome)}\n\n${blocchi.join('\n\n')}${nota?'\n\n'+(nota.includes('_')?nota:`_${nota}_`):''}`};
-  const prove=[mk(true,false),mk(true,true),mk(false,false),mk(false,true)];
-  return prove.find(t=>urlWa(p,t).length<=WA_MAX)||prove[3]}
+  const t=mk(false);return urlWa(p,t).length<=WA_MAX?t:mk(true)}
 const urlWa=(p,t)=>`https://wa.me/${telIntl(p.cell)}?text=${encodeURIComponent(t)}`;
 const linkWa=(p,y,m)=>urlWa(p,testoWa(p,y,m));
 function linkMail(p,y,m){const enc=t=>encodeURIComponent(t.replace(/\n/g,'\r\n')).replace(/%3A/g,':');
   const mk=(b,n)=>`mailto:${encodeURIComponent(p.email).replace('%40','@')}?subject=${enc(`${tt('Turni')} ${meseMin(m)} ${y} - ${p.nome}`)}&body=${enc(testoTurni(p,y,m,b,n))}`;
   return [mk(false,false),mk(true,false)].find(l=>l.length<=MAIL_MAX)||mk(true,true)}
+/* ---- orario completo in PDF ----
+   Stesso aspetto della stampa, ma lo leggono tutti: niente copertura e niente motivo delle assenze che non sono ferie o ROL.
+   Ogni foglio è disegnato e messo nel PDF come immagine: così si vedono i nomi in qualsiasi alfabeto, senza librerie. */
+function fogliPdf(){
+  const Q=10,L=297,H=210,B=8,y=U.y,m=U.m,days=monthDays(y,m),ps=visPersons(),ripo=restCode(),px=.2646;
+  const el=()=>{const c=document.createElement('canvas');c.width=L*Q;c.height=H*Q;const x=c.getContext('2d');x.scale(Q,Q);x.fillStyle='#fff';x.fillRect(0,0,L,H);return[c,x]};
+  const car=(x,peso,d)=>{x.font=`${peso} ${d*px}px Inter,sans-serif`};
+  // testo al centro di (cx,cy), rimpicciolito se non sta nella larghezza
+  const scrivi=(x,t,cx,cy,peso,d,col,largo)=>{car(x,peso,d);const w=x.measureText(t).width;if(largo&&w>largo)car(x,peso,d*largo/w);x.fillStyle=col;x.textBaseline='middle';x.fillText(t,cx,cy)};
+  const [,mis]=el();car(mis,800,12);
+  const nw=Math.min(45,Math.max(24,...ps.map(p=>mis.measureText(p.nome).width+4))),cw=(L-2*B-nw)/days.length,y0=B+8,th=8.5;
+  const mm=Math.min(7.9,(H-B-y0-th)/(ps.length||1)),hr=mm>=5.2?mm:7,per=mm>=5.2?ps.length||1:Math.floor((H-B-y0-th)/hr),out=[];
+  for(let i=0;i<ps.length;i+=per){
+    const [c,x]=el(),pg=ps.slice(i,i+per),X=j=>B+nw+j*cw,yb=y0+th,fine=yb+pg.length*hr;
+    const riga=(x1,y1,x2,y2,w,col)=>{x.strokeStyle=col||'#444';x.lineWidth=w;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()};
+    x.textAlign='left';scrivi(x,titoloStampa(),B,B+3,600,20,'#000',L-2*B);
+    scrivi(x,tt('Dipendente').toUpperCase(),B+1.5,y0+th/2,800,8.5,'#000',nw-3);
+    pg.forEach((p,r)=>{x.textAlign='left';scrivi(x,p.nome,B+1.5,yb+(r+.5)*hr,800,12,'#000',nw-3)});
+    x.textAlign='center';
+    days.forEach((d,j)=>{if(d.hol){x.fillStyle='#f9d3d3';x.fillRect(X(j),y0,cw,th)}
+      scrivi(x,GG[d.wd],X(j)+cw/2,y0+2.6,800,9,'#000',cw-.6);scrivi(x,d.d+(d.f?'*':''),X(j)+cw/2,y0+6,800,13,'#000',cw-.6)});
+    pg.forEach((p,r)=>days.forEach((d,j)=>{const x1=X(j),y1=yb+r*hr;
+      if(!inServ(p,d.k)){x.fillStyle='#e8e8e8';x.fillRect(x1,y1,cw,hr);return}
+      const k=codeById(cell(p.id,d.k));if(!k)return;const ass=k.type==='assenza'&&!k.scala,bg=ass?'#d9d9d9':/^#[0-9a-f]{6}$/i.test(k.color)?k.color:'#cccccc',st=ass?'':k.st;
+      if(st!=='vuoto'){x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(x1+.35,y1+.35,cw-.7,hr-.7,.5);else x.rect(x1+.35,y1+.35,cw-.7,hr-.7);x.fill()}
+      scrivi(x,ass?tt('Ass'):k===ripo?'–':k.k,x1+cw/2,y1+hr/2,800,10,st==='rosso'?'#e00000':st||k===ripo?'#000':ink(bg),cw-1.3)}));
+    for(let r=1;r<=pg.length;r++)riga(B,yb+r*hr,L-B,yb+r*hr,.25);
+    days.forEach((d,j)=>d.lun?riga(X(j),y0,X(j),fine,.8,'#000'):riga(X(j),y0,X(j),fine,j?.25:.4,j?'#444':'#000'));
+    riga(L-B,y0,L-B,fine,.25);riga(B,yb,L-B,yb,.4,'#000');
+    out.push(c)}
+  return out}
+function creaPdf(fogli){
+  const jpg=fogli.map(c=>atob(c.toDataURL('image/jpeg',.92).split(',')[1])),n=jpg.length,W=841.89,A=595.28,ogg=[];
+  ogg.push('<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Count ${n}/Kids[${jpg.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>`);
+  jpg.forEach((j,i)=>{const b=3+i*3,t=`q ${W} 0 0 ${A} 0 0 cm /F Do Q`;ogg.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${A}]/Resources<</XObject<</F ${b+2} 0 R>>>>/Contents ${b+1} 0 R>>`,
+    `<</Length ${t.length}>>stream\n${t}\nendstream`,`<</Type/XObject/Subtype/Image/Width ${fogli[i].width}/Height ${fogli[i].height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n${j}\nendstream`)});
+  let s='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const pos=ogg.map((o,i)=>{const p=s.length;s+=`${i+1} 0 obj\n${o}\nendobj\n`;return p}),x=s.length;
+  s+=`xref\n0 ${ogg.length+1}\n0000000000 65535 f \n${pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${ogg.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+  return Uint8Array.from(s,c=>c.charCodeAt(0))}
+const filePdf=()=>new File([creaPdf(fogliPdf())],`${tt('Turni')} ${titoloStampa().replace(' · ',' ')}.pdf`.replace(/[\\/:*?"<>|]/g,'-'),{type:'application/pdf'});
+const puoCondividere=()=>{try{return!IN_FRAME&&!!navigator.share&&navigator.canShare({files:[new File(['%PDF'],'a.pdf',{type:'application/pdf'})]})}catch(e){return false}};
 function vInvio(){
   const y=U.y,m=U.m,ps=visPersons(),days=monthDays(y,m);let senza=0;
   const rows=ps.map(p=>{const n=days.filter(d=>codeById(cell(p.id,d.k))).length,tel=telIntl(p.cell),em=emailOk(p.email);if(!tel&&!em)senza++;
@@ -1629,6 +1672,8 @@ function vInvio(){
     <div class="seg"><button data-act="mPrev" aria-label="${tt('Mese precedente')}">‹</button><button data-act="mToday">${tt('Oggi')}</button><button data-act="mNext" aria-label="${tt('Mese successivo')}">›</button></div></div>
   <div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="muted">${tt('Ogni pulsante apre WhatsApp o il tuo programma di posta con i turni del mese già scritti per quella persona. Controlla e premi Invia lì.')}${senza?` <b>${senza} ${senza===1?tt('persona è'):tt('persone sono')} ${tt('senza contatti.')}</b>`:''}</div>
     <label class="f"><span>${tt('Nota in fondo a ogni messaggio (facoltativa)')}</span><input class="in" maxlength="200" value="${esc(S.invioNota)}" placeholder="${tt('Es. Per cambi turno rispondere entro venerdì')}" data-ch="invNota"></label></div>
+  <div class="card" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center"><div style="flex:1;min-width:280px"><b>${tt('Orario completo in PDF')}</b><div class="small muted">${tt('Tutti i turni del mese in un foglio, da mandare al gruppo. Malattia, permessi 104 e simili compaiono come «Ass», senza il motivo.')}</div></div>
+    ${puoCondividere()?`<button class="btn pri" data-act="pdfCondividi"${ps.length?'':' disabled'}>${tt('Condividi il PDF')}</button>`:''}<button class="btn" data-act="pdfSalva"${ps.length?'':' disabled'}>${tt('Salva il PDF')}</button></div>
   <div class="tblw"><table class="tbl"><thead><tr><th>${tt('Persona')}</th><th>${tt('Turni nel mese')}</th><th>${tt('Invia con')}</th><th>${tt('Stato')}</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="muted">'+tt('Nessuna persona.')+'</td></tr>'}</tbody></table></div>
   <div class="small muted">${tt('InTurno sa solo che hai aperto il messaggio, non se è stato spedito. Malattia, permessi 104 e le altre assenze che non scalano ferie o ROL compaiono come «Assente», senza il motivo.')}</div>`;
 }
@@ -1795,7 +1840,8 @@ const GUIDA=LANG==='it'?[
    <li>Premi [[WhatsApp]] oppure [[Email]] accanto alla persona. Si apre il messaggio già scritto.</li><li>Controllalo e premi Invia <b>lì</b>. InTurno non spedisce nulla da solo.</li></ol>
    <p>Si invia a una persona alla volta. Se un pulsante è grigio, quella persona non ha turni nel mese.</p>`],
   ['Leggere prima il messaggio',`<p>[[Leggi il messaggio]] lo mostra senza aprire nulla. Con [[Copia]] puoi incollarlo dove vuoi. Gli asterischi che vedi servono a WhatsApp per il grassetto.</p>`],
-  ['Come arriva su WhatsApp',`<p>I turni sono divisi per settimana, con un segno per ogni tipo: ☀️ inizio al mattino, 🌇 inizio dal pomeriggio in poi, 🌙 notte, 💤 smonto, 🏠 riposo, 🌴 ferie, 🕘 ROL, ⚪ assente. 🔹 è un turno senza orari, ▫️ un giorno vuoto. Se il messaggio è troppo lungo, InTurno usa le sigle al posto dei nomi o toglie i segni. L'email contiene gli stessi turni in un elenco semplice.</p>`],
+  ['Come arriva su WhatsApp',`<p>I turni sono divisi per settimana, con il nome del turno in grassetto. Se il messaggio è troppo lungo, InTurno usa le sigle al posto dei nomi. L'email contiene gli stessi turni in un elenco semplice.</p>`],
+  ['Mandare l\'orario completo in PDF',`<p>In [[Orario completo in PDF]] c'è il mese di tutto il reparto in un foglio, adatto al gruppo WhatsApp. Per un reparto solo, sceglilo prima nel menu. Se vedi [[Condividi il PDF]], premilo e scegli WhatsApp tra le app. Altrimenti premi [[Salva il PDF]], apri la chat e allega il file, di solito nella cartella Download.</p><p>Il PDF lo leggono tutti: malattia, permessi 104 e le altre assenze che non scalano ferie o ROL compaiono come {{Ass}}, senza il motivo.</p>`],
   ['Una nota per tutti',`<p>Quello che scrivi in [[Nota in fondo a ogni messaggio (facoltativa)]] finisce in tutti i messaggi. Se una email diventa troppo lunga, InTurno usa le sigle al posto dei nomi dei turni e, se non basta, toglie la nota.</p>`],
   ['Che cosa vuol dire lo stato',`<p>Vedi il giorno in cui hai aperto il messaggio, non se è stato spedito o letto. Se leggi [[messaggio cambiato dopo]], hai modificato i turni o la nota: conviene mandarlo di nuovo.</p>`],
   ['Il motivo delle assenze resta privato',`<p>Malattia, permessi 104 e le altre assenze che non scalano ferie o ROL compaiono solo come [[Assente]].</p>`]]],
@@ -1945,7 +1991,8 @@ const GUIDA=LANG==='it'?[
    <li>Press [[WhatsApp]] or [[Email]] next to the person. The message opens, already written.</li><li>Check it and press Send <b>there</b>. InTurno never sends anything by itself.</li></ol>
    <p>You send to one person at a time. If a button is grey, that person has no shifts in the month.</p>`],
   ['Reading the message first',`<p>[[Leggi il messaggio]] shows it without opening anything. With [[Copia]] you can paste it wherever you like. The asterisks you see are how WhatsApp makes text bold.</p>`],
-  ['How it looks in WhatsApp',`<p>Shifts are split by week, with a symbol for each type: ☀️ starts in the morning, 🌇 starts in the afternoon or later, 🌙 night, 💤 off after night, 🏠 rest day, 🌴 holiday, 🕘 TOIL, ⚪ absent. 🔹 is a shift without times, ▫️ an empty day. If the message is too long, InTurno uses the codes instead of the names or leaves out the symbols. The email has the same shifts in a plain list.</p>`],
+  ['How it looks in WhatsApp',`<p>Shifts are split by week, with the shift name in bold. If the message is too long, InTurno uses the codes instead of the names. The email has the same shifts in a plain list.</p>`],
+  ['Sending the full schedule as a PDF',`<p>[[Orario completo in PDF]] puts the whole department's month on one sheet, handy for a WhatsApp group. For a single department, choose it in the menu first. If you see [[Condividi il PDF]], press it and choose WhatsApp from the apps. Otherwise press [[Salva il PDF]], open the chat and attach the file, usually in the Downloads folder.</p><p>Everyone can read the PDF: sick leave, carer's leave and other absences not deducted from holiday or TOIL appear as {{Abs}}, without the reason.</p>`],
   ['A note for everyone',`<p>What you write in [[Nota in fondo a ogni messaggio (facoltativa)]] goes into every message. If an email gets too long, InTurno uses the codes instead of the shift names and, if that is not enough, leaves out the note.</p>`],
   ['What the status means',`<p>You see the day you opened the message, not whether it was sent or read. If you see [[messaggio cambiato dopo]], you have changed the shifts or the note: it is worth sending it again.</p>`],
   ['The reason for absences stays private',`<p>Sick leave, carer's leave and other absences not deducted from holiday or TOIL appear only as [[Assente]].</p>`]]],
@@ -2186,6 +2233,8 @@ const ACT={
   scheda:b=>apriScheda(b.dataset.id),
   schedaNo:()=>chiudiScheda(),
   // invio ai dipendenti
+  pdfSalva:()=>{if(IN_FRAME){toast(tt('Il PDF si crea nell\'app installata'));return}const f=filePdf();download(f.name,f,f.type);toast(tt('PDF salvato: ora allegalo nella chat'))},
+  pdfCondividi:async()=>{try{const f=filePdf();await navigator.share({files:[f],title:f.name})}catch(e){if(e.name!=='AbortError')toast(tt('Condivisione non riuscita: salva il PDF e allegalo nella chat'))}},
   invioFatto:b=>{const p=S.persone[persIdx(b.dataset.id)];if(!p)return;const m=invMese();S.invii=S.invii||{};const x=S.invii[p.id]=S.invii[p.id]||{};(x[m]=x[m]||{})[b.dataset.via]={t:Date.now(),h:hashT(testoTurni(p,U.y,U.m))};save(true);setTimeout(()=>{if(U.view==='invio')renderMain()},400)},
   invioTesto:async b=>{const p=S.persone[persIdx(b.dataset.id)];if(!p)return;const wa=telIntl(p.cell)||!emailOk(p.email),t=wa?testoWa(p,U.y,U.m):testoTurni(p,U.y,U.m);if(await dlg({title:tt('Messaggio per ')+p.nome,text:wa?tt('In WhatsApp le parole tra asterischi appaiono in grassetto e la nota in corsivo.'):'',area:t,readOnly:true,ok:tt('Copia'),cancel:tt('Chiudi')})){try{await navigator.clipboard.writeText(t);toast(tt('Testo copiato'))}catch(e){toast(tt('Copia non riuscita: seleziona il testo a mano'))}}},
   // reparti
