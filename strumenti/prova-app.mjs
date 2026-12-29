@@ -23,6 +23,8 @@ async function apri() {
     console.log(ps("Get-CimInstance Win32_Process | Where-Object Name -match 'InTurno|msedgewebview2' | ForEach-Object { $_.Name + ' ' + $_.CommandLine }; Get-WinEvent -FilterHashtable @{LogName='Application';Level=2} -MaxEvents 4 -ErrorAction SilentlyContinue | ForEach-Object Message"));
     throw e;
   });
+  // Playwright devia i file scaricati in una sua cartella: si torna al comportamento normale
+  await (await b.newBrowserCDPSession()).send('Browser.setDownloadBehavior', { behavior: 'default' });
   const p = await finoA('pagina', () => b.contexts()[0].pages().find(x => x.url().includes('inturno.example')));
   await p.waitForSelector('h1');
   return { b, p };
