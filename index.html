@@ -82,6 +82,38 @@ label.f{display:block}label.f>span{display:block;font-size:12px;font-weight:700;
 
 button.stat{text-align:left}button.stat:hover{border-color:var(--faint)}
 
+/* menu ridotto a icone */
+.navb svg{flex:none}
+.brand .mt{margin-left:auto;border-color:transparent;background:transparent;flex:none}.brand .mt:hover{background:var(--panel2)}
+.ridotto .side{width:64px;padding:14px 8px;gap:10px;scrollbar-width:none;align-items:stretch}
+.ridotto .side::-webkit-scrollbar{display:none}
+.ridotto .brand{flex-direction:column;padding:0;gap:6px}.ridotto .brand .mt{margin:0}
+.ridotto .navb{justify-content:center;padding:6px 0}
+.ridotto .navb.rp{flex-direction:column;gap:3px;font-size:11px;line-height:1.1;font-weight:700;color:var(--text)}
+.ridotto .navb.rp .nr{max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ridotto nav{padding-top:8px!important}
+.ridotto #annulla{padding:0;justify-content:center;font-size:18px}
+.ridotto #savebox{padding:0;background:none}
+.sbtn{border:0;border-radius:10px;background:var(--panel2);color:var(--muted);width:100%;min-height:44px;padding:5px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;font-weight:700;line-height:1.2}
+.sbtn b{font-size:15px;line-height:1.1}.sbtn:hover{outline:1px solid var(--line2)}
+.warn>.sbtn{background:var(--warn-bg);color:var(--warn)}
+.pop .savebox{margin:0}
+.tip{position:fixed;z-index:45;background:#151a26;color:#fff;border:1px solid var(--line2);border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;pointer-events:none;white-space:nowrap;transform:translateY(-50%)}
+/* schermo di un notebook: margini e pulsanti più stretti, così il mese sta intero */
+@media screen and (max-width:1600px){
+  .main{padding:16px 16px 28px;gap:12px}
+  .head{gap:8px}.head .t{min-width:150px}.head h1{font-size:22px}
+  .head .btn{padding:8px 11px}.head .seg button{padding:7px 10px}
+}
+@media screen and (max-width:1340px){.head .btn,.head .seg button{font-size:13px;padding:7px 8px}.head{gap:6px}}
+@media screen and (max-height:950px){
+  .stats.gr .stat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 14px}.stats.gr .stat b{font-size:17px}
+  .main .gw{max-height:calc(100vh - 170px)}
+}
+.avor{background:var(--warn-bg);border:1px solid transparent;color:var(--warn);border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.avor>span{flex:1;min-width:260px}.avor .btn{color:var(--text)}
+.ctbl .in.manca{border-color:var(--warn);background:var(--warn-bg)}
+
 /* grid */
 .gw{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;max-height:calc(100vh - 230px)}
 table.g{border-collapse:separate;border-spacing:0;font-size:12px}
@@ -177,11 +209,12 @@ input[type=color]{width:38px;height:32px;border:1px solid var(--line2);border-ra
 
 @media print{
   @page{size:A4 landscape;margin:8mm}
+  :root{--bg:#fff;--panel:#fff;--panel2:#f0f2f7;--line:#e4e7ee;--line2:#d5d9e3;--text:#151a26;--muted:#5f6878;--faint:#8a93a3;--accent:#4f46e5;--warn:#b45309;--warn-bg:#fef3c7;--we:#f3f4f8;--hol:#fdeeee} /* sulla carta sempre chiaro */
   body{background:#fff;color:#000}
-  .side,.noprint,.stats,.pop,.toast{display:none!important}
+  .side,.noprint,.stats,.pop,.toast,.tip{display:none!important}
   .card,.tbl tr{break-inside:avoid}
   .main{padding:0}
-  .gw{max-height:none;overflow:visible;border:0}
+  .main .gw{max-height:none;overflow:visible;border:0}
   .g td.c{height:22px}.g .nm{min-width:110px}
   .g thead th{position:static}
   .g.fit{min-width:0!important}.g.fit thead .nm{width:110px}.g.fit th.tot{width:39px}.g.fit thead th{min-width:0;font-size:8.5px}.g.fit thead th.tot{font-size:8px;padding:0}.g.fit td.tot{font-size:10.5px}
@@ -194,6 +227,7 @@ input[type=color]{width:38px;height:32px;border:1px solid var(--line2);border-ra
 <body>
 <div id="root"></div>
 <div id="pop" class="pop" hidden></div>
+<div id="tip" class="tip" hidden></div>
 <div id="toast" class="toast" role="status"></div>
 <div id="mback" class="mback" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><div id="mText" class="muted"></div><textarea id="mArea" class="in" rows="6" hidden></textarea><input id="mInput" class="in" hidden><div class="row" style="justify-content:flex-end"><button class="btn" id="mCancel">Annulla</button><button class="btn pri" id="mOk">OK</button></div></div></div>
 <div id="sback" class="mback" hidden><form class="modal" id="sForm" role="dialog" aria-modal="true" aria-labelledby="sTitle" novalidate></form></div>
@@ -524,7 +558,7 @@ const EN={
   'Ricomincia da zero':'Start over',
   'Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.':'Deletes departments, people, codes and shifts from this PC and reopens the first-run setup. Make a backup first.',
   'Cancella tutto…':'Delete everything…',
-  'InTurno · versione 2.3 ·':'InTurno · version 2.3 ·',
+  'InTurno · versione 2.4 ·':'InTurno · version 2.4 ·',
   'Informativa privacy':'Privacy policy',
   'Benvenuto':'Welcome',
   'Come funziona':'How it works',
@@ -722,7 +756,19 @@ const EN={
   'Ore a confronto con quelle previste':'Hours compared with hours due',
   'Giorni per codice ·':'Days by code ·',
   'Nessun turno in questo periodo.':'No shifts in this period.',
-  'Turni senza orario, non contati nelle ore:':'Shifts without times, not counted in the hours:',
+  'Mancano gli orari di':'Times are missing for',
+  'turni non sono contati nelle ore, nelle notti e negli avvisi sui riposi.':'shifts are not counted in hours, nights or rest warnings.',
+  'turno non è contato nelle ore, nelle notti e negli avvisi sui riposi.':'shift is not counted in hours, nights or rest warnings.',
+  'L\'asterisco segna un numero incompleto.':'An asterisk marks an incomplete number.',
+  'Scrivi gli orari':'Enter the times',
+  'Turni senza orario':'Shifts without times',
+  'Mancano gli orari: scrivili in Dalle e Alle, per esempio 07:00 e 15:00. Senza, questi turni non sono contati nelle ore:':'Times are missing: enter them in From and To, for example 07:00 and 15:00. Without them, these shifts are not counted in the hours:',
+  'Riduci il menu':'Collapse menu',
+  'Apri il menu':'Expand menu',
+  'Tutti':'All',
+  'Salvato':'Saved',
+  'Copia ferma':'No copy',
+  'Non salvato':'Not saved',
   'Sono compresi i turni già pianificati; i mesi senza turni non contano. Una notte è un turno con almeno 3 ore tra mezzanotte e le 5.':'Shifts already planned are included; months without shifts do not count. A night is a shift with at least 3 hours between midnight and 5 am.',
   'Chi lavora in più reparti ha qui il totale di tutti i suoi turni.':'People working in several departments show the total of all their shifts here.',
   'Lingua':'Language',
@@ -864,29 +910,68 @@ let premuto=false,daRifare=false;
 document.addEventListener('pointerdown',()=>{premuto=true},true);
 // anche mouseup: se la cella premuta viene ridisegnata, pointerup può non arrivare
 ['pointerup','pointercancel','mouseup','blur'].forEach(t=>window.addEventListener(t,()=>setTimeout(()=>{premuto=false;if(daRifare){daRifare=false;if($('#side'))renderSide()}},60),t!=='blur'));
+/* Menu a sinistra: aperto, o ridotto a icone. Finché non si sceglie, sugli schermi da notebook parte ridotto. La scelta vale per questo PC e non entra nel backup. */
+const KEY_MENU='inturno-menu',STRETTO=window.matchMedia('(max-width:1600px)');
+let menuScelto=null;try{menuScelto=localStorage.getItem(KEY_MENU)}catch(e){}
+const ridotto=()=>menuScelto?menuScelto==='ridotto':STRETTO.matches;
+STRETTO.addEventListener('change',()=>{if(!menuScelto&&$('#side')){closePop();renderSide()}});
+const ico=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONE={
+  turni:'<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h2M14.5 13.5h2M7.5 17h2M14.5 17h2"/>',
+  rotazioni:'<path d="M20 11a8 8 0 0 0-14-4.5L3.5 9M3.5 4v5h5M4 13a8 8 0 0 0 14 4.5l2.5-2.5M20.5 20v-5h-5"/>',
+  statistiche:'<path d="M3.5 20.5h17M6.5 17v-5M12 17V5M17.5 17V9"/>',
+  invio:'<path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/>',
+  saldi:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  personale:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.6c2.1.9 3.5 2.8 3.5 5.4"/>',
+  reparti:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  codici:'<path d="M12.5 3H4.5A1.5 1.5 0 0 0 3 4.5v8L11.5 21a1.5 1.5 0 0 0 2.1 0l7.4-7.4a1.5 1.5 0 0 0 0-2.1z"/><circle cx="8" cy="8" r="1.3"/>',
+  impostazioni:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  menu:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/>'};
+const listaRep=()=>[{id:'all',nome:tt('Tutti i reparti'),colore:'#9aa1ae',n:visPersons('all',TODAY).length}].concat(S.reparti.map(r=>({id:r.id,nome:r.nome,colore:r.colore,n:visPersons(r.id,TODAY).length})));
+const btnRep=r=>`<button class="navb${U.rep===r.id?' on':''}" data-act="rep" data-id="${r.id}"><span class="dot" style="background:${esc(r.colore)}"></span><span>${esc(r.nome)}</span><span class="n">${r.n}</span></button>`;
 function renderSide(){
   if(premuto&&$('#savebox')){daRifare=true;return}
-  const reps=[{id:'all',nome:tt('Tutti i reparti'),colore:'#9aa1ae',n:visPersons('all',TODAY).length}].concat(S.reparti.map(r=>({id:r.id,nome:r.nome,colore:r.colore,n:visPersons(r.id,TODAY).length})));
+  const rid=ridotto(),reps=listaRep(),qui=reps.find(r=>r.id===U.rep)||reps[0];
+  $('.app').classList.toggle('ridotto',rid);tipOff();
   const nav=[['turni',tt('Turni')],['rotazioni',tt('Rotazioni')],['statistiche',tt('Statistiche')],['invio',tt('Invia ai dipendenti')],['saldi',tt('Saldi ferie e ROL')],['personale',tt('Personale')],['reparti',tt('Reparti')],['codici',tt('Codici turno')],['impostazioni',tt('Impostazioni e backup')]];
+  const nm=rid?tt('Apri il menu'):tt('Riduci il menu'),et=l=>rid?`aria-label="${esc(l)}" data-tip="${esc(l)}"`:'';
   $('#side').innerHTML=`
   <div class="brand"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
-    <div><div style="font-weight:800;font-size:16px">InTurno</div><div class="small muted">${esc(S.org||tt('Il tuo gruppo'))}</div></div></div>
-  <div><div class="lbl">${tt('Reparto')}</div>${reps.map(r=>`<button class="navb${U.rep===r.id?' on':''}" data-act="rep" data-id="${r.id}"><span class="dot" style="background:${esc(r.colore)}"></span><span>${esc(r.nome)}</span><span class="n">${r.n}</span></button>`).join('')}</div>
-  <nav style="border-top:1px solid var(--line);padding-top:12px">${nav.map(([v,l])=>`<button class="navb${U.view===v?' on':''}" data-act="view" data-v="${v}">${l}</button>`).join('')}</nav>
-  <button class="btn" id="annulla" data-act="annulla" style="margin-top:auto" title="${tt('Annulla l\'ultima modifica, in qualunque pagina (Ctrl+Z)')}">${tt('↶ Annulla ultima modifica')}</button>
+    ${rid?'':`<div style="min-width:0"><div style="font-weight:800;font-size:16px">InTurno</div><div class="small muted" style="overflow-wrap:anywhere">${esc(S.org||tt('Il tuo gruppo'))}</div></div>`}<button class="iconbtn mt" id="menuBtn" data-act="menu" aria-expanded="${!rid}" aria-label="${nm}" data-tip="${nm}">${ico(ICONE.menu)}</button></div>
+  ${rid?`<button class="navb rp" data-act="repMenu" aria-haspopup="true" aria-label="${tt('Reparto')}: ${esc(qui.nome)}" data-tip="${tt('Reparto')}: ${esc(qui.nome)}"><span class="dot" style="background:${esc(qui.colore)}"></span><span class="nr">${esc(qui.id==='all'?tt('Tutti'):qui.nome)}</span></button>`
+  :`<div><div class="lbl">${tt('Reparto')}</div>${reps.map(btnRep).join('')}</div>`}
+  <nav style="border-top:1px solid var(--line);padding-top:12px">${nav.map(([v,l])=>`<button class="navb${U.view===v?' on':''}" data-act="view" data-v="${v}"${U.view===v?' aria-current="page"':''} ${et(l)}>${ico(ICONE[v])}${rid?'':l}</button>`).join('')}</nav>
+  <button class="btn" id="annulla" data-act="annulla" style="margin-top:auto" ${rid?et(tt('Annulla l\'ultima modifica, in qualunque pagina (Ctrl+Z)')):`title="${tt('Annulla l\'ultima modifica, in qualunque pagina (Ctrl+Z)')}"`}>${rid?'↶':tt('↶ Annulla ultima modifica')}</button>
   <div id="savebox" style="margin-top:0"></div>`;
   renderSaveBox();
 }
+function statoSalva(){
+  const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null,cop=COPIA.on?COPIA.err:days===null||days>=7;
+  const warn=!saveOk||cop,cl='savebox'+(warn?' warn':'');
+  const salv=saveOk?tt('● Salvato in automatico')+(saveAt?' · '+saveAt.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):''):tt('⚠ Salvataggio non riuscito');
+  const back=COPIA.on?(COPIA.err?tt('⚠ Copia automatica non riuscita'):tt('Copia automatica')+(COPIA.ora?': '+oraCopia():'')):days===null?tt('Nessun backup ancora'):tt('Ultimo backup: ')+(days===0?tt('oggi'):days===1?tt('ieri'):days+tt(' giorni fa'));
+  const h=`<span>${salv}</span>
+   <span>${back}</span>
+   ${COPIA.on?(COPIA.err?`<button class="btn sm" data-act="copiaRiprova">${tt('Riprova')}</button>`:''):`<button class="btn sm" data-act="backup">${tt('Fai un backup ora')}</button>${NATIVA?`<button class="btn sm" data-act="copiaScegli">${tt('Attiva la copia automatica')}</button>`:''}`}`;
+  return{h,cl,warn,cop,salv,back}}
 function renderSaveBox(){
   const el=$('#savebox');if(!el)return;if(premuto&&el.firstChild){daRifare=true;return}
-  const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
-  const warn=!saveOk||(COPIA.on?COPIA.err:days===null||days>=7);
-  el.className='savebox'+(warn?' warn':'');
+  const{h,cl,warn,cop,salv,back}=statoSalva(),pop=$('#popSalva');
+  el.className=cl;
   $('#annulla').setAttribute('aria-disabled',!UNDO.length);
-  el.innerHTML=`<span>${saveOk?tt('● Salvato in automatico')+(saveAt?' · '+saveAt.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):''):tt('⚠ Salvataggio non riuscito')}</span>
-   <span>${COPIA.on?(COPIA.err?tt('⚠ Copia automatica non riuscita'):tt('Copia automatica')+(COPIA.ora?': '+oraCopia():'')):days===null?tt('Nessun backup ancora'):tt('Ultimo backup: ')+(days===0?tt('oggi'):days===1?tt('ieri'):days+tt(' giorni fa'))}</span>
-   ${COPIA.on?(COPIA.err?`<button class="btn sm" data-act="copiaRiprova">${tt('Riprova')}</button>`:''):`<button class="btn sm" data-act="backup">${tt('Fai un backup ora')}</button>${NATIVA?`<button class="btn sm" data-act="copiaScegli">${tt('Attiva la copia automatica')}</button>`:''}`}`;
+  if(pop){pop.className=cl;pop.innerHTML=h}
+  if(!ridotto()){el.innerHTML=h;return}
+  // ridotto: una sola casella, che si colora e dice in una parola che cosa manca; un clic apre il riquadro intero
+  const t=esc(salv.replace(/^● /,'')+' · '+back.replace(/^⚠ /,''));
+  el.innerHTML=`<button class="sbtn" data-act="salvaMenu" aria-haspopup="true" aria-label="${t}" data-tip="${t}"><b>${warn?'⚠':'✓'}</b>${!saveOk?tt('Non salvato'):cop?(COPIA.on?tt('Copia ferma'):'Backup'):tt('Salvato')}</button>`;
 }
+/* Nome della voce accanto alle icone: subito, senza aspettare il suggerimento del browser */
+function tipOff(){$('#tip').hidden=true}
+function tipOn(e){const b=e.target.closest&&e.target.closest('.side [data-tip]'),t=$('#tip');if(!b||!$('#pop').hidden){t.hidden=true;return}
+  if(e.type==='focusin'&&!b.matches(':focus-visible'))return;
+  const r=b.getBoundingClientRect();t.textContent=b.dataset.tip;t.hidden=false;t.style.left=r.right+10+'px';t.style.top=r.top+r.height/2+'px'}
+['mouseover','focusin'].forEach(t=>document.addEventListener(t,tipOn));
+['focusout','pointerdown'].forEach(t=>document.addEventListener(t,tipOff));
 function renderMain(){
   const v=U.view;
   const f={turni:vTurni,rotazioni:vRotazioni,statistiche:vStat,invio:vInvio,saldi:vSaldi,personale:vPersonale,reparti:vReparti,codici:vCodici,impostazioni:vImpostazioni}[v]||vTurni;
@@ -909,7 +994,8 @@ function vTurni(){
   let empty=0,nAv=0;
   const conTot=vistaT()==='totali',da=days[0].k,al=days[days.length-1].k,get=(pid,k)=>cell(pid,k)||(U.preview&&U.preview.gen[pid]&&U.preview.gen[pid][k])||null;
   const TC=conTot?colTotali(codiciUsati(ps,da,al,get)):[];
-  const tots=p=>{if(!conTot)return'';const s=statPers(p,da,al,get);return TC.map((c,i)=>`<td class="tot${i?'':' tot1'}" title="${esc(p.nome)} · ${esc(c.t)}">${c.v(s)}</td>`).join('')};
+  const somme=[];
+  const tots=p=>{if(!conTot)return'';const s=statPers(p,da,al,get);somme.push(s);return TC.map((c,i)=>`<td class="tot${i?'':' tot1'}" title="${esc(p.nome)} · ${esc(c.t)}">${conStella(c,s)}</td>`).join('')};
   const rowHtml=p=>{const avv={};avvisiOf(p,da,al,get).forEach(a=>{(avv[a.k]=avv[a.k]||[]).push(a.t);nAv++});const reps=(p.reparti||[]).map(id=>(repById(id)||{}).nome).filter(Boolean).join(', ');
     return `<tr><td class="nm"><b>${esc(p.nome)}</b>${U.rep==='all'?`<small>${esc(reps)}</small>`:''}</td>${days.map(d=>{const own=cell(p.id,d.k),pv=!own&&U.preview&&U.preview.gen[p.id]?U.preview.gen[p.id][d.k]:null,c=codeById(own||pv),fuori=!inServ(p,d.k);if(!c&&!fuori)empty++;
       const sel=U.sel&&U.sel.pid===p.id&&U.sel.k===d.k;
@@ -922,16 +1008,16 @@ function vTurni(){
     cov=mins.map(([id,n])=>{const c=codeById(id);return `<tr class="cov"><td class="nm">${esc(c.k)} ${tt('· minimo')} ${n}</td>${days.map(d=>{const v=ps.filter(p=>(cell(p.id,d.k)||(U.preview&&U.preview.gen[p.id]&&U.preview.gen[p.id][d.k]))===id).length;const low=v<n;if(low)lowDays.add(d.k);return `<td class="${low?'low':''}">${v}</td>`}).join('')}${conTot?`<td class="tot tot1" colspan="${TC.length}"></td>`:''}</tr>`}).join('');under=lowDays.size}
   const thead=`<tr><th class="nm">${tt('Nome')}</th>${days.map(d=>`<th class="${d.hol?'hol':d.we?'we':''}${d.k===TODAY?' td':''}">${GG[d.wd]}<b>${d.d}</b></th>`).join('')}${TC.map((c,i)=>`<th class="tot${i?'':' tot1'}" title="${esc(c.t)}">${esc(c.h)}</th>`).join('')}</tr>`;
   const legend=S.codici.map(c=>`<span><i style="background:${esc(c.color)}"></i>${esc(c.k)} ${esc(c.label)}</span>`).join('');
-  return head+`<div class="stats noprint"><div class="stat"><span>${tt('Persone')}</span><b>${ps.length}</b></div>
+  return head+`<div class="stats gr noprint"><div class="stat"><span>${tt('Persone')}</span><b>${ps.length}</b></div>
     <div class="stat"><span>${tt('Giorni sotto il minimo')}</span><b style="color:${under?'var(--warn)':'inherit'}">${U.rep==='all'?'—':under}</b></div>
     <div class="stat"><span>${tt('Celle vuote nel mese')}</span><b>${empty}</b></div>
-    <button class="stat" data-act="avvisi"${nAv?'':' disabled'}><span>${tt('Avvisi su riposi e giorni di fila')}</span><b style="color:${nAv?'var(--bad)':'inherit'}">${nAv}</b></button></div>
-   <div class="gw"><table class="g fit" style="min-width:${170+34*days.length+48*TC.length}px"><thead>${thead}</thead><tbody>${body}${cov}</tbody></table></div>
+    <button class="stat" data-act="avvisi"${nAv?'':' disabled'}><span>${tt('Avvisi su riposi e giorni di fila')}</span><b style="color:${nAv?'var(--bad)':'inherit'}">${nAv}</b></button></div>${conTot?avvisoOrari(sommaStat(somme)):''}
+   <div class="gw"><table class="g fit" style="min-width:${170+30*days.length+48*TC.length}px"><thead>${thead}</thead><tbody>${body}${cov}</tbody></table></div>
    <div class="legend">${legend}${nAv?`<span class="legav"><b class="avi"></b>${tt('Avviso: passa sopra la cella per leggerlo')}</span>`:''}</div>
    ${conTot?`<div class="small muted noprint">${notaOre()}</div>`:''}
    <div class="small muted noprint">${U.erase?'<b>'+tt('Gomma attiva:')+'</b> '+tt('clicca o trascina sulle celle per svuotarle. Premi «Fine» o Esc per tornare normale.')+'':tt('Clicca una cella per scegliere il turno. Per svuotare: clic destro sulla cella, oppure Canc, oppure la Gomma per svuotarne tante trascinando. Ctrl+Z annulla.')}${U.rep==='all'?tt(' Scegli un reparto a sinistra per vedere la copertura.'):''}</div>`;
 }
-function openPop(td){
+function openPop(td){tipOff();
   const pid=td.dataset.p,k=td.dataset.k,p=S.persone.find(x=>x.id===pid);
   U.sel={pid,k};document.querySelectorAll('.g td.sel').forEach(x=>x.classList.remove('sel'));td.classList.add('sel');
   const pop=$('#pop'),av=p?avvisiOf(p,k,k,cell):[];
@@ -955,6 +1041,7 @@ let DRAG=null;
 function csvExport(){
   const days=monthDays(U.y,U.m),ps=visPersons();
   const da=days[0].k,al=days[days.length-1].k,TC=vistaT()==='totali'?colTotali(codiciUsati(ps,da,al,cell)):[];
+  if(TC.length&&ps.some(p=>statPers(p,da,al,cell).senza))TC.push(COL_SENZA);
   const rows=[[tt('Nome')].concat(days.map(d=>GG[d.wd]+' '+d.d),TC.map(c=>c.t))].concat(ps.map(p=>{const s=TC.length?statPers(p,da,al,cell):null;return[p.nome].concat(days.map(d=>{const c=codeById(cell(p.id,d.k));return c?c.k:''}),TC.map(c=>c.v(s)))}));
   csvFile(`InTurno ${repTitle()} ${MESI[U.m]} ${U.y}.csv`,rows)}
 function csvFile(nome,rows){
@@ -1139,7 +1226,7 @@ function vRotazioni(){
     ${batches.length?`<div class="row small" style="border-top:1px solid var(--line);padding-top:10px"><span class="muted">${tt('Già applicate:')}</span>${batches.map(({x,n})=>`<span class="pill" style="display:inline-flex;align-items:center;gap:8px;padding:3px 4px 3px 12px;min-height:30px">${dIt(x.from)} → ${dIt(x.to)} · ${n} ${tt('celle')} <button class="btn sm danger" style="min-height:26px" data-act="rotUnapply" data-b="${x.b}">${tt('Togli')}</button></span>`).join('')}</div>`:''}
   </div>`;
 }
-function showMenu(html,anchor){const pop=$('#pop');pop.innerHTML=html;pop.hidden=false;const r=anchor.getBoundingClientRect();let x=r.left,y=r.bottom+6;if(x+260>innerWidth)x=innerWidth-266;pop.style.left=Math.max(6,x)+'px';pop.style.top=y+'px';if(y+pop.offsetHeight>innerHeight)pop.style.top=Math.max(6,r.top-pop.offsetHeight-6)+'px'}
+function showMenu(html,anchor){tipOff();const pop=$('#pop');pop.innerHTML=html;pop.hidden=false;const r=anchor.getBoundingClientRect();let x=r.left,y=r.bottom+6;if(x+260>innerWidth)x=innerWidth-266;pop.style.left=Math.max(6,x)+'px';pop.style.top=y+'px';if(y+pop.offsetHeight>innerHeight)pop.style.top=Math.max(6,r.top-pop.offsetHeight-6)+'px'}
 const mBtn=(act,label,extra)=>`<button class="navb" style="color:var(--text)" data-act="${act}" ${extra||''}>${label}</button>`;
 let RDRAG=null;
 function rotPaint(td){const rot=curRot();if(!rot)return;const V=curVer(rot),row=V.rows[+td.dataset.ri],i=+td.dataset.i;if(!row)return;
@@ -1202,9 +1289,18 @@ function statPers(p,da,al,get){
   s.diff=s.ore+s.oreAss-s.prev;return s}
 function codiciUsati(ps,da,al,get){const t=S.codici.filter(c=>c.type==='turno'),u=new Set();ps.forEach(p=>{for(let k=da;k<=al;k=addD(k,1)){const c=get(p.id,k);if(c)u.add(c)}});const x=t.filter(c=>u.has(c.id));return x.length?x:t}
 const seP=(s,v)=>s.pieni?v:'—';
+/* Turni di lavoro senza orario (s.senza): se sono tutti così ore e notti non si sanno, se lo è solo una parte il numero è incompleto e prende un asterisco.
+   La differenza dalle ore previste si dà solo quando gli orari ci sono tutti. */
+const seO=(s,v)=>s.senza&&s.senza>=s.turni?'—':v;
+const seD=s=>s.senza?'—':seP(s,segno(s.diff));
+const stella=s=>s.senza&&s.senza<s.turni?'*':'';
+const conStella=(c,s)=>c.v(s)+(c.o?stella(s):'');
+function avvisoOrari(s){if(!s.senza)return'';const cs=S.codici.filter(c=>c.type==='turno'&&s.cod[c.id]&&durata(c)==null).map(c=>esc(c.k||'?')).join(', ');
+  return`<div class="avor" role="note"><span><b>⚠ ${tt('Mancano gli orari di')} ${cs}.</b> ${s.senza} ${s.senza===1?tt('turno non è contato nelle ore, nelle notti e negli avvisi sui riposi.'):tt('turni non sono contati nelle ore, nelle notti e negli avvisi sui riposi.')}${stella(s)?' '+tt('L\'asterisco segna un numero incompleto.'):''}</span><button class="btn sm noprint" data-act="view" data-v="codici">${tt('Scrivi gli orari')}</button></div>`}
 const colTotali=cods=>[{h:tt('Turni'),t:tt('Turni lavorati'),v:s=>s.turni},...cods.map(c=>({h:c.k,t:c.label||c.k,v:s=>s.cod[c.id]||0})),
-  {h:tt('Ass.'),t:tt('Giorni di assenza'),v:s=>s.ferie+s.ass},{h:tt('Ore'),t:tt('Ore lavorate'),v:s=>oreF(s.ore)},{h:tt('Previste'),t:tt('Ore previste'),v:s=>seP(s,oreF(s.prev))},{h:'+/−',t:tt('Differenza dalle ore previste'),v:s=>seP(s,segno(s.diff))}];
+  {h:tt('Ass.'),t:tt('Giorni di assenza'),v:s=>s.ferie+s.ass},{h:tt('Ore'),t:tt('Ore lavorate'),o:1,v:s=>seO(s,oreF(s.ore))},{h:tt('Previste'),t:tt('Ore previste'),v:s=>seP(s,oreF(s.prev))},{h:'+/−',t:tt('Differenza dalle ore previste'),v:seD}];
 const notaOre=()=>tt('Ore previste: le ore settimanali della persona in proporzione ai giorni di servizio nel mese. Nella differenza ferie e assenze contano come giornate di contratto. È un aiuto per bilanciare i turni, non un conteggio per la busta paga.');
+const COL_SENZA={t:tt('Turni senza orario'),v:s=>s.senza};
 /* Riposo troppo corto dal turno del giorno prima, e giorni di lavoro di fila oltre la regola del reparto. */
 function avvisiOf(p,da,al,get){
   const out=[],mx=regolePers(p).max,mr=minRest();let run=0,prima=null;
@@ -1246,8 +1342,8 @@ function applicaPeriodo(){const r=pianoPeriodo();if(r.err||!r.list.length)return
   U.sel=null;save();chiudiScheda();renderMain();toast(`${tt('Celle scritte:')} ${r.list.length}${n?` · ⚠ ${tt('nuovi avvisi:')} ${n}`:''}`,undoLast)}
 
 /* ================= STATISTICHE ================= */
-const colStat=cods=>[{t:tt('Turni lavorati'),v:s=>s.turni},...cods.map(c=>({t:c.k,tip:c.label,v:s=>s.cod[c.id]||0})),{t:tt('Notti'),v:s=>s.notti},{t:tt('Sabati, domeniche e festivi'),v:s=>s.fest},
-  {t:tt('Ferie (gg)'),v:s=>s.ferie},{t:tt('Altre assenze (gg)'),v:s=>s.ass},{t:tt('Ore lavorate'),v:s=>oreF(s.ore)},{t:tt('Ore di assenza'),v:s=>oreF(s.oreAss)},{t:tt('Ore previste'),v:s=>seP(s,oreF(s.prev))},{t:tt('Differenza'),v:s=>seP(s,segno(s.diff))},{t:tt('Avvisi'),v:s=>s.avv}];
+const colStat=cods=>[{t:tt('Turni lavorati'),v:s=>s.turni},...cods.map(c=>({t:c.k,tip:c.label,v:s=>s.cod[c.id]||0})),{t:tt('Notti'),o:1,v:s=>seO(s,s.notti)},{t:tt('Sabati, domeniche e festivi'),v:s=>s.fest},
+  {t:tt('Ferie (gg)'),v:s=>s.ferie},{t:tt('Altre assenze (gg)'),v:s=>s.ass},{t:tt('Ore lavorate'),o:1,v:s=>seO(s,oreF(s.ore))},{t:tt('Ore di assenza'),v:s=>oreF(s.oreAss)},{t:tt('Ore previste'),v:s=>seP(s,oreF(s.prev))},{t:tt('Differenza'),v:seD},{t:tt('Avvisi'),v:s=>s.avv}];
 function sommaStat(l){const t={cod:{}};l.forEach(s=>{for(const k in s)if(k!=='cod')t[k]=(t[k]||0)+s[k];for(const c in s.cod)t.cod[c]=(t.cod[c]||0)+s.cod[c]});['turni','notti','fest','ferie','ass','ore','oreAss','prev','diff','senza','pieni','avv'].forEach(k=>t[k]=t[k]||0);return t}
 function datiStat(){
   const anno=U.stP==='anno',y=U.y,da=anno?y+'-01-01':ymd(y,U.m,1),al=anno?y+'-12-31':ymd(y,U.m,dim(y,U.m)),ps=visPersons(null,da,al),p=visPersons(null,y+'-01-01',y+'-12-31').find(x=>x.id===U.stId)||null;
@@ -1263,22 +1359,22 @@ function vStat(){
     <div class="seg"><button data-act="${anno?'yPrev':'mPrev'}" aria-label="${anno?tt('Anno precedente'):tt('Mese precedente')}">‹</button><button data-act="mToday">${tt('Oggi')}</button><button data-act="${anno?'yNext':'mNext'}" aria-label="${anno?tt('Anno successivo'):tt('Mese successivo')}">›</button></div>
     <button class="btn" data-act="print">${tt('Stampa')}</button><button class="btn" data-act="stCsv">${tt('Esporta per Excel')}</button></div></div>`;
   if(!ps.length)return head+`<div class="card empty">${tt('Nessuna persona.')}</div>`;
-  const tiles=`<div class="stats" style="display:flex!important">${tile(tt('Turni lavorati'),tot.turni)}${tile(tt('Ore lavorate'),oreF(tot.ore))}${tile(tt('Differenza dalle ore previste'),seP(tot,segno(tot.diff)))}${tile(tt('Notti'),tot.notti)}${tile(tt('Sabati, domeniche e festivi'),tot.fest)}${tile(tt('Giorni di assenza'),tot.ferie+tot.ass)}${tile(tt('Avvisi'),tot.avv,tot.avv?'var(--bad)':'')}</div>`;
-  const riga=(n,s,cl)=>`<tr${cl?` class="${cl}"`:''}><td>${n}</td>${cols.map(c=>`<td>${c.v(s)}</td>`).join('')}</tr>`;
+  const tiles=`<div class="stats" style="display:flex!important">${tile(tt('Turni lavorati'),tot.turni)}${tile(tt('Ore lavorate'),seO(tot,oreF(tot.ore))+stella(tot))}${tile(tt('Differenza dalle ore previste'),seD(tot))}${tile(tt('Notti'),seO(tot,tot.notti)+stella(tot))}${tile(tt('Sabati, domeniche e festivi'),tot.fest)}${tile(tt('Giorni di assenza'),tot.ferie+tot.ass)}${tile(tt('Avvisi'),tot.avv,tot.avv?'var(--bad)':'')}</div>`;
+  const riga=(n,s,cl)=>`<tr${cl?` class="${cl}"`:''}><td>${n}</td>${cols.map(c=>`<td>${conStella(c,s)}</td>`).join('')}</tr>`;
   const con=righe.filter(x=>x.s.pieni),n=con.length||1,T=D.annoTot||tot,med={cod:{}};for(const k in T)if(k!=='cod')med[k]=T[k]/n;for(const c in T.cod)med.cod[c]=T.cod[c]/n;
   const f1=v=>typeof v==='number'?oreF(v):v;
   const tab=`<div class="tblw"><table class="tbl num"><thead><tr><th>${D.prima}</th>${cols.map(c=>`<th${c.tip?` title="${esc(c.tip)}"`:''}>${esc(c.t)}</th>`).join('')}</tr></thead><tbody>
     ${righe.map(x=>riga(p?`<button class="lnk" data-act="stMese" data-m="${x.m}">${x.n}</button>`:`<button class="lnk" data-act="stChi" data-id="${x.id}">${esc(x.n)}</button>`,x.s)).join('')}
-    ${riga(tt('Totale'),T,'sum')}${con.length>1?`<tr class="sum"><td>${p?tt('Media al mese'):tt('Media a persona')}</td>${cols.map(c=>`<td>${f1(c.v(med))}</td>`).join('')}</tr>`:''}</tbody></table></div>`;
+    ${riga(tt('Totale'),T,'sum')}${con.length>1?`<tr class="sum"><td>${p?tt('Media al mese'):tt('Media a persona')}</td>${cols.map(c=>`<td>${f1(c.v(med))}${c.o?stella(med):''}</td>`).join('')}</tr>`:''}</tbody></table></div>`;
   const mx=Math.max(1,...con.map(x=>Math.max(x.s.ore+x.s.oreAss,x.s.prev)))*1.02,pc=v=>(v/mx*100).toFixed(2)+'%';
-  const ore=con.length?`<div class="card"><h2 style="font-size:17px">${p?tt('Ore mese per mese ·')+' '+U.y:tt('Ore a confronto con quelle previste')}</h2>
+  const ore=con.length&&seO(T,1)===1?`<div class="card"><h2 style="font-size:17px">${p?tt('Ore mese per mese ·')+' '+U.y:tt('Ore a confronto con quelle previste')}</h2>
     <div class="legend" style="margin:8px 0 14px"><span><i style="background:var(--accent)"></i>${tt('Ore lavorate')}</span><span><i style="background:var(--faint)"></i>${tt('Ore di assenza')}</span><span><i style="background:var(--text);width:2px"></i>${tt('Ore previste')}</span></div>
     <div class="barre">${con.map(({n,s})=>{const t=esc(`${n}: ${tt('Ore lavorate')} ${oreF(s.ore)} · ${tt('Ore di assenza')} ${oreF(s.oreAss)} · ${tt('Ore previste')} ${oreF(s.prev)}`);
-      return `<div class="nb">${esc(n)}</div><div class="tr" title="${t}"><i style="left:0;width:${pc(s.ore)}"></i>${s.oreAss?`<i class="as" style="left:calc(${pc(s.ore)} + 2px);width:calc(${pc(s.oreAss)} - 2px)"></i>`:''}<u style="left:${pc(s.prev)}"></u></div><div class="vb">${oreF(s.ore+s.oreAss)} / ${oreF(s.prev)}</div>`}).join('')}</div></div>`:'';
+      return `<div class="nb">${esc(n)}</div><div class="tr" title="${t}"><i style="left:0;width:${pc(s.ore)}"></i>${s.oreAss?`<i class="as" style="left:calc(${pc(s.ore)} + 2px);width:calc(${pc(s.oreAss)} - 2px)"></i>`:''}<u style="left:${pc(s.prev)}"></u></div><div class="vb">${s.senza?seO(s,oreF(s.ore+s.oreAss))+stella(s):oreF(s.ore+s.oreAss)} / ${oreF(s.prev)}</div>`}).join('')}</div></div>`:'';
   const cc=S.codici.filter(c=>tot.cod[c.id]).map(c=>[c,tot.cod[c.id]]).sort((a,b)=>b[1]-a[1]),cm=Math.max(1,...cc.map(x=>x[1]));
   const cod=cc.length?`<div class="card"><h2 style="font-size:17px;margin-bottom:14px">${tt('Giorni per codice ·')} ${D.per}</h2><div class="barre">${cc.map(([c,v])=>`<div class="nb"><span class="chip" style="${chipStyle(c)}">${esc(c.k)}</span> ${esc(c.label)}</div><div class="tr" title="${esc(c.label||c.k)}: ${v}"><i style="left:0;width:${(v/cm*100).toFixed(2)}%"></i></div><div class="vb">${v}</div>`).join('')}</div></div>`:'';
-  return head+tiles+(con.length?'':`<div class="card muted">${tt('Nessun turno in questo periodo.')}</div>`)+tab+`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;align-items:start">${ore}${cod}</div>
-  <div class="small muted">${tot.senza?`<b style="color:var(--warn)">${tt('Turni senza orario, non contati nelle ore:')} ${tot.senza}.</b> `:''}${notaOre()} ${tt('Sono compresi i turni già pianificati; i mesi senza turni non contano. Una notte è un turno con almeno 3 ore tra mezzanotte e le 5.')}${S.reparti.length>1?' '+tt('Chi lavora in più reparti ha qui il totale di tutti i suoi turni.'):''}</div>`}
+  return head+tiles+avvisoOrari(T)+(con.length?'':`<div class="card muted">${tt('Nessun turno in questo periodo.')}</div>`)+tab+`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;align-items:start">${ore}${cod}</div>
+  <div class="small muted">${notaOre()} ${tt('Sono compresi i turni già pianificati; i mesi senza turni non contano. Una notte è un turno con almeno 3 ore tra mezzanotte e le 5.')}${S.reparti.length>1?' '+tt('Chi lavora in più reparti ha qui il totale di tutti i suoi turni.'):''}</div>`}
 
 /* ================= PERSONALE ================= */
 /* Riga sotto le date: avvisa solo se c'è qualcosa da sapere. */
@@ -1393,8 +1489,8 @@ function codeRows(list,ctx){return list.map(c=>`<tr>
   <td><input type="color" value="${esc(c.color)}" data-ch="${ctx}" data-f="color" data-id="${c.id}" aria-label="${tt('Colore')}"></td>
   <td><input class="cinput" value="${esc(c.k)}" maxlength="4" data-ch="${ctx}" data-f="k" data-id="${c.id}" aria-label="${tt('Codice')}" style="${chipStyle(c)}"></td>
   <td><input class="in" value="${esc(c.label)}" data-ch="${ctx}" data-f="label" data-id="${c.id}" aria-label="${tt('Descrizione')}"></td>
-  <td><input class="in" style="width:82px" value="${esc(c.from)}" placeholder="—" data-ch="${ctx}" data-f="from" data-id="${c.id}" aria-label="${tt('Dalle')}"></td>
-  <td><input class="in" style="width:82px" value="${esc(c.to)}" placeholder="—" data-ch="${ctx}" data-f="to" data-id="${c.id}" aria-label="${tt('Alle')}"></td>
+  <td><input class="in${c.type==='turno'&&mins(c.from)==null?' manca':''}" style="width:82px" value="${esc(c.from)}" placeholder="—" data-ch="${ctx}" data-f="from" data-id="${c.id}" aria-label="${tt('Dalle')}"></td>
+  <td><input class="in${c.type==='turno'&&mins(c.to)==null?' manca':''}" style="width:82px" value="${esc(c.to)}" placeholder="—" data-ch="${ctx}" data-f="to" data-id="${c.id}" aria-label="${tt('Alle')}"></td>
   <td>${c.type==='turno'?`<input type="number" min="0" step="5" class="in" style="width:68px" value="${c.pausa||0}" data-ch="${ctx}" data-f="pausa" data-id="${c.id}" aria-label="${tt('Pausa non pagata, in minuti')}">`:''}</td>
   <td><select class="in" data-ch="${ctx}" data-f="type" data-id="${c.id}" aria-label="${tt('Tipo')}">${[['turno',tt('Turno')],['riposo',tt('Riposo')],['assenza',tt('Assenza')]].map(([v,l])=>`<option value="${v}"${c.type===v?' selected':''}>${l}</option>`).join('')}</select></td>
   <td><select class="in" data-ch="${ctx}" data-f="scala" data-id="${c.id}" aria-label="${tt('Scala dai saldi')}">${[['','No'],['ferie',tt('Ferie (1 g)')],['rol',tt('ROL (ore)')]].map(([v,l])=>`<option value="${v}"${(c.scala||'')===v?' selected':''}>${l}</option>`).join('')}</select></td>
@@ -1402,7 +1498,9 @@ function codeRows(list,ctx){return list.map(c=>`<tr>
   <td><button class="iconbtn del" data-act="${ctx}Del" data-id="${c.id}" aria-label="${tt('Elimina codice')}">✕</button></td></tr>`).join('')}
 const codeHead='<tr><th>'+tt('Colore')+'</th><th>'+tt('Codice')+'</th><th>'+tt('Descrizione')+'</th><th>'+tt('Dalle')+'</th><th>'+tt('Alle')+'</th><th>'+tt('Pausa (min)')+'</th><th>'+tt('Tipo')+'</th><th>'+tt('Scala dai saldi')+'</th><th>'+tt('Ore')+'</th><th></th></tr>';
 function vCodici(){
+  const m=S.codici.filter(c=>c.type==='turno'&&durata(c)==null);
   return `<div class="head"><div class="t"><small>${tt('Sigle, orari e colori')}</small><h1>${tt('Codici turno')}</h1></div><button class="btn pri" data-act="cAdd">${tt('+ Aggiungi codice')}</button></div>
+  ${m.length?`<div class="avor" role="note"><span>⚠ ${tt('Mancano gli orari: scrivili in Dalle e Alle, per esempio 07:00 e 15:00. Senza, questi turni non sono contati nelle ore:')} <b>${m.map(c=>esc(c.k||'?')).join(', ')}</b></span></div>`:''}
   <div class="tblw"><table class="tbl ctbl"><thead>${codeHead}</thead><tbody>${codeRows(S.codici,'code')}</tbody></table></div>
   <div class="small muted">${tt('Se cambi una sigla, i turni già inseriti si aggiornano da soli. Se elimini un codice, le celle che lo usano vengono svuotate.')} ${tt('La pausa si toglie dalle ore lavorate nei totali e nelle statistiche.')}</div>`;
 }
@@ -1432,7 +1530,7 @@ function vImpostazioni(){
     <div class="muted">${tt('Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.')}${NATIVA?' '+tt('La copia automatica si ferma e il suo file resta dov\'è: se non lo vuoi più, eliminalo tu.'):''}</div>
     <div><button class="btn danger" data-act="reset">${tt('Cancella tutto…')}</button></div>
   </div>
-  <div class="small muted">${tt('InTurno · versione 2.3 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
+  <div class="small muted">${tt('InTurno · versione 2.4 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
 }
 
 /* ================= PRIMO AVVIO ================= */
@@ -1512,6 +1610,9 @@ function wizFinish(withRot){
 /* ================= azioni ================= */
 function persIdx(id){return S.persone.findIndex(p=>p.id===id)}
 const ACT={
+  menu:()=>{menuScelto=ridotto()?'aperto':'ridotto';try{localStorage.setItem(KEY_MENU,menuScelto)}catch(e){}closePop();renderSide();$('#menuBtn').focus()},
+  repMenu:b=>showMenu(`<div class="ttl">${tt('Reparto')}</div>${listaRep().map(btnRep).join('')}`,b),
+  salvaMenu:b=>{const x=statoSalva(),p=$('#pop'),r=b.getBoundingClientRect();showMenu(`<div id="popSalva" class="${x.cl}">${x.h}</div>`,b);p.style.left=r.right+10+'px';p.style.top=Math.max(6,Math.min(r.top,innerHeight-p.offsetHeight-10))+'px'},
   rep:b=>{U.rep=b.dataset.id;U.sel=null;if(U.view==='rotazioni'){U.rotId=null;U.rotV=null}render()},
   view:(b,e)=>{e.preventDefault();U.view=b.dataset.v;U.sel=null;U.erase=false;document.body.classList.remove('erasing');render()},
   mPrev:()=>{if(--U.m<0){U.m=11;U.y--}U.sel=null;renderMain()},
@@ -1536,7 +1637,7 @@ const ACT={
   stPer:b=>{U.stP=b.dataset.v;renderMain()},
   stChi:b=>{U.stId=b.dataset.id;renderMain()},
   stMese:b=>{U.m=+b.dataset.m;U.stP='mese';renderMain()},
-  stCsv:()=>{const t=datiStat();csvFile(`InTurno ${tt('Statistiche')} ${t.titolo}.csv`,[[t.prima].concat(t.cols.map(c=>c.t))].concat(t.righe.map(x=>[x.n].concat(t.cols.map(c=>c.v(x.s))))))},
+  stCsv:()=>{const t=datiStat();if(t.righe.some(x=>x.s.senza))t.cols.push(COL_SENZA);csvFile(`InTurno ${tt('Statistiche')} ${t.titolo}.csv`,[[t.prima].concat(t.cols.map(c=>c.t))].concat(t.righe.map(x=>[x.n].concat(t.cols.map(c=>c.v(x.s))))))},
   backup:()=>{if(!IN_FRAME)S.lastBackup=Date.now();const d=new Date();download(`InTurno backup ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`,JSON.stringify(Object.assign({app:'InTurno'},S),null,1),'application/json');if(IN_FRAME)return;save(true);renderSaveBox();toast(tt('Backup scaricato: conservalo in un posto sicuro'))},
   import:()=>{$('#fileIn').value='';$('#fileIn').click()},
   reset:async()=>{const t=await dlg({title:tt('Cancellare tutti i dati?'),text:tt('Reparti, persone, codici e turni verranno eliminati da questo PC. Per confermare scrivi CANCELLA.'),input:true,placeholder:tt('CANCELLA'),ok:tt('Cancella tutto'),danger:true});if(t&&t.trim().toUpperCase()===tt('CANCELLA')){copiaFerma();S=blank();UNDO.length=0;LAST=null;try{localStorage.removeItem(KEY)}catch(e){}U.wiz=null;U.rep='all';U.view='turni';render();toast(tt('Dati cancellati'))}},
@@ -1667,6 +1768,7 @@ document.addEventListener('keydown',e=>{
   if(!$('#sback').hidden){if(e.key==='Escape')chiudiScheda();return}
   if(!$('#mback').hidden)return;
   if(S.setupDone&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){e.preventDefault();undoLast();return}
+  if(e.key==='Escape'){tipOff();if(!$('#pop').hidden&&!U.sel){closePop();return}}
   if(U.erase&&e.key==='Escape'){ACT.erase();return}
   if(!S.setupDone||U.view!=='turni'||!U.sel||U.preview)return;
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
