@@ -49,7 +49,9 @@ Non si cambia: l'indirizzo è uno solo, in **Proprietà**, e resta `privacy.html
 ## What's new
 • Employment start and end dates for each person, replacing the “Active” tick: people appear in the grid, rotations, totals and messages only on the days they are employed
 • Shifts outside those dates are not lost: they are kept and show again if you change the dates
-• Holiday and TOIL accrue only in months of employment
+• Holiday and TOIL accrue in every month of employment, even part of it
+• New “Undo last change” button on every page, including staff, codes, rotations and settings
+• Every change is saved straight away, automatically
 Had you unticked “Active” for someone? They stay not employed: enter their end date in Staff.
 
 ## Notes for certification

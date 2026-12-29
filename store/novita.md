@@ -6,7 +6,9 @@ Il testo sotto il titolo di ogni versione diventa «Novità di questa versione»
 ## 2.2.0
 • Data di inizio e di fine servizio per ogni persona, al posto della spunta «Attivo»: compare in griglia, rotazioni, totali e invio solo nei giorni in cui è in servizio
 • I turni fuori da quelle date non si perdono: restano salvati e tornano visibili se cambi le date
-• Ferie e ROL maturano solo nei mesi di servizio
+• Ferie e ROL maturano in ogni mese di servizio, anche incompleto
+• Nuovo pulsante «Annulla ultima modifica», in tutte le pagine: persone, codici, rotazioni e impostazioni comprese
+• Ogni modifica viene salvata subito, in automatico
 Avevi tolto la spunta «Attivo» a qualcuno? Resta fuori servizio: in Personale puoi scrivere la sua data di fine.
 
 ## 2.1.0

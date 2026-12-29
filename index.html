@@ -65,6 +65,7 @@ label.f{display:block}label.f>span{display:block;font-size:12px;font-weight:700;
 .navb .dot{width:9px;height:9px;border-radius:99px;flex:none}
 .navb .n{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
 .savebox{margin-top:auto;background:var(--panel2);border-radius:12px;padding:12px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:8px}
+#annulla[aria-disabled=true]{opacity:.45;cursor:default}
 .savebox.warn{background:var(--warn-bg);color:var(--warn)}
 .main{flex:1;min-width:0;padding:20px 24px 40px;display:flex;flex-direction:column;gap:14px}
 .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -276,7 +277,9 @@ const EN={
   'Impostazioni e backup':'Settings and backup',
   'Il tuo gruppo':'Your team',
   'Reparto':'Department',
-  '● Salvato su questo PC':'● Saved on this PC',
+  '● Salvato in automatico':'● Saved automatically',
+  '↶ Annulla ultima modifica':'↶ Undo last change',
+  'Annulla l\'ultima modifica, in qualunque pagina (Ctrl+Z)':'Undo the last change, on any page (Ctrl+Z)',
   '⚠ Salvataggio non riuscito':'⚠ Not saved',
   'Nessun backup ancora':'No backup yet',
   'Ultimo backup:':'Last backup:',
@@ -424,7 +427,7 @@ const EN={
   'La data di fine viene prima di quella di inizio.':'The end date is before the start date.',
   'Date non salvate.':'Dates not saved.',
   'Nessuna persona in servizio in questo mese':'Nobody is employed in this month',
-  'Chi inizia o finisce durante l\'anno matura solo i mesi con almeno 15 giorni di servizio.':'People who start or finish during the year accrue only for months with at least 15 days of employment.',
+  'Chi inizia o finisce durante l\'anno matura tutti i mesi in cui è in servizio, anche se incompleti.':'People who start or finish during the year accrue for every month they are employed, even part of it.',
   'Elimina persona':'Delete person',
   'Incolla un elenco…':'Paste a list…',
   'Scheda e contatti':'Details and contacts',
@@ -779,8 +782,21 @@ function blank(){return{v:1,org:'',setupDone:false,reparti:[],codici:[],persone:
 let S=null;
 try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
 if(!S||!S.v)S=blank();
-let saveT=null,saveOk=true;
-function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false;toast(tt('Impossibile salvare: spazio esaurito o archivio bloccato'))}renderSaveBox()},250)}
+/* Ogni modifica passa da save(): si scrive subito, e lo stato di prima resta in memoria per «Annulla ultima modifica», in qualunque pagina.
+   muto = cose che non si annullano (vista della griglia, data del backup, messaggi aperti). */
+const UNDO=[];
+let saveOk=true,saveAt=null,LAST=null,tocco='',ultimo={k:'',t:0};
+function scrivi(t){try{localStorage.setItem(KEY,t);saveOk=true;saveAt=new Date()}catch(e){saveOk=false;toast(tt('Impossibile salvare: spazio esaurito o archivio bloccato'))}renderSaveBox()}
+function save(muto){const n=JSON.stringify(S);if(n===LAST)return;
+  if(!muto&&LAST&&JSON.parse(LAST).setupDone){const t=Date.now(),insieme=tocco&&tocco===ultimo.k&&t-ultimo.t<3000; // lo stesso campo cambiato di continuo conta come una modifica sola
+    if(!insieme){UNDO.push({s:LAST,view:U.view,y:U.y,m:U.m,rep:U.rep});if(UNDO.length>50)UNDO.shift()}
+    ultimo={k:tocco,t};const el=$('#toast');if(el.classList.contains('act'))el.classList.remove('on','act')}
+  LAST=n;scrivi(n)}
+function undoLast(){const l=UNDO.pop();if(!l){toast(tt('Niente da annullare'));return}
+  const ora=S;S=JSON.parse(l.s);S.lastBackup=ora.lastBackup;S.vistaTurni=ora.vistaTurni;if(ora.invii)S.invii=Object.assign({},S.invii,ora.invii);
+  for(const k in HC)delete HC[k];ultimo={k:'',t:0};LAST=JSON.stringify(S);
+  Object.assign(U,{view:l.view,y:l.y,m:l.m,rep:l.rep==='all'||repById(l.rep)?l.rep:'all',sel:null,preview:null});
+  scrivi(LAST);render();toast(tt('Modifica annullata'))}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 const codeById=id=>S.codici.find(c=>c.id===id);
@@ -809,7 +825,12 @@ function render(){
   $('#root').innerHTML=`<div class="app"><aside class="side" id="side"></aside><main class="main" id="main"></main></div>`;
   renderSide();renderMain();
 }
+/* Uscire da un campo premendo un pulsante della barra salva e ridisegna: se si rifacesse la barra a tasto premuto, il clic andrebbe perso. */
+let premuto=false,daRifare=false;
+document.addEventListener('pointerdown',()=>{premuto=true},true);
+['pointerup','pointercancel','blur'].forEach(t=>window.addEventListener(t,()=>setTimeout(()=>{premuto=false;if(daRifare){daRifare=false;if($('#side'))renderSide()}},60),t!=='blur'));
 function renderSide(){
+  if(premuto&&$('#savebox')){daRifare=true;return}
   const reps=[{id:'all',nome:tt('Tutti i reparti'),colore:'#9aa1ae',n:visPersons('all',TODAY).length}].concat(S.reparti.map(r=>({id:r.id,nome:r.nome,colore:r.colore,n:visPersons(r.id,TODAY).length})));
   const nav=[['turni',tt('Turni')],['rotazioni',tt('Rotazioni')],['statistiche',tt('Statistiche')],['invio',tt('Invia ai dipendenti')],['saldi',tt('Saldi ferie e ROL')],['personale',tt('Personale')],['reparti',tt('Reparti')],['codici',tt('Codici turno')],['impostazioni',tt('Impostazioni e backup')]];
   $('#side').innerHTML=`
@@ -817,15 +838,17 @@ function renderSide(){
     <div><div style="font-weight:800;font-size:16px">InTurno</div><div class="small muted">${esc(S.org||tt('Il tuo gruppo'))}</div></div></div>
   <div><div class="lbl">${tt('Reparto')}</div>${reps.map(r=>`<button class="navb${U.rep===r.id?' on':''}" data-act="rep" data-id="${r.id}"><span class="dot" style="background:${esc(r.colore)}"></span><span>${esc(r.nome)}</span><span class="n">${r.n}</span></button>`).join('')}</div>
   <nav style="border-top:1px solid var(--line);padding-top:12px">${nav.map(([v,l])=>`<button class="navb${U.view===v?' on':''}" data-act="view" data-v="${v}">${l}</button>`).join('')}</nav>
-  <div id="savebox"></div>`;
+  <button class="btn" id="annulla" data-act="annulla" style="margin-top:auto" title="${tt('Annulla l\'ultima modifica, in qualunque pagina (Ctrl+Z)')}">${tt('↶ Annulla ultima modifica')}</button>
+  <div id="savebox" style="margin-top:0"></div>`;
   renderSaveBox();
 }
 function renderSaveBox(){
-  const el=$('#savebox');if(!el)return;
+  const el=$('#savebox');if(!el)return;if(premuto&&el.firstChild){daRifare=true;return}
   const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
   const warn=!saveOk||days===null||days>=7;
   el.className='savebox'+(warn?' warn':'');
-  el.innerHTML=`<span>${saveOk?tt('● Salvato su questo PC'):tt('⚠ Salvataggio non riuscito')}</span>
+  $('#annulla').setAttribute('aria-disabled',!UNDO.length);
+  el.innerHTML=`<span>${saveOk?tt('● Salvato in automatico')+(saveAt?' · '+saveAt.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}):''):tt('⚠ Salvataggio non riuscito')}</span>
    <span>${days===null?tt('Nessun backup ancora'):tt('Ultimo backup: ')+(days===0?tt('oggi'):days===1?tt('ieri'):days+tt(' giorni fa'))}</span>
    <button class="btn sm" data-act="backup">${tt('Fai un backup ora')}</button>`;
 }
@@ -891,11 +914,8 @@ const fuoriServ=(pid,k)=>{const p=S.persone.find(x=>x.id===pid);if(inServ(p,k))r
 function applyKey(cid){if(!U.sel||fuoriServ(U.sel.pid,U.sel.k))return;const prev=cell(U.sel.pid,U.sel.k);const nuovo=scriviCella(U.sel.pid,U.sel.k,prev,cid);save();moveSel(1,0);renderMain();if(nuovo)toast(nuovo,undoLast);else if(!cid&&prev)toast(tt('Cella svuotata'),undoLast)}
 /* Scrive una cella e restituisce il testo degli avvisi che prima non c'erano. */
 function scriviCella(pid,k,prev,cid){if(prev===cid)return'';const p=S.persone.find(x=>x.id===pid),av=()=>p?avvisiOf(p,k,addD(k,31),cell):[],prima=new Set(av().map(a=>a.k+a.t));
-  pushUndo([[pid,k,prev]]);setCell(pid,k,cid);if(!cid)return'';const n=av().filter(a=>!prima.has(a.k+a.t));return n.length?`⚠ ${p.nome}, ${dIt(n[0].k)}: ${n[0].t}`:''}
-const UNDO=[];
-function pushUndo(list){if(list.length){UNDO.push(list);if(UNDO.length>50)UNDO.shift()}}
-function undoLast(){const l=UNDO.pop();if(!l){toast(tt('Niente da annullare'));return}l.forEach(([p,k,c])=>setCell(p,k,c));save();closePop();renderMain();toast(tt('Modifica annullata'))}
-function clearCell(pid,k,quiet){const prev=cell(pid,k);if(!prev)return null;setCell(pid,k,null);if(!quiet){pushUndo([[pid,k,prev]]);save();renderMain();toast(tt('Cella svuotata'),undoLast)}return prev}
+  setCell(pid,k,cid);if(!cid)return'';const n=av().filter(a=>!prima.has(a.k+a.t));return n.length?`⚠ ${p.nome}, ${dIt(n[0].k)}: ${n[0].t}`:''}
+function clearCell(pid,k,quiet){const prev=cell(pid,k);if(!prev)return null;setCell(pid,k,null);if(!quiet){save();renderMain();toast(tt('Cella svuotata'),undoLast)}return prev}
 let DRAG=null;
 function csvExport(){
   const days=monthDays(U.y,U.m),ps=visPersons();
@@ -946,7 +966,7 @@ function migrateRotations(){
   const r0=S.reparti[0];const st=ymd(NOW.getFullYear(),NOW.getMonth(),1);
   S.rotazioni=S.rotazioni.map(r=>{if(r.versions)return r;if(!r0||!r.seq||!r.seq.length)return null;
     const ps=visPersons(r0.id).map(p=>p.id);const x=seqToRotation(r.nome||tt('Rotazione'),r0.id,r.seq,st,ps,Math.max(1,Math.round(r.seq.length/Math.max(1,ps.length))));x.id=r.id;return x}).filter(Boolean);
-  save()}
+  save(true)}
 
 /* Calcola cosa metterebbe la rotazione, senza scrivere nulla. Riempie solo celle vuote. */
 function rotPlan(rot,from,to,opt){
@@ -1008,14 +1028,14 @@ function rotPlan(rot,from,to,opt){
   for(const pid in gen)for(const k in gen[pid]){st.tot++;const c=gen[pid][k];st.byCode[c]=(st.byCode[c]||0)+1}
   return{rot,gen,st};
 }
-function rotCommit(plan){const b='b'+Date.now().toString(36);S.rotGen=S.rotGen||{};const undo=[];
-  for(const pid in plan.gen)for(const k in plan.gen[pid]){if(cell(pid,k))continue;const c=plan.gen[pid][k];undo.push([pid,k,null]);setCell(pid,k,c);(S.rotGen[pid]=S.rotGen[pid]||{})[k]={b,c}}
-  S.rotBatches=S.rotBatches||[];S.rotBatches.push({b,at:Date.now(),from:plan.st.from,to:plan.st.to,rot:plan.rot.id,name:plan.rot.nome});pushUndo(undo);return undo.length}
+function rotCommit(plan){const b='b'+Date.now().toString(36);S.rotGen=S.rotGen||{};let n=0;
+  for(const pid in plan.gen)for(const k in plan.gen[pid]){if(cell(pid,k))continue;const c=plan.gen[pid][k];n++;setCell(pid,k,c);(S.rotGen[pid]=S.rotGen[pid]||{})[k]={b,c}}
+  S.rotBatches=S.rotBatches||[];S.rotBatches.push({b,at:Date.now(),from:plan.st.from,to:plan.st.to,rot:plan.rot.id,name:plan.rot.nome});return n}
 function rotMarks(test){const out=[];for(const pid in S.rotGen||{})for(const k in S.rotGen[pid]){const m=S.rotGen[pid][k];if(cellSalvata(pid,k)===m.c&&test(pid,k,m))out.push([pid,k,m])}return out}
 function pruneBatches(){const alive=new Set();rotMarks(()=>true).forEach(x=>alive.add(x[2].b));S.rotBatches=(S.rotBatches||[]).filter(x=>alive.has(x.b))}
 async function rotRemove(test,label){const list=rotMarks(test);if(!list.length){toast(tt('Nessuna cella della rotazione da togliere'));return}
   if(!await ask(tt('Togliere la rotazione ')+label+'?',`${tt('Vengono svuotate')} ${list.length} ${tt('celle messe dalla rotazione. Le celle che hai cambiato a mano, le ferie e le assenze restano.')}`,tt('Togli'),true))return;
-  const undo=list.map(([pid,k,m])=>{setCell(pid,k,null);delete S.rotGen[pid][k];return[pid,k,m.c]});pushUndo(undo);pruneBatches();save();render();toast(`${tt('Tolte')} ${undo.length} ${tt('celle')}`,undoLast)}
+  list.forEach(([pid,k])=>{setCell(pid,k,null);delete S.rotGen[pid][k]});pruneBatches();save();render();toast(`${tt('Tolte')} ${list.length} ${tt('celle')}`,undoLast)}
 
 /* ---- scheda Rotazioni ---- */
 function curRot(){let r=U.rotId&&rotById(U.rotId);if(!r){r=S.rotazioni.find(x=>x.rep===U.rep)||S.rotazioni[0];U.rotId=r?r.id:null;U.rotV=null}return r||null}
@@ -1102,7 +1122,7 @@ function pvBar(){const p=U.preview;if(!p)return'';const s=p.st;
 function saldiOf(p,y){
   let ferieUsed=0,rolUsed=0;const t=S.turni[p.id]||{};
   for(const k in t){if(k.slice(0,4)!==String(y)||!inServ(p,k))continue;const c=codeById(t[k]);if(!c)continue;if(c.scala==='ferie')ferieUsed++;else if(c.scala==='rol')rolUsed+=(+c.ore||0)}
-  const mesiFino=(a,n)=>[...Array(n)].filter((_,m)=>giorniServ(p,a,m)>=15).length; // un mese matura con almeno 15 giorni di servizio
+  const mesiFino=(a,n)=>[...Array(n)].filter((_,m)=>giorniServ(p,a,m)>0).length; // matura ogni mese di servizio, anche incompleto
   const mesi=mesiFino(y,y!==NOW.getFullYear()?12:NOW.getMonth()+1);
   const base=+S.annoSaldi;let fIni=0,rIni=0;
   if(y===base){fIni=+p.ferieIni||0;rIni=+p.rolIni||0}
@@ -1119,7 +1139,7 @@ function vSaldi(){
    <div class="seg"><button data-act="yPrev" aria-label="${tt('Anno precedente')}">‹</button><button data-act="yNext" aria-label="${tt('Anno successivo')}">›</button></div></div>
   <div class="tblw"><table class="tbl"><thead><tr><th>${tt('Nome')}</th><th>${tt('Ferie a inizio anno (gg)')}</th><th>${y>NOW.getFullYear()?tt('Maturate (previsione anno)'):y<NOW.getFullYear()?tt('Maturate'):tt('Maturate a oggi')}</th><th>${tt('Usate e pianificate')}</th><th>${tt('Saldo')}</th><th style="border-left:2px solid var(--line2)">${tt('ROL a inizio anno (h)')}</th><th>${y>NOW.getFullYear()?tt('Maturati (previsione)'):y<NOW.getFullYear()?tt('Maturati'):tt('Maturati a oggi')}</th><th>${tt('Usati e pianificati')}</th><th>${tt('Saldo')}</th></tr></thead>
   <tbody>${rows||'<tr><td colspan="9" class="muted">'+tt('Nessuna persona.')+'</td></tr>'}</tbody></table></div>
-  <div class="card small muted">${tt('Come si calcola: residuo a inizio anno (per il')} ${S.annoSaldi} ${tt('è quello inserito in Personale, per gli anni dopo è il saldo dell\'anno precedente con la quota annua intera) + maturato (')}${y>NOW.getFullYear()?tt('per un anno futuro: tutta la quota annua, come previsione'):y<NOW.getFullYear()?tt('tutta la quota annua'):tt('in proporzione ai mesi trascorsi, ')+saldiOf({},y).mesi+tt('/12 della quota annua')}${tt(') − giorni e ore dei codici che scalano dai saldi in tutto l\'anno, compresi quelli già pianificati. Residui e quote annue si impostano in')} <a href="#" data-act="view" data-v="personale">${tt('Personale')}</a>${tt('; quali codici scalano, e quante ore, in')} <a href="#" data-act="view" data-v="codici">${tt('Codici turno')}</a>. ${tt('Chi inizia o finisce durante l\'anno matura solo i mesi con almeno 15 giorni di servizio.')}</div>`;
+  <div class="card small muted">${tt('Come si calcola: residuo a inizio anno (per il')} ${S.annoSaldi} ${tt('è quello inserito in Personale, per gli anni dopo è il saldo dell\'anno precedente con la quota annua intera) + maturato (')}${y>NOW.getFullYear()?tt('per un anno futuro: tutta la quota annua, come previsione'):y<NOW.getFullYear()?tt('tutta la quota annua'):tt('in proporzione ai mesi trascorsi, ')+saldiOf({},y).mesi+tt('/12 della quota annua')}${tt(') − giorni e ore dei codici che scalano dai saldi in tutto l\'anno, compresi quelli già pianificati. Residui e quote annue si impostano in')} <a href="#" data-act="view" data-v="personale">${tt('Personale')}</a>${tt('; quali codici scalano, e quante ore, in')} <a href="#" data-act="view" data-v="codici">${tt('Codici turno')}</a>. ${tt('Chi inizia o finisce durante l\'anno matura tutti i mesi in cui è in servizio, anche se incompleti.')}</div>`;
 }
 
 /* ================= ORE, TOTALI E AVVISI =================
@@ -1186,7 +1206,7 @@ function contaPeriodo(){const r=pianoPeriodo(),e=$('#aInfo');e.style.color=r.err
   e.textContent=r.err||`${tt('Celle da scrivere:')} ${r.list.length}${r.salti?` · ${tt('già piene, restano come sono:')} ${r.salti}`:''}${r.fuori?` · ${tt('fuori servizio:')} ${r.fuori}`:''}`;$('#aOk').disabled=!!r.err||!r.list.length}
 function applicaPeriodo(){const r=pianoPeriodo();if(r.err||!r.list.length)return;
   const ps=S.persone.filter(p=>r.pids.includes(p.id)),av=()=>ps.flatMap(p=>avvisiOf(p,r.da,addD(r.al,31),cell).map(a=>p.id+a.k+a.t)),prima=new Set(av());
-  r.list.forEach(([pid,k])=>setCell(pid,k,r.cod));pushUndo(r.list);const n=av().filter(x=>!prima.has(x)).length;
+  r.list.forEach(([pid,k])=>setCell(pid,k,r.cod));const n=av().filter(x=>!prima.has(x)).length;
   if(r.al<ymd(U.y,U.m,1)||r.da>ymd(U.y,U.m,dim(U.y,U.m))){U.y=+r.da.slice(0,4);U.m=+r.da.slice(5,7)-1}
   U.sel=null;save();chiudiScheda();renderMain();toast(`${tt('Celle scritte:')} ${r.list.length}${n?` · ⚠ ${tt('nuovi avvisi:')} ${n}`:''}`,undoLast)}
 
@@ -1468,7 +1488,8 @@ const ACT={
   erase:()=>{U.erase=!U.erase;U.sel=null;closePop();renderMain();document.body.classList.toggle('erasing',U.erase)},
   pick:b=>{if(!U.sel)return;const prev=cell(U.sel.pid,U.sel.k),nc=b.dataset.c||null;const nuovo=scriviCella(U.sel.pid,U.sel.k,prev,nc);save();closePop();renderMain();if(nuovo)toast(nuovo,undoLast);else if(!nc&&prev)toast(tt('Cella svuotata'),undoLast)},
   closePop:()=>closePop(),
-  vista:b=>{S.vistaTurni=b.dataset.v;save();renderMain()},
+  annulla:()=>undoLast(),
+  vista:b=>{S.vistaTurni=b.dataset.v;save(true);renderMain()},
   periodo:()=>apriPeriodo(),
   avvisi:b=>{const ps=visPersons(),da=ymd(U.y,U.m,1),al=ymd(U.y,U.m,dim(U.y,U.m)),get=(pid,k)=>cell(pid,k)||(U.preview&&U.preview.gen[pid]&&U.preview.gen[pid][k])||null;
     showMenu(`<div class="ttl">${tt('Avvisi ·')} ${MESI[U.m]} ${U.y}</div>${ps.flatMap(p=>avvisiOf(p,da,al,get).map(a=>mBtn('vaiCella',`<span><b>${esc(p.nome)}</b> · ${dIt(a.k)}<br><span class="small muted">${esc(a.t)}</span></span>`,`data-p="${p.id}" data-k="${a.k}"`))).join('')}`,b)},
@@ -1477,9 +1498,9 @@ const ACT={
   stChi:b=>{U.stId=b.dataset.id;renderMain()},
   stMese:b=>{U.m=+b.dataset.m;U.stP='mese';renderMain()},
   stCsv:()=>{const t=datiStat();csvFile(`InTurno ${tt('Statistiche')} ${t.titolo}.csv`,[[t.prima].concat(t.cols.map(c=>c.t))].concat(t.righe.map(x=>[x.n].concat(t.cols.map(c=>c.v(x.s))))))},
-  backup:()=>{if(!IN_FRAME)S.lastBackup=Date.now();const d=new Date();download(`InTurno backup ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`,JSON.stringify(Object.assign({app:'InTurno'},S),null,1),'application/json');if(IN_FRAME)return;save();renderSaveBox();toast(tt('Backup scaricato: conservalo in un posto sicuro'))},
+  backup:()=>{if(!IN_FRAME)S.lastBackup=Date.now();const d=new Date();download(`InTurno backup ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`,JSON.stringify(Object.assign({app:'InTurno'},S),null,1),'application/json');if(IN_FRAME)return;save(true);renderSaveBox();toast(tt('Backup scaricato: conservalo in un posto sicuro'))},
   import:()=>{$('#fileIn').value='';$('#fileIn').click()},
-  reset:async()=>{const t=await dlg({title:tt('Cancellare tutti i dati?'),text:tt('Reparti, persone, codici e turni verranno eliminati da questo PC. Per confermare scrivi CANCELLA.'),input:true,placeholder:tt('CANCELLA'),ok:tt('Cancella tutto'),danger:true});if(t&&t.trim().toUpperCase()===tt('CANCELLA')){S=blank();try{localStorage.removeItem(KEY)}catch(e){}U.wiz=null;U.rep='all';U.view='turni';render();toast(tt('Dati cancellati'))}},
+  reset:async()=>{const t=await dlg({title:tt('Cancellare tutti i dati?'),text:tt('Reparti, persone, codici e turni verranno eliminati da questo PC. Per confermare scrivi CANCELLA.'),input:true,placeholder:tt('CANCELLA'),ok:tt('Cancella tutto'),danger:true});if(t&&t.trim().toUpperCase()===tt('CANCELLA')){S=blank();UNDO.length=0;LAST=null;try{localStorage.removeItem(KEY)}catch(e){}U.wiz=null;U.rep='all';U.view='turni';render();toast(tt('Dati cancellati'))}},
   // rotazioni
   // rotazioni
   rotNew:async()=>{const n=await dlg({title:tt('Nuova rotazione'),text:tt('Nome della rotazione (per esempio il reparto e l\'anno).'),input:true,value:nomeRot(U.rep!=='all'?(repById(U.rep)||{}).nome:(S.reparti[0]||{}).nome||''),ok:tt('Crea')});if(!n||!n.trim())return;
@@ -1524,7 +1545,7 @@ const ACT={
   scheda:b=>apriScheda(b.dataset.id),
   schedaNo:()=>chiudiScheda(),
   // invio ai dipendenti
-  invioFatto:b=>{const p=S.persone[persIdx(b.dataset.id)];if(!p)return;const m=invMese();S.invii=S.invii||{};const x=S.invii[p.id]=S.invii[p.id]||{};(x[m]=x[m]||{})[b.dataset.via]={t:Date.now(),h:hashT(testoTurni(p,U.y,U.m))};save();setTimeout(()=>{if(U.view==='invio')renderMain()},400)},
+  invioFatto:b=>{const p=S.persone[persIdx(b.dataset.id)];if(!p)return;const m=invMese();S.invii=S.invii||{};const x=S.invii[p.id]=S.invii[p.id]||{};(x[m]=x[m]||{})[b.dataset.via]={t:Date.now(),h:hashT(testoTurni(p,U.y,U.m))};save(true);setTimeout(()=>{if(U.view==='invio')renderMain()},400)},
   invioTesto:async b=>{const p=S.persone[persIdx(b.dataset.id)];if(!p)return;const t=testoTurni(p,U.y,U.m);if(await dlg({title:tt('Messaggio per ')+p.nome,area:t,readOnly:true,ok:tt('Copia'),cancel:tt('Chiudi')})){try{await navigator.clipboard.writeText(t);toast(tt('Testo copiato'))}catch(e){toast(tt('Copia non riuscita: seleziona il testo a mano'))}}},
   // reparti
   repAdd:()=>{S.reparti.push({id:uid(),nome:tt('Nuovo reparto'),colore:REP_COLORS[S.reparti.length%REP_COLORS.length],minimi:{}});save();render()},
@@ -1585,7 +1606,7 @@ const CH={
   sAnno:el=>{S.annoSaldi=parseInt(el.value)||NOW.getFullYear();save()},
   sRip:el=>{const v=parseFloat(el.value);S.riposoMin=isNaN(v)?11:Math.min(24,Math.max(0,v));el.value=S.riposoMin;save()},
   sFest:el=>{S.festivi=el.value;for(const k in HC)delete HC[k];save()},
-  lingua:el=>{clearTimeout(saveT);try{if(S.setupDone)localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY_LINGUA,el.value)}catch(e){}location.reload()},
+  lingua:el=>{try{if(S.setupDone)localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY_LINGUA,el.value)}catch(e){}location.reload()},
   sPatr:el=>{const m=el.value.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})$/);S.patrono=m?pad(m[2])+'-'+pad(m[1]):'';for(const k in HC)delete HC[k];if(el.value.trim()&&!m)toast(tt('Scrivi la data come giorno/mese, es. 24/06'));save()}
 };
 for(const k in HC)delete HC[k];
@@ -1594,13 +1615,13 @@ document.addEventListener('contextmenu',e=>{const td=e.target.closest('.g td.c')
 document.addEventListener('mousedown',e=>{const rc=e.target.closest('.rotg td.rc');if(rc&&e.button===0){e.preventDefault();RDRAG=true;rotPaint(rc);return}
   if(!U.erase||e.button!==0||U.preview)return;const td=e.target.closest('.g td.c');if(!td)return;e.preventDefault();DRAG=[];const p=clearCell(td.dataset.p,td.dataset.k,true);if(p)DRAG.push([td.dataset.p,td.dataset.k,p]);td.innerHTML=''});
 document.addEventListener('mouseover',e=>{if(RDRAG){const rc=e.target.closest('.rotg td.rc');if(rc)rotPaint(rc);return}if(!DRAG)return;const td=e.target.closest('.g td.c');if(!td)return;const p=clearCell(td.dataset.p,td.dataset.k,true);if(p){DRAG.push([td.dataset.p,td.dataset.k,p]);td.innerHTML=''}});
-document.addEventListener('mouseup',()=>{if(RDRAG){RDRAG=null;save();renderMain();return}if(!DRAG)return;const l=DRAG;DRAG=null;if(l.length){pushUndo(l);save();renderMain();toast(l.length===1?tt('Cella svuotata'):l.length+tt(' celle svuotate'),undoLast)}});
+document.addEventListener('mouseup',()=>{if(RDRAG){RDRAG=null;save();renderMain();return}if(!DRAG)return;const l=DRAG;DRAG=null;if(l.length){save();renderMain();toast(l.length===1?tt('Cella svuotata'):l.length+tt(' celle svuotate'),undoLast)}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');
   if(!b){if(!e.target.closest('#pop'))closePop();return}
   if(b.disabled)return;const f=ACT[b.dataset.act];if(f)f(b,e);
 });
-document.addEventListener('change',e=>{const el=e.target.closest('[data-ch]');if(el&&CH[el.dataset.ch])CH[el.dataset.ch](el,e)});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-ch]');if(!el||!CH[el.dataset.ch])return;tocco=[el.dataset.ch,el.dataset.f,el.dataset.id,el.dataset.c].join('|');try{CH[el.dataset.ch](el,e)}finally{tocco=''}});
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&(el.dataset.ch==='wPeople'||el.dataset.ch==='wOrg'))CH[el.dataset.ch](el,e);if(el.id==='wNewRep'&&U.wiz)U.wiz.newRep=el.value});
 document.addEventListener('keydown',e=>{
   if(e.target.id==='wNewRep'&&e.key==='Enter'){e.preventDefault();ACT.wAddRep();return}
@@ -1635,9 +1656,10 @@ document.addEventListener('scroll',e=>{if(e.target.id!=='pop')closePop()},true);
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!NATIVA){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 migrateRotations();
+LAST=JSON.stringify(S);UNDO.length=0;
 render();
-// Chiamata dall'app Windows prima di chiudere la finestra: scrive subito le modifiche ancora in attesa.
-window.salvaSubito=()=>{clearTimeout(saveT);try{if(S.setupDone)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return true};
+// Chiamata dall'app Windows prima di chiudere la finestra: riscrive tutto per sicurezza.
+window.salvaSubito=()=>{try{if(S.setupDone)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return true};
 if(SPOSTA){if(S.setupDone)ask(tt('I tuoi turni sono qui'),tt('Scarica il backup, poi torna nell\'app InTurno e scegli «Apri un backup»: troverai il file nella cartella Download.'),tt('Scarica backup')).then(v=>{if(v)ACT.backup()});
   else dlg({title:tt('Qui non ci sono turni'),text:tt('In questo browser non ci sono dati di InTurno. Se usi più profili di Edge, apri questa pagina nel profilo che usavi con InTurno. Se hai un file di backup, aprilo nell\'app.'),noCancel:true})}
 </script>
