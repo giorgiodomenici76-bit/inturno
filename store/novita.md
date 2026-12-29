@@ -3,6 +3,11 @@
 Il testo sotto il titolo di ogni versione diventa «Novità di questa versione» nella scheda dello Store
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
+## 2.5.0
+• Griglia più leggibile: le settimane sono separate da una linea, domeniche e festività sono in rosso, il giorno di oggi è in evidenza e le righe usano tutto lo spazio in altezza
+• Scegli tu le festività da evidenziare, una per una, in Impostazioni. Dal 2026 c'è anche San Francesco, il 4 ottobre
+• Sotto la griglia trovi i nomi delle festività del mese
+
 ## 2.4.0
 • Menu a sinistra che si riduce a icone: sugli schermi dei notebook parte già ridotto e il mese intero sta nella griglia senza scorrere. Si apre e si chiude con il pulsante in alto
 • Anche a menu ridotto, reparti, annulla, salvataggio e backup restano a un clic, e gli avvisi restano in evidenza
