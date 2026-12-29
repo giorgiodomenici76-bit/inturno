@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- .NET Framework 4.8 è già dentro Windows 10 (2004) e 11: nel pacchetto non serve altro. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>InTurno</AssemblyName>
+    <RootNamespace>InTurno</RootNamespace>
+    <Version>0.0.0</Version>
+    <Company>GD76</Company>
+    <Product>InTurno</Product>
+    <AssemblyTitle>InTurno</AssemblyTitle>
+    <ApplicationIcon>InTurno.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- gli stessi file del sito, copiati dentro l'app -->
+    <Content Include="..\index.html;..\privacy.html;..\privacy-en.html;..\icon-192.png" Link="app\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

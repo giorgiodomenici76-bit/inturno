@@ -24,7 +24,7 @@ A guided setup creates your departments, shift codes, people and a first rotatio
 • Backup to a file, to keep safe or move to another PC
 • In English and Italian
 
-Your data stays on your computer, except for the shifts you choose to send: no account, no server, no ads. After the first launch it also works offline.
+Your data stays on your computer, except for the shifts you choose to send: no account, no server, no ads. It also works offline.
 
 ## Keywords
 shifts, shift planner, rota, roster, staff schedule, rotation, holiday
@@ -42,7 +42,10 @@ Non si cambia: l'indirizzo è uno solo, in **Proprietà**, e resta `privacy.html
 6. `6-invio.png`: Send each person their shifts by WhatsApp or email
 
 ## What's new
-Now available in English.
+InTurno is now a complete Windows app: the whole program is installed on your PC and works offline from the very first launch.
+Already using InTurno? On first launch choose “Recover my previous shifts”, download the backup from the page that opens in Edge, then go back to the app and choose “Open a backup”.
 
 ## Notes for certification
-> The app is a PWA for planning work shifts. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links); nothing is sent automatically. To test it, click "Start from scratch" ("Inizia da zero" in Italian) on the first screen, pick a department, add a few names (one per line) and finish the wizard.
+> InTurno is a desktop app (.NET Framework, WebView2) for planning work shifts. All its files are inside the package and it works offline. It replaces the previous PWA package with the same identity. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links); nothing is sent automatically. On first launch, "Recover my previous shifts" opens our website in Microsoft Edge, only for users of the previous version. To test the app, click "Start from scratch" ("Inizia da zero" in Italian) on the first screen, pick a department, add a few names (one per line) and finish the wizard.
+>
+> runFullTrust: required because InTurno is a packaged classic desktop app (Windows Forms). It does not need administrator rights and does not change system settings.
