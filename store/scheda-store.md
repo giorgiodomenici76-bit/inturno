@@ -1,4 +1,4 @@
-# InTurno · primo invio al Microsoft Store
+# InTurno · scheda del Microsoft Store
 
 Partner Center → InTurno → **Inizia l'invio**. Il primo si fa a mano; i successivi da GitHub (vedi `LEGGIMI.md`).
 
@@ -14,7 +14,7 @@ riportarlo identico, altrimenti il caricamento viene rifiutato. Nella scheda del
 - Questionario dell'età: app di utilità/produttività, nessun contenuto sensibile, nessuna comunicazione tra utenti, nessun acquisto.
 
 ## Pacchetto
-`InTurno-1.1.1.msixbundle`
+`InTurno-2.0.0.msixbundle`, dalla release `v2.0.0` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
 
 ## Descrizione breve
 Organizza i turni di lavoro di uno o più reparti: griglia mensile, rotazioni, copertura minima e saldi di ferie e ROL. Senza account: i dati restano sul tuo PC.
@@ -33,7 +33,7 @@ Una procedura guidata ti fa creare reparti, codici turno, persone e una prima ro
 • Stampa ed esportazione per Excel
 • Backup in un file, da conservare o spostare su un altro PC
 
-I dati restano sul tuo computer, salvo i turni che scegli di inviare tu: nessun account, nessun server, nessuna pubblicità. Dopo la prima apertura funziona anche senza connessione.
+I dati restano sul tuo computer, salvo i turni che scegli di inviare tu: nessun account, nessun server, nessuna pubblicità. Funziona anche senza connessione.
 
 ## Parole chiave
 turni, turnario, rotazione turni, ferie, ROL, reparto, personale
@@ -47,4 +47,6 @@ turni, turnario, rotazione turni, ferie, ROL, reparto, personale
 6. `6-invio.png`: I turni del mese a ogni persona, con WhatsApp o email
 
 ## Note per la certificazione
-> The app is a PWA for planning work shifts. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links); nothing is sent automatically. To test it, click "Start from scratch" ("Inizia da zero" in Italian) on the first screen, pick a department, add a few names (one per line) and finish the wizard.
+> InTurno is a desktop app (.NET Framework, WebView2) for planning work shifts. All its files are inside the package and it works offline. It replaces the previous PWA package with the same identity. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links); nothing is sent automatically. On first launch, "Recover my previous shifts" opens our website in Microsoft Edge, only for users of the previous version. To test the app, click "Start from scratch" ("Inizia da zero" in Italian) on the first screen, pick a department, add a few names (one per line) and finish the wizard.
+>
+> runFullTrust: required because InTurno is a packaged classic desktop app (Windows Forms). It does not need administrator rights and does not change system settings.

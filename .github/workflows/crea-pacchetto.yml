@@ -13,20 +13,22 @@ permissions:
   contents: write # per creare la release
 jobs:
   pacchetto:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 strumenti/crea-pacchetto.py uscita
+      - run: ./strumenti/crea-app.ps1 -Uscita uscita
+        shell: pwsh
       - name: Release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          tag="v$(python3 -c "import json;print(json.load(open('store/app.json'))['versione'])")"
+          tag="v$(node -p "require('./store/app.json').versione")"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" uscita/*.msixbundle --clobber
+            gh release upload "$tag" uscita/* --clobber
           else
-            gh release create "$tag" uscita/*.msixbundle --target "$GITHUB_SHA" --title "InTurno ${tag#v}" --notes "Pacchetto per il Microsoft Store."
+            gh release create "$tag" uscita/* --target "$GITHUB_SHA" --title "InTurno ${tag#v}" --notes "Il .msixbundle è per il Microsoft Store. Lo zip «prova» si apre su Windows senza installare: estrarlo e aprire InTurno.exe."
           fi
   invio:
     needs: pacchetto

@@ -5,3 +5,8 @@
 !manifest.json
 .DS_Store
 Thumbs.db
+node_modules/
+uscita/
+foto/
+bin/
+obj/

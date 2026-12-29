@@ -1,0 +1,25 @@
+# A ogni pull request costruisce l'app Windows, la installa e la prova senza Internet. Non pubblica niente.
+name: Prova app Windows
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./strumenti/crea-app.ps1 -Uscita uscita
+        shell: pwsh
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.0
+      - run: ./strumenti/prova-app.ps1 -Uscita uscita -Foto foto
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: InTurno
+          path: |
+            uscita/
+            foto/

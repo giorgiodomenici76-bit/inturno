@@ -1,4 +1,4 @@
-# InTurno 1.0
+# InTurno
 
 Programma per i turni di lavoro di uno o più reparti. Funziona senza connessione e tiene i dati sul PC, senza account né server.
 
@@ -9,21 +9,25 @@ Programma per i turni di lavoro di uno o più reparti. Funziona senza connession
 - `sw.js`: la fa funzionare anche senza connessione, dopo la prima apertura.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`: le icone.
 
-## Provarla subito sul PC
+- `windows/`: l'app Windows che contiene i file qui sopra (.NET Framework 4.8 e WebView2). Non carica nulla dal sito.
+- `strumenti/`: costruzione, prova e invio allo Store.
 
-Apri `index.html` con Edge o Chrome. I dati si salvano nel browser di quel PC.
-Per la versione da installare (con l'icona nel menu Start) serve pubblicare i file su un indirizzo https, come spiegato sotto.
+## Le due versioni
 
-## Dalla cartella al Microsoft Store
+- **App Windows (Microsoft Store), dalla 2.0**: tutto il programma è nel pacchetto installato. Si aggiorna solo dallo Store.
+- **Sito (GitHub Pages, ramo `main`)**: serve a chi ha ancora la 1.1.1, che apre il sito, e a recuperare i suoi dati (`?sposta`). Non toglierlo.
 
-1. Pubblica la cartella su un indirizzo https, per esempio con GitHub Pages su un repository dedicato.
-2. Apri quell'indirizzo in Edge e controlla che si installi (icona «Installa app» nella barra degli indirizzi).
-3. Su pwabuilder.com inserisci l'indirizzo, scegli Windows e scarica il pacchetto.
-4. Nel Partner Center usa il nome già prenotato «InTurno», carica il pacchetto e compila la scheda.
+## Nuova versione
+
+1. Cambiare la versione in `store/app.json`, `index.html` e `sw.js`; scrivere le novità in `store/novita.md`.
+2. La pull request costruisce l'app, la installa e la prova senza Internet («Prova app Windows»). Pacchetto e schermate sono tra gli Artifacts.
+3. Unita la pull request: **Actions → Pacchetto Store → Run workflow** crea la release con il pacchetto da caricare nel Partner Center.
+
+L'indirizzo interno `inturno.example` in `windows/Programma.cs` non va mai cambiato: i dati salvati sono legati a quel nome.
 
 ## Dove stanno i dati
 
-Nel browser o nell'app installata, solo su quel PC. Dall'app: Impostazioni e backup → «Scarica backup» crea un file `.json`.
+Solo su quel PC: nella cartella locale dell'app Windows oppure, per il sito e la 1.1.1, nel browser. Dall'app: Impostazioni e backup → «Scarica backup» crea un file `.json`.
 Informativa privacy: privacy.html (online su https://giorgiodomenici76-bit.github.io/inturno/privacy.html).
 
 Conservalo in un posto sicuro: serve per non perdere i dati e per spostarli su un altro computer («Apri un backup…»).
