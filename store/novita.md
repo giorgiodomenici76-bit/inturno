@@ -3,6 +3,11 @@
 Il testo sotto il titolo di ogni versione diventa «Novità di questa versione» nella scheda dello Store
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
+## 2.4.0
+• Menu a sinistra che si riduce a icone: sugli schermi dei notebook parte già ridotto e il mese intero sta nella griglia senza scorrere. Si apre e si chiude con il pulsante in alto
+• Anche a menu ridotto, reparti, annulla, salvataggio e backup restano a un clic, e gli avvisi restano in evidenza
+• Se a un codice di lavoro mancano gli orari, Statistiche e totali lo dicono al posto di mostrare ore a zero, e in Codici turno le caselle da compilare sono evidenziate
+
 ## 2.3.0
 • Copia automatica: a ogni modifica InTurno aggiorna da solo un file di backup nella cartella che scegli, anche su una chiavetta o su OneDrive. Il file è uno solo e viene sempre sovrascritto
 • Il pulsante «Annulla ultima modifica» si accende sempre anche dopo aver disegnato una rotazione
