@@ -18,7 +18,11 @@ const schermo = nome => ps(`Add-Type -AssemblyName System.Windows.Forms,System.D
 const avviaDalMenu = () => { try { execFileSync('explorer.exe', [`shell:AppsFolder\\${FAMIGLIA}!App`]); } catch { /* explorer esce sempre con 1 */ } };
 async function apri() {
   avviaDalMenu();
-  const b = await finoA('avvio', () => chromium.connectOverCDP('http://127.0.0.1:9222').catch(() => null));
+  const b = await finoA('avvio', () => chromium.connectOverCDP('http://127.0.0.1:9222').catch(() => null), 25).catch(e => {
+    schermo('errore.png'); // per capire che cosa è successo
+    console.log(ps("Get-CimInstance Win32_Process | Where-Object Name -match 'InTurno|msedgewebview2' | ForEach-Object { $_.Name + ' ' + $_.CommandLine }; Get-WinEvent -FilterHashtable @{LogName='Application';Level=2} -MaxEvents 4 -ErrorAction SilentlyContinue | ForEach-Object Message"));
+    throw e;
+  });
   const p = await finoA('pagina', () => b.contexts()[0].pages().find(x => x.url().includes('inturno.example')));
   await p.waitForSelector('h1');
   return { b, p };

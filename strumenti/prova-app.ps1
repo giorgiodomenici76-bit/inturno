@@ -1,7 +1,7 @@
 # Installa il pacchetto e usa l'app vera, con Internet bloccato (vedi prova-app.mjs). Solo per i computer di GitHub:
 # aggiunge un certificato di prova e regole del firewall.
-#   pwsh strumenti/prova-app.ps1 -Uscita uscita -Foto foto [-Prima vecchio.msixbundle]
-param([string]$Uscita = 'uscita', [string]$Foto = 'foto', [string]$Prima)
+#   pwsh strumenti/prova-app.ps1 -Uscita uscita -Foto foto
+param([string]$Uscita = 'uscita', [string]$Foto = 'foto')
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 if (-not $env:GITHUB_ACTIONS) { throw 'Da usare solo su GitHub Actions' }
@@ -19,13 +19,14 @@ function Installa($file) {
   & $bin sign /fd SHA256 /sha1 $cert.Thumbprint $copia | Out-Host
   powershell -NoProfile -Command "`$ErrorActionPreference='Stop'; Add-AppxPackage '$copia'; Get-AppxPackage $($p.nome) | Format-List Name,Version,PackageFamilyName,Status" | Out-Host
 }
-if ($Prima) { Installa $Prima }
 Installa (Get-ChildItem "$Uscita/*.msixbundle").FullName
 
 # porta di controllo per la prova, solo per questo programma
-$chiave = 'HKCU:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
-New-Item $chiave -Force | Out-Null
-Set-ItemProperty $chiave 'InTurno.exe' '--remote-debugging-port=9222'
+foreach ($r in 'HKCU:', 'HKLM:') {
+  $chiave = "$r\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+  New-Item $chiave -Force | Out-Null
+  Set-ItemProperty $chiave 'InTurno.exe' '--remote-debugging-port=9222'
+}
 # niente Internet per WebView2 e per l'app
 Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe" | ForEach-Object {
   New-NetFirewallRule -DisplayName "prova $($_.Directory.Name)" -Direction Outbound -Program $_.FullName -Action Block | Out-Null }
