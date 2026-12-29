@@ -4,6 +4,8 @@ Il testo sotto il titolo di ogni versione diventa «Novità di questa versione»
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
 ## 2.5.0
+• Nuovo aspetto: colori più riposanti, carattere Inter, menu e finestre rinnovati, iniziali accanto ai nomi. I colori dei turni ora sono più morbidi: in Impostazioni puoi tornare a quelli scelti da te
+• Cerca una persona per nome direttamente nella griglia
 • Griglia più leggibile: le settimane sono separate da una linea, domeniche e festività sono in rosso, il giorno di oggi è in evidenza e le righe usano tutto lo spazio in altezza
 • Scegli tu le festività da evidenziare, una per una, in Impostazioni. Dal 2026 c'è anche San Francesco, il 4 ottobre
 • Sotto la griglia trovi i nomi delle festività del mese

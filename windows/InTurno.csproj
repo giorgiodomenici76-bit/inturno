@@ -24,6 +24,6 @@
   </ItemGroup>
   <ItemGroup>
     <!-- gli stessi file del sito, copiati dentro l'app -->
-    <Content Include="..\index.html;..\privacy.html;..\privacy-en.html;..\icon-192.png" Link="app\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\index.html;..\privacy.html;..\privacy-en.html;..\icon-192.png;..\inter.woff2;..\inter-OFL.txt" Link="app\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

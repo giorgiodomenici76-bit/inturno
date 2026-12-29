@@ -7,6 +7,7 @@ Programma per i turni di lavoro di uno o più reparti. Funziona senza connession
 - `index.html`: l'app, in un unico file.
 - `manifest.webmanifest`: nome, colori e icone per installarla come app (PWA).
 - `sw.js`: la fa funzionare anche senza connessione, dopo la prima apertura.
+- `inter.woff2`: il carattere Inter, incluso per funzionare senza connessione (licenza in `inter-OFL.txt`).
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`: le icone.
 
 - `windows/`: l'app Windows che contiene i file qui sopra (.NET Framework 4.8 e WebView2). Non carica nulla dal sito.
