@@ -1,6 +1,6 @@
 // Prova dell'app Windows installata: la avvia dal menu Start, la usa, la chiude e controlla che i dati ci siano ancora.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -79,6 +79,46 @@ ok('riaperta: i dati ci sono tutti');
 const cartella = join(process.env.LOCALAPPDATA, 'Packages', FAMIGLIA, 'LocalState');
 assert.ok(existsSync(join(cartella, 'WebView2')), 'dati fuori dalla cartella dell\'app');
 ok(`dati in ${cartella}`);
+
+// copia automatica: si sceglie la cartella dalla finestra di Windows (Documenti è già selezionata), poi un file solo sempre sovrascritto
+const documenti = ps("[Environment]::GetFolderPath('MyDocuments')");
+const copie = d => readdirSync(d).filter(f => /InTurno/i.test(f));
+const leggi = f => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } };
+await p.evaluate(() => { U.view = 'impostazioni'; render(); });
+await p.locator('#copia [data-act=copiaScegli]').click();
+await dormi(2500); schermo('5-scegli-cartella.png');
+ps("Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.SendKeys]::SendWait('{ENTER}')");
+await finoA('copia attiva', () => p.evaluate(() => COPIA.on && COPIA.ora > 0), 15);
+assert.equal(copie(documenti).length, 1);
+const copia = join(documenti, copie(documenti)[0]);
+assert.equal(leggi(copia).org, 'Chiusa subito');
+await dormi(500); schermo('6-copia-attiva.png');
+await p.evaluate(() => { S.org = 'Seconda'; save(); });
+await finoA('copia aggiornata', () => leggi(copia)?.org === 'Seconda', 10);
+assert.equal(copie(documenti).length, 1);
+ok(`copia automatica sovrascritta: ${copia}`);
+await p.evaluate(() => { S.org = 'Terza'; save(); });
+await chiudi(b);
+assert.equal(leggi(copia).org, 'Terza');
+assert.equal(copie(documenti).length, 1);
+ok('chiudendo subito, la copia ha l\'ultima modifica');
+// cartella che sparisce (chiavetta tolta): avviso, e i dati nell'app restano
+const scelta = join(cartella, 'copia.txt'), chiavetta = join(homedir(), 'chiavetta');
+mkdirSync(chiavetta); writeFileSync(scelta, join(chiavetta, 'InTurno prova.json'));
+({ b, p } = await apri());
+await finoA('copia nella nuova cartella', () => leggi(join(chiavetta, 'InTurno prova.json'))?.org === 'Terza', 10);
+rmSync(chiavetta, { recursive: true });
+await p.evaluate(() => { S.org = 'Quarta'; save(); });
+await finoA('avviso', () => p.evaluate(() => COPIA.err), 10);
+mkdirSync(chiavetta); await p.evaluate(() => ACT.copiaRiprova());
+await finoA('riprova', () => leggi(join(chiavetta, 'InTurno prova.json'))?.org === 'Quarta', 10);
+ok('cartella mancante segnalata, poi Riprova');
+// Cancella tutto: la copia si ferma e il file resta
+await p.evaluate(() => { copiaFerma(); });
+await finoA('copia ferma', () => !existsSync(scelta), 10);
+await p.evaluate(() => { S.org = 'Quinta'; save(); }); await dormi(3000);
+assert.equal(leggi(join(chiavetta, 'InTurno prova.json')).org, 'Quarta');
+ok('copia disattivata: il file resta com\'era');
 
 avviaDalMenu(); await dormi(4000);
 assert.equal(ps('@(Get-Process InTurno).Count'), '1');

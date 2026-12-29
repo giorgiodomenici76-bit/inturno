@@ -32,7 +32,7 @@ SHARE AND KEEP SAFE
 • Every change saved automatically, with a button on every page to undo the last one
 • Send each person their shifts by WhatsApp or email: the message is already written, you confirm it
 • Printing and export for Excel
-• Backup to a file, to keep safe or move to another PC
+• Backup to a file, to keep safe or move to another PC, with an optional automatic copy in the folder you choose
 
 YOUR DATA STAYS YOURS
 The whole program is installed on your PC and also works offline. Names, shifts and balances stay on your computer, except for the shifts you choose to send. No account, no server, no ads.
@@ -52,6 +52,7 @@ Statistics by month or year
 Holiday and time-off balances
 Employment start and end dates for each person
 Automatic saving and undo for the last change
+Automatic backup copy in the folder you choose
 Shifts sent to each person by WhatsApp or email
 Printing and export for Excel
 Works offline, with no account
@@ -74,12 +75,9 @@ Non si cambia: l'indirizzo è uno solo, in **Proprietà**, e resta `privacy.html
 8. `8-statistiche.png`: Statistics by month or year
 
 ## What's new
-• Employment start and end dates for each person, replacing the “Active” tick: people appear in the grid, rotations, totals and messages only on the days they are employed
-• Shifts outside those dates are not lost: they are kept and show again if you change the dates
-• Holiday and TOIL accrue in every month of employment, even part of it
-• New “Undo last change” button on every page, including staff, codes, rotations and settings
-• Every change is saved straight away, automatically
-Had you unticked “Active” for someone? They stay not employed: enter their end date in Staff.
+• Automatic copy: after every change InTurno updates a backup file in the folder you choose, even on a USB stick or OneDrive. There is only one file and it is always overwritten
+• “Undo last change” now always lights up after drawing a rotation
+To turn it on, press “Turn on automatic copy” at the bottom left.
 
 ## Notes for certification
 > InTurno is a desktop app (.NET Framework, WebView2) for planning work shifts. All its files are inside the package and it works offline. It replaces the previous PWA package with the same identity. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links); nothing is sent automatically. On first launch, "Recover my previous shifts" opens our website in Microsoft Edge, only for users of the previous version. To test the app, click "Start from scratch" ("Inizia da zero" in Italian) on the first screen, pick a department, add a few names (one per line) and finish the wizard.

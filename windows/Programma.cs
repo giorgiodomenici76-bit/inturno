@@ -86,6 +86,8 @@ namespace InTurno
         readonly bool principale;
         readonly string indirizzo;
         bool salvato, chiusura;
+        Task coda = Task.CompletedTask; // copie del backup, una alla volta
+        TaskCompletionSource<bool> finito;
 
         public Finestra(string indirizzo, bool principale)
         {
@@ -172,13 +174,116 @@ namespace InTurno
                     salvato = true; Close();
                 }
             };
+            if (principale) web.WebMessageReceived += (s, e) =>
+            {
+                if (!Interno(e.Source)) return;
+                string m;
+                try { m = e.TryGetWebMessageAsString(); } catch (ArgumentException) { return; }
+                BeginInvoke(new Action(() => Messaggio(m))); // fuori dall'evento, perché può aprire finestre
+            };
             web.Navigate(indirizzo);
+        }
+
+        // ---- Copia automatica del backup: un solo file, nella cartella scelta da chi usa l'app, sempre sovrascritto.
+        // La pagina manda «stato», «scegli», «spegni», «copia» (con i dati nelle righe dopo) e «finito»; non decide mai dove si scrive.
+        static string FileScelta => Path.Combine(Programma.CartellaDati(), "copia.txt");
+        static string FileCopia()
+        {
+            try { var f = File.ReadAllText(FileScelta).Trim(); return f.Length > 0 ? f : null; }
+            catch (Exception) { return null; }
+        }
+
+        async void Messaggio(string m)
+        {
+            if (m == "stato") Rispondi(null);
+            else if (m == "scegli") ScegliCartella();
+            else if (m == "spegni")
+            {
+                await coda;
+                try { File.Delete(FileScelta); } catch (Exception) { /* Rispondi dice com'è rimasta */ }
+                Rispondi(null);
+            }
+            else if (m.StartsWith("copia\n", StringComparison.Ordinal))
+            {
+                var dati = m.Substring(6);
+                var file = FileCopia();
+                if (file == null) return;
+                var lavoro = coda.ContinueWith(t => Scrivi(file, dati), TaskScheduler.Default);
+                coda = lavoro;
+                Rispondi(await lavoro);
+            }
+            else if (m == "finito") { await coda; finito?.TrySetResult(true); }
+        }
+
+        void Rispondi(bool? riuscita)
+        {
+            if (IsDisposed || vista.CoreWebView2 == null) return;
+            var file = FileCopia();
+            long ora = 0;
+            try { if (file != null && File.Exists(file)) ora = new DateTimeOffset(File.GetLastWriteTimeUtc(file)).ToUnixTimeMilliseconds(); }
+            catch (Exception) { /* cartella non raggiungibile */ }
+            var stato = file == null ? "spenta" : riuscita == false ? "errore" : riuscita == true ? "fatta" : "attiva";
+            vista.CoreWebView2.PostWebMessageAsString(stato + "\n" + ora + "\n" + file);
+        }
+
+        void ScegliCartella()
+        {
+            var prima = FileCopia();
+            using (var d = new FolderBrowserDialog
+            {
+                Description = Programma.T("Scegli dove tenere la copia automatica dei turni. Se il PC si rompe, la salva solo una cartella fuori dal PC: una chiavetta o OneDrive.",
+                                          "Choose where to keep the automatic copy of your shifts. Only a folder outside this PC, such as a USB stick or OneDrive, protects you if the PC breaks."),
+                SelectedPath = prima != null && Directory.Exists(Path.GetDirectoryName(prima)) ? Path.GetDirectoryName(prima)
+                             : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+            })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                var file = Path.Combine(d.SelectedPath, Programma.T("InTurno backup automatico.json", "InTurno automatic backup.json"));
+                if (file == prima) { Rispondi(null); return; }
+                try
+                {
+                    // Può essere la copia buona di un altro PC o di prima di «Cancella tutto»: non si sostituisce senza chiedere.
+                    if (File.Exists(file) && MessageBox.Show(this,
+                            Programma.T("In questa cartella c'è già una copia di InTurno del ", "This folder already has an InTurno copy from ") + File.GetLastWriteTime(file).ToString("g")
+                            + Programma.T(".\n\nSostituirla con i turni che ci sono ora nell'app? Se ti serve, scegli No e aprila prima con «Apri un backup».",
+                                          ".\n\nReplace it with the shifts now in the app? If you need it, choose No and open it first with “Open a backup”."),
+                            "InTurno", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                    File.WriteAllText(FileScelta, file);
+                }
+                catch (Exception e) { MessageBox.Show(this, e.Message, "InTurno"); return; }
+                vista.CoreWebView2.PostWebMessageAsString("scelta\n0\n" + file);
+            }
+        }
+
+        /// <summary>Scrive prima un file provvisorio: se il PC si spegne a metà, la copia di prima resta intera.</summary>
+        static bool Scrivi(string file, string dati)
+        {
+            if (!dati.StartsWith("{", StringComparison.Ordinal) || !dati.EndsWith("}", StringComparison.Ordinal)) return false;
+            var nuovo = file + ".tmp";
+            try
+            {
+                using (var f = new FileStream(nuovo, FileMode.Create, FileAccess.Write))
+                {
+                    var b = new UTF8Encoding(false).GetBytes(dati);
+                    f.Write(b, 0, b.Length);
+                    f.Flush(true);
+                }
+                if (!File.Exists(file)) { File.Move(nuovo, file); return true; }
+                try { File.Replace(nuovo, file, null); }
+                catch (Exception) { File.Copy(nuovo, file, true); File.Delete(nuovo); } // alcune chiavette e cartelle di rete non hanno Replace
+                return true;
+            }
+            catch (Exception)
+            {
+                try { File.Delete(nuovo); } catch (Exception) { /* cartella non raggiungibile */ }
+                return false;
+            }
         }
 
         static bool Interno(string indirizzo) =>
             Uri.TryCreate(indirizzo, UriKind.Absolute, out var u) && u.Scheme == "https" && u.Host == Programma.Host;
 
-        /// <summary>Prima di chiudere fa scrivere alla pagina le ultime modifiche, che di norma salva dopo un quarto di secondo.</summary>
+        /// <summary>Prima di chiudere fa scrivere alla pagina le ultime modifiche e aspetta la copia del backup.</summary>
         protected override async void OnFormClosing(FormClosingEventArgs e)
         {
             base.OnFormClosing(e);
@@ -187,7 +292,13 @@ namespace InTurno
             if (chiusura) return;
             chiusura = true;
             RicordaPosizione();
-            try { await Task.WhenAny(vista.CoreWebView2.ExecuteScriptAsync("window.salvaSubito&&salvaSubito()"), Task.Delay(2000)); }
+            finito = new TaskCompletionSource<bool>();
+            try
+            {
+                var limite = Task.Delay(4000);
+                await Task.WhenAny(vista.CoreWebView2.ExecuteScriptAsync("window.salvaSubito&&salvaSubito()"), limite);
+                await Task.WhenAny(finito.Task, limite);
+            }
             catch (Exception) { /* la pagina non risponde: si chiude comunque */ }
             salvato = true;
             Close();
