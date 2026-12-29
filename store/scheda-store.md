@@ -14,29 +14,57 @@ riportarlo identico, altrimenti il caricamento viene rifiutato. Nella scheda del
 - Questionario dell'età: app di utilità/produttività, nessun contenuto sensibile, nessuna comunicazione tra utenti, nessun acquisto.
 
 ## Pacchetto
-`InTurno-2.1.0.msixbundle`, dalla release `v2.1.0` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
+`InTurno-2.2.0.msixbundle`, dalla release `v2.2.0` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
 
 ## Descrizione breve
 Organizza i turni di lavoro di uno o più reparti: griglia mensile, rotazioni, copertura minima e saldi di ferie e ROL. Senza account: i dati restano sul tuo PC.
 
 ## Descrizione
-InTurno serve a chi prepara i turni di un gruppo: reparti ospedalieri, negozi, magazzini, reception, produzione.
+Prepara i turni del mese senza impazzire con i fogli di calcolo. InTurno è l'app per Windows per chi organizza il lavoro di un gruppo: reparti ospedalieri, negozi, magazzini, reception, produzione.
 
-Una procedura guidata ti fa creare reparti, codici turno, persone e una prima rotazione. Poi lavori su una griglia mensile colorata, semplice come un foglio Excel ma fatta per i turni.
+Al primo avvio una procedura guidata ti fa creare reparti, codici turno, persone e una prima rotazione. Poi lavori su una griglia mensile colorata, semplice come un foglio Excel ma fatta per i turni: un clic per scegliere il turno, un altro per annullare.
 
-• Codici turno con sigla, orario e colore a tua scelta
+PIANIFICA PIÙ IN FRETTA
 • Rotazioni a settimane, con anteprima prima di applicarle
-• Riempimento automatico dei giorni liberi, che rispetta i minimi ed evita turni troppo ravvicinati
-• Controllo della copertura minima per ogni turno e reparto
-• Avvisi se il riposo tra due turni è troppo corto o i giorni di fila sono troppi
-• Totali di ore, turni e notti, e statistiche per mese o anno, del gruppo o di una persona
+• Riempimento automatico dei giorni liberi, che punta ai minimi ed evita turni troppo ravvicinati
 • Ferie o turni su un intero periodo in un colpo solo
-• Saldi di ferie e ROL, compresi quelli già pianificati
+• Codici turno con sigla, orario, pausa e colore a tua scelta
+• Data di inizio e di fine servizio per ogni persona
+
+TIENI TUTTO SOTTO CONTROLLO
+• Copertura minima per ogni turno e reparto
+• Avvisi se il riposo tra due turni è troppo corto o i giorni di lavoro di fila sono troppi
+• Totali di ogni persona accanto alla griglia: turni, assenze, ore lavorate e differenza dalle ore previste
+• Statistiche per mese o per anno, di tutto il gruppo o di una sola persona
+• Saldi di ferie e ROL, compresi i giorni già pianificati
+
+CONDIVIDI E CONSERVA
+• Salvataggio automatico a ogni modifica, e un pulsante per annullare l'ultima in ogni pagina
 • Invio dei turni a ogni persona con WhatsApp o email: il messaggio è già scritto, tu lo confermi
 • Stampa ed esportazione per Excel
 • Backup in un file, da conservare o spostare su un altro PC
 
-I dati restano sul tuo computer, salvo i turni che scegli di inviare tu: nessun account, nessun server, nessuna pubblicità. Funziona anche senza connessione.
+I TUOI DATI RESTANO TUOI
+Tutto il programma è installato sul PC e funziona anche senza connessione. Nomi, turni e saldi restano sul tuo computer, salvo i turni che scegli di inviare tu. Nessun account, nessun server, nessuna pubblicità.
+
+In italiano e in inglese.
+
+Le ore previste sono una stima utile per bilanciare i turni e non sostituiscono il conteggio per la busta paga.
+
+## Caratteristiche del prodotto (una per casella)
+Griglia mensile dei turni, colorata e facile da leggere
+Rotazioni a settimane con anteprima
+Riempimento automatico dei giorni liberi
+Controllo della copertura minima per turno e reparto
+Avvisi su riposi troppo corti e troppi giorni di fila
+Totali di ore, turni e assenze per persona
+Statistiche per mese o per anno
+Saldi di ferie e ROL
+Date di inizio e fine servizio per ogni persona
+Salvataggio automatico e annullamento dell'ultima modifica
+Turni inviati a ogni persona con WhatsApp o email
+Stampa ed esportazione per Excel
+Funziona senza connessione e senza account
 
 ## Parole chiave
 turni, turnario, rotazione turni, ferie, ROL, reparto, personale
@@ -48,6 +76,8 @@ turni, turnario, rotazione turni, ferie, ROL, reparto, personale
 4. `4-codici.png`: Sigle, orari e colori dei turni
 5. `5-benvenuto.png`: La procedura guidata del primo avvio
 6. `6-invio.png`: I turni del mese a ogni persona, con WhatsApp o email
+7. `7-totali.png`: I totali di ogni persona accanto alla griglia
+8. `8-statistiche.png`: Statistiche per mese o per anno
 
 ## Note per la certificazione
 > InTurno is a desktop app (.NET Framework, WebView2) for planning work shifts. All its files are inside the package and it works offline. It replaces the previous PWA package with the same identity. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links); nothing is sent automatically. On first launch, "Recover my previous shifts" opens our website in Microsoft Edge, only for users of the previous version. To test the app, click "Start from scratch" ("Inizia da zero" in Italian) on the first screen, pick a department, add a few names (one per line) and finish the wizard.
