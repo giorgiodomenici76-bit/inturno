@@ -10,24 +10,51 @@ Nelle note per la certificazione va incollato il testo aggiornato in fondo a que
 Plan work shifts for one or more departments: monthly grid, rotations, minimum coverage, holiday and time-off balances. No account: your data stays on your PC.
 
 ## Description
-InTurno is for anyone who plans a team's shifts: hospital wards, shops, warehouses, front desks, production.
+Plan the month's shifts without wrestling with spreadsheets. InTurno is the Windows app for anyone who organises a team's work: hospital wards, shops, warehouses, front desks, production.
 
-A guided setup creates your departments, shift codes, people and a first rotation. Then you work on a colourful monthly grid, as simple as a spreadsheet but made for shifts.
+On first launch, a guided setup creates your departments, shift codes, people and a first rotation. Then you work on a colourful monthly grid, as simple as a spreadsheet but made for shifts: one click to choose a shift, another to undo.
 
-• Shift codes with the abbreviation, times and colour you choose
+PLAN FASTER
 • Weekly rotations, with a preview before you apply them
 • Automatic filling of open days, aiming for your minimums and avoiding shifts too close together
-• Minimum coverage check for each shift and department
+• Holidays or shifts over a whole period in one go
+• Shift codes with the abbreviation, times, break and colour you choose
+• Employment start and end dates for each person
+
+KEEP EVERYTHING UNDER CONTROL
+• Minimum coverage for each shift and department
 • Warnings when rest between shifts is too short or there are too many working days in a row
-• Totals for hours, shifts and nights, with statistics by month or year, for the group or one person
-• Fill a whole period with holidays or shifts in one go
+• Totals for each person next to the grid: shifts, absences, hours worked and difference from hours due
+• Statistics by month or year, for the whole group or one person
 • Holiday and time-off-in-lieu balances, including days already planned
+
+SHARE AND KEEP SAFE
+• Every change saved automatically, with a button on every page to undo the last one
 • Send each person their shifts by WhatsApp or email: the message is already written, you confirm it
 • Printing and export for Excel
 • Backup to a file, to keep safe or move to another PC
-• In English and Italian
 
-Your data stays on your computer, except for the shifts you choose to send: no account, no server, no ads. It also works offline.
+YOUR DATA STAYS YOURS
+The whole program is installed on your PC and also works offline. Names, shifts and balances stay on your computer, except for the shifts you choose to send. No account, no server, no ads.
+
+In English and Italian.
+
+Hours due are an estimate to help you balance shifts and do not replace payroll calculations.
+
+## Product features (one per box)
+Colourful monthly shift grid that is easy to read
+Weekly rotations with preview
+Automatic filling of open days
+Minimum coverage check for each shift and department
+Warnings for short rest and too many days in a row
+Totals for hours, shifts and absences per person
+Statistics by month or year
+Holiday and time-off balances
+Employment start and end dates for each person
+Automatic saving and undo for the last change
+Shifts sent to each person by WhatsApp or email
+Printing and export for Excel
+Works offline, with no account
 
 ## Keywords
 shifts, shift planner, rota, roster, staff schedule, rotation, holiday
