@@ -3,12 +3,19 @@
 Il testo sotto il titolo di ogni versione diventa «Novità di questa versione» nella scheda dello Store
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
+## 2.2.0
+• Data di inizio e di fine servizio per ogni persona, al posto della spunta «Attivo»: compare in griglia, rotazioni, totali e invio solo nei giorni in cui è in servizio
+• I turni fuori da quelle date non si perdono: restano salvati e tornano visibili se cambi le date
+• Ferie e ROL maturano solo nei mesi di servizio
+Avevi tolto la spunta «Attivo» a qualcuno? Resta fuori servizio: in Personale puoi scrivere la sua data di fine.
+
 ## 2.1.0
 • Griglia dei turni a tutta larghezza, oppure con i totali di ogni persona accanto: turni, assenze, ore lavorate e differenza dalle ore previste
 • Nuova pagina Statistiche, per mese o per anno, di tutto il gruppo o di una sola persona
 • Avvisi sulla griglia quando il riposo tra due turni è troppo corto o i giorni di lavoro di fila sono troppi
 • «Assegna periodo»: ferie o turni su più giorni in un colpo solo
 • Pausa non pagata nei codici turno, per contare bene le ore
+Usavi InTurno prima della 2.0? Al primo avvio scegli «Recupera i turni di prima», scarica il backup dalla pagina che si apre in Edge, poi torna nell'app e scegli «Apri un backup».
 
 ## 2.0.0
 InTurno ora è un'app per Windows completa: tutto il programma è installato sul PC e funziona senza connessione già dalla prima apertura.

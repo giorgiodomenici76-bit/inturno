@@ -43,13 +43,14 @@ Non si cambia: l'indirizzo è uno solo, in **Proprietà**, e resta `privacy.html
 4. `4-codici.png`: Shift codes, times and colours
 5. `5-benvenuto.png`: Guided setup on first launch
 6. `6-invio.png`: Send each person their shifts by WhatsApp or email
+7. `7-totali.png`: Totals for each person next to the grid
+8. `8-statistiche.png`: Statistics by month or year
 
 ## What's new
-• Full-width shift grid, or with totals next to each person: shifts, absences, hours worked and difference from hours due
-• New Statistics page, by month or year, for the whole group or one person
-• Warnings on the grid when rest between shifts is too short or there are too many working days in a row
-• “Fill a period”: holidays or shifts over several days in one go
-• Unpaid break in shift codes, for accurate hours
+• Employment start and end dates for each person, replacing the “Active” tick: people appear in the grid, rotations, totals and messages only on the days they are employed
+• Shifts outside those dates are not lost: they are kept and show again if you change the dates
+• Holiday and TOIL accrue only in months of employment
+Had you unticked “Active” for someone? They stay not employed: enter their end date in Staff.
 
 ## Notes for certification
 > InTurno is a desktop app (.NET Framework, WebView2) for planning work shifts. All its files are inside the package and it works offline. It replaces the previous PWA package with the same identity. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links); nothing is sent automatically. On first launch, "Recover my previous shifts" opens our website in Microsoft Edge, only for users of the previous version. To test the app, click "Start from scratch" ("Inizia da zero" in Italian) on the first screen, pick a department, add a few names (one per line) and finish the wizard.

@@ -14,7 +14,7 @@ riportarlo identico, altrimenti il caricamento viene rifiutato. Nella scheda del
 - Questionario dell'età: app di utilità/produttività, nessun contenuto sensibile, nessuna comunicazione tra utenti, nessun acquisto.
 
 ## Pacchetto
-`InTurno-2.1.0.msixbundle`, dalla release `v2.1.0` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
+`InTurno-2.2.0.msixbundle`, dalla release `v2.2.0` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
 
 ## Descrizione breve
 Organizza i turni di lavoro di uno o più reparti: griglia mensile, rotazioni, copertura minima e saldi di ferie e ROL. Senza account: i dati restano sul tuo PC.
@@ -48,6 +48,8 @@ turni, turnario, rotazione turni, ferie, ROL, reparto, personale
 4. `4-codici.png`: Sigle, orari e colori dei turni
 5. `5-benvenuto.png`: La procedura guidata del primo avvio
 6. `6-invio.png`: I turni del mese a ogni persona, con WhatsApp o email
+7. `7-totali.png`: I totali di ogni persona accanto alla griglia
+8. `8-statistiche.png`: Statistiche per mese o per anno
 
 ## Note per la certificazione
 > InTurno is a desktop app (.NET Framework, WebView2) for planning work shifts. All its files are inside the package and it works offline. It replaces the previous PWA package with the same identity. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links); nothing is sent automatically. On first launch, "Recover my previous shifts" opens our website in Microsoft Edge, only for users of the previous version. To test the app, click "Start from scratch" ("Inizia da zero" in Italian) on the first screen, pick a department, add a few names (one per line) and finish the wizard.

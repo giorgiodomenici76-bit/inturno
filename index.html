@@ -99,6 +99,7 @@ table.g{border-collapse:separate;border-spacing:0;font-size:12px}
 .g td.c span{position:absolute;inset:3px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px}
 .g td.c.long span{font-size:9px}
 .g td.c:hover{outline:2px solid var(--line2);outline-offset:-2px}
+.g td.c.fuori{cursor:default;background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
 .g td.c.sel{outline:2px solid var(--accent);outline-offset:-2px;z-index:1}
 .g tr.cov td{background:var(--bg);height:28px;font-weight:800;font-size:12px;color:var(--ok)}
 .g tr.cov td.low{background:var(--warn-bg);color:var(--warn)}
@@ -408,7 +409,22 @@ const EN={
   'Ferie annue':'Annual holiday',
   'ROL residui':'TOIL balance',
   'ROL annui':'Annual TOIL',
-  'Attivo':'Active',
+  'In servizio (dal – al)':'Employed (from – to)',
+  'In servizio dal':'Employed from',
+  'In servizio fino al':'Employed until',
+  'fuori servizio':'not employed',
+  'fuori servizio:':'not employed:',
+  'Fuori servizio':'Not employed',
+  'Non più in servizio':'No longer employed',
+  'Non ancora in servizio':'Not employed yet',
+  'scrivi la data di fine, o quella di inizio se torna in servizio.':'enter the end date, or a start date if they are coming back.',
+  'Ultimo turno:':'Last shift:',
+  'Turni fuori da queste date, nascosti ma salvati:':'Shifts outside these dates, hidden but kept:',
+  'Controlla l\'anno.':'Check the year.',
+  'La data di fine viene prima di quella di inizio.':'The end date is before the start date.',
+  'Date non salvate.':'Dates not saved.',
+  'Nessuna persona in servizio in questo mese':'Nobody is employed in this month',
+  'Chi inizia o finisce durante l\'anno matura solo i mesi con almeno 15 giorni di servizio.':'People who start or finish during the year accrue only for months with at least 15 days of employment.',
   'Elimina persona':'Delete person',
   'Incolla un elenco…':'Paste a list…',
   'Scheda e contatti':'Details and contacts',
@@ -418,7 +434,7 @@ const EN={
   'ROL residui (h)':'TOIL balance (h)',
   'ROL annui (h)':'Annual TOIL (h)',
   'I residui iniziali valgono per l\'anno di riferimento dei saldi (':'Opening balances apply to the reference year (',
-  '), che puoi cambiare in Impostazioni. Chi non è attivo non compare nella griglia, ma i suoi turni restano salvati.':'), which you can change in Settings. People who are not active do not appear in the grid, but their shifts are kept.',
+  '), che puoi cambiare in Impostazioni. Le date di servizio sono facoltative: fuori da quelle date la persona non compare, ma i suoi turni restano salvati.':'), which you can change in Settings. Employment dates are optional: outside those dates the person does not appear, but their shifts are kept.',
   'Scheda di':'Details for',
   'Nessun reparto':'No department',
   'Cellulare (per WhatsApp)':'Mobile (for WhatsApp)',
@@ -453,7 +469,7 @@ const EN={
   'Colore reparto':'Department colour',
   'Nome reparto':'Department name',
   'Elimina reparto':'Delete department',
-  'persone attive':'active staff',
+  'persone in servizio oggi':'people employed today',
   'Minimi di copertura al giorno':'Minimum coverage per day',
   'almeno':'at least',
   'Minimo':'Minimum',
@@ -490,7 +506,7 @@ const EN={
   'Ricomincia da zero':'Start over',
   'Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.':'Deletes departments, people, codes and shifts from this PC and reopens the first-run setup. Make a backup first.',
   'Cancella tutto…':'Delete everything…',
-  'InTurno · versione 2.1 ·':'InTurno · version 2.1 ·',
+  'InTurno · versione 2.2 ·':'InTurno · version 2.2 ·',
   'Informativa privacy':'Privacy policy',
   'Benvenuto':'Welcome',
   'Come funziona':'How it works',
@@ -603,7 +619,7 @@ const EN={
   'Aggiungi':'Add',
   'persone aggiunte':'people added',
   'Eliminare':'Delete',
-  'Vengono eliminati anche tutti i suoi turni. In alternativa puoi togliere la spunta «Attivo».':'All their shifts are deleted too. Alternatively, you can untick “Active”.',
+  'Vengono eliminati anche tutti i suoi turni. In alternativa puoi mettere la data di fine servizio.':'All their shifts are deleted too. Alternatively, you can enter an end date.',
   'Messaggio per':'Message for',
   'Testo copiato':'Text copied',
   'Copia non riuscita: seleziona il testo a mano':'Copy failed: select the text by hand',
@@ -652,7 +668,7 @@ const EN={
   'Ore previste':'Hours due',
   'Differenza dalle ore previste':'Difference from hours due',
   'Differenza':'Difference',
-  'Ore previste: le ore settimanali della persona in proporzione ai giorni del mese. Nella differenza ferie e assenze contano come giornate di contratto. È un aiuto per bilanciare i turni, non un conteggio per la busta paga.':'Hours due: the person\'s weekly hours in proportion to the days in the month. In the difference, holidays and absences count as contract days. This helps you balance shifts; it is not a payroll calculation.',
+  'Ore previste: le ore settimanali della persona in proporzione ai giorni di servizio nel mese. Nella differenza ferie e assenze contano come giornate di contratto. È un aiuto per bilanciare i turni, non un conteggio per la busta paga.':'Hours due: the person\'s weekly hours in proportion to the days employed in the month. In the difference, holidays and absences count as contract days. This helps you balance shifts; it is not a payroll calculation.',
   'si sovrappone al turno del giorno prima':'overlaps the previous day\'s shift',
   'solo':'only',
   'ore di riposo dal turno prima':'hours of rest since the previous shift',
@@ -770,14 +786,21 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 const codeById=id=>S.codici.find(c=>c.id===id);
 const codeByK=k=>S.codici.find(c=>c.k.toUpperCase()===String(k).toUpperCase());
 const repById=id=>S.reparti.find(r=>r.id===id);
-const cell=(pid,k)=>(S.turni[pid]||{})[k]||null;
+const cellSalvata=(pid,k)=>(S.turni[pid]||{})[k]||null;
+/* In servizio dal p.dal al p.al, estremi compresi; una data vuota non mette limiti. I turni fuori dalle date restano salvati ma non si vedono e non contano.
+   Fino alla 2.1 c'era la spunta «Attivo»: chi l'aveva tolta (attivo:false) resta fuori servizio finché non riceve una data. */
+function inServ(p,da,al){return!!p&&p.attivo!==false&&(!p.al||p.al>=da)&&(!p.dal||p.dal<=(al||da))}
+const FINE='9999-12-31';
+const cell=(pid,k)=>{const c=cellSalvata(pid,k);return c&&inServ(S.persone.find(p=>p.id===pid),k)?c:null};
+function giorniServ(p,y,m){const a=ymd(y,m,1),z=ymd(y,m,dim(y,m));if(!inServ(p,a,z))return 0;return diffD(p.dal>a?p.dal:a,p.al&&p.al<z?p.al:z)+1}
 function setCell(pid,k,cid){if(cid){(S.turni[pid]=S.turni[pid]||{})[k]=cid}else if(S.turni[pid]){delete S.turni[pid][k]}}
 function chipStyle(c){return c?`background:${c.color};color:${ink(c.color)}`:''}
 
 /* ================= stato interfaccia ================= */
 const U={view:'turni',rep:'all',y:NOW.getFullYear(),m:NOW.getMonth(),sel:null,buf:'',bufT:null,wiz:null,rot:null};
 
-function visPersons(rep){rep=rep||U.rep;let ps=S.persone.filter(p=>p.attivo!==false);if(rep!=='all')ps=ps.filter(p=>(p.reparti||[]).includes(rep));return ps}
+/* Chi è in servizio almeno un giorno tra da e al; senza date, nel mese che si sta guardando. */
+function visPersons(rep,da,al){rep=rep||U.rep;if(!da){da=ymd(U.y,U.m,1);al=ymd(U.y,U.m,dim(U.y,U.m))}let ps=S.persone.filter(p=>inServ(p,da,al));if(rep!=='all')ps=ps.filter(p=>(p.reparti||[]).includes(rep));return ps}
 
 /* ================= render principale ================= */
 function render(){
@@ -787,7 +810,7 @@ function render(){
   renderSide();renderMain();
 }
 function renderSide(){
-  const reps=[{id:'all',nome:tt('Tutti i reparti'),colore:'#9aa1ae',n:visPersons('all').length}].concat(S.reparti.map(r=>({id:r.id,nome:r.nome,colore:r.colore,n:visPersons(r.id).length})));
+  const reps=[{id:'all',nome:tt('Tutti i reparti'),colore:'#9aa1ae',n:visPersons('all',TODAY).length}].concat(S.reparti.map(r=>({id:r.id,nome:r.nome,colore:r.colore,n:visPersons(r.id,TODAY).length})));
   const nav=[['turni',tt('Turni')],['rotazioni',tt('Rotazioni')],['statistiche',tt('Statistiche')],['invio',tt('Invia ai dipendenti')],['saldi',tt('Saldi ferie e ROL')],['personale',tt('Personale')],['reparti',tt('Reparti')],['codici',tt('Codici turno')],['impostazioni',tt('Impostazioni e backup')]];
   $('#side').innerHTML=`
   <div class="brand"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
@@ -824,15 +847,15 @@ function vTurni(){
    <button class="btn" data-act="periodo">${tt('Assegna periodo…')}</button><button class="btn${U.erase?' on':''}" data-act="erase" aria-pressed="${U.erase?'true':'false'}" title="${tt('Clicca o trascina sulle celle per svuotarle')}">${U.erase?tt('Gomma attiva · Fine'):tt('Gomma')}</button><button class="btn" data-act="print">${tt('Stampa')}</button><button class="btn" data-act="csv">${tt('Esporta per Excel')}</button><button class="btn" data-act="view" data-v="invio">${tt('Invia')}</button>
    <button class="btn pri" data-act="rotGrid">${tt('Rotazione ▾')}</button></div>${pvBar()}
    <h1 class="printonly" style="display:none">${esc(repTitle())} · ${MESI[m]} ${y}</h1>`;
-  if(!ps.length)return head+`<div class="card empty">${tt('Nessuna persona')} ${U.rep==='all'?tt('inserita'):tt('in questo reparto')}.<br><br><button class="btn pri" data-act="view" data-v="personale">${tt('Aggiungi persone')}</button></div>`;
+  if(!ps.length)return head+`<div class="card empty">${S.persone.some(p=>U.rep==='all'||(p.reparti||[]).includes(U.rep))?tt('Nessuna persona in servizio in questo mese'):tt('Nessuna persona')+' '+(U.rep==='all'?tt('inserita'):tt('in questo reparto'))}.<br><br><button class="btn pri" data-act="view" data-v="personale">${tt('Aggiungi persone')}</button></div>`;
   let empty=0,nAv=0;
   const conTot=vistaT()==='totali',da=days[0].k,al=days[days.length-1].k,get=(pid,k)=>cell(pid,k)||(U.preview&&U.preview.gen[pid]&&U.preview.gen[pid][k])||null;
   const TC=conTot?colTotali(codiciUsati(ps,da,al,get)):[];
   const tots=p=>{if(!conTot)return'';const s=statPers(p,da,al,get);return TC.map((c,i)=>`<td class="tot${i?'':' tot1'}" title="${esc(p.nome)} · ${esc(c.t)}">${c.v(s)}</td>`).join('')};
   const rowHtml=p=>{const avv={};avvisiOf(p,da,al,get).forEach(a=>{(avv[a.k]=avv[a.k]||[]).push(a.t);nAv++});const reps=(p.reparti||[]).map(id=>(repById(id)||{}).nome).filter(Boolean).join(', ');
-    return `<tr><td class="nm"><b>${esc(p.nome)}</b>${U.rep==='all'?`<small>${esc(reps)}</small>`:''}</td>${days.map(d=>{const own=cell(p.id,d.k),pv=!own&&U.preview&&U.preview.gen[p.id]?U.preview.gen[p.id][d.k]:null,c=codeById(own||pv);if(!c)empty++;
+    return `<tr><td class="nm"><b>${esc(p.nome)}</b>${U.rep==='all'?`<small>${esc(reps)}</small>`:''}</td>${days.map(d=>{const own=cell(p.id,d.k),pv=!own&&U.preview&&U.preview.gen[p.id]?U.preview.gen[p.id][d.k]:null,c=codeById(own||pv),fuori=!inServ(p,d.k);if(!c&&!fuori)empty++;
       const sel=U.sel&&U.sel.pid===p.id&&U.sel.k===d.k;
-      return `<td class="c${d.hol?' hol':d.we?' we':''}${sel?' sel':''}${c&&c.k.length>2?' long':''}${avv[d.k]?' av':''}" data-act="cell" data-p="${p.id}" data-k="${d.k}" title="${esc(p.nome)} · ${dIt(d.k)}${c?' · '+esc(c.label):''}${avv[d.k]?' · ⚠ '+esc(avv[d.k].join(' · ')):''}">${c?`<span${pv?' class="pv"':''} style="${chipStyle(c)}">${esc(c.k)}</span>`:''}</td>`}).join('')}${tots(p)}</tr>`};
+      return `<td class="c${d.hol?' hol':d.we?' we':''}${sel?' sel':''}${c&&c.k.length>2?' long':''}${avv[d.k]?' av':''}${fuori?' fuori':''}" data-act="cell" data-p="${p.id}" data-k="${d.k}" title="${esc(p.nome)} · ${dIt(d.k)}${fuori?' · '+tt('fuori servizio'):''}${c?' · '+esc(c.label):''}${avv[d.k]?' · ⚠ '+esc(avv[d.k].join(' · ')):''}">${c?`<span${pv?' class="pv"':''} style="${chipStyle(c)}">${esc(c.k)}</span>`:''}</td>`}).join('')}${tots(p)}</tr>`};
   let body='';
   body=ps.map(rowHtml).join('');
   // copertura
@@ -864,7 +887,8 @@ function moveSel(dx,dy){if(!U.sel)return;const ps=visPersons();const pi=ps.findI
   let np=Math.min(ps.length-1,Math.max(0,pi+dy)),nd=di+dx;
   if(nd<0||nd>=days.length){return}
   U.sel={pid:ps[np].id,k:days[nd].k};closePop();renderMain()}
-function applyKey(cid){if(!U.sel)return;const prev=cell(U.sel.pid,U.sel.k);const nuovo=scriviCella(U.sel.pid,U.sel.k,prev,cid);save();moveSel(1,0);renderMain();if(nuovo)toast(nuovo,undoLast);else if(!cid&&prev)toast(tt('Cella svuotata'),undoLast)}
+const fuoriServ=(pid,k)=>{const p=S.persone.find(x=>x.id===pid);if(inServ(p,k))return false;toast(`${p?p.nome+': ':''}${tt('fuori servizio')} · ${dIt(k)}`);return true};
+function applyKey(cid){if(!U.sel||fuoriServ(U.sel.pid,U.sel.k))return;const prev=cell(U.sel.pid,U.sel.k);const nuovo=scriviCella(U.sel.pid,U.sel.k,prev,cid);save();moveSel(1,0);renderMain();if(nuovo)toast(nuovo,undoLast);else if(!cid&&prev)toast(tt('Cella svuotata'),undoLast)}
 /* Scrive una cella e restituisce il testo degli avvisi che prima non c'erano. */
 function scriviCella(pid,k,prev,cid){if(prev===cid)return'';const p=S.persone.find(x=>x.id===pid),av=()=>p?avvisiOf(p,k,addD(k,31),cell):[],prima=new Set(av().map(a=>a.k+a.t));
   pushUndo([[pid,k,prev]]);setCell(pid,k,cid);if(!cid)return'';const n=av().filter(a=>!prima.has(a.k+a.t));return n.length?`⚠ ${p.nome}, ${dIt(n[0].k)}: ${n[0].t}`:''}
@@ -929,11 +953,11 @@ function rotPlan(rot,from,to,opt){
   const r=repById(rot.rep);const vs=rotVersions(rot);if(!r||!vs.length||!from||!to)return null;
   if(from<vs[0].dal)from=vs[0].dal;if(to<from)return null;
   const rules=repRules(r),RC=restCode(),mn=r.minimi||{};
-  const pids=[...new Set(vs.flatMap(v=>v.rows.map(x=>x.pid)))].filter(pid=>{const p=S.persone.find(x=>x.id===pid);return p&&p.attivo!==false});
-  const gen={},get=(pid,k)=>(gen[pid]&&gen[pid][k])||cell(pid,k)||null,inR=k=>k>=from&&k<=to,free=(pid,k)=>inR(k)&&!get(pid,k),put=(pid,k,c)=>{(gen[pid]=gen[pid]||{})[k]=c};
+  const pers={},pids=[...new Set(vs.flatMap(v=>v.rows.map(x=>x.pid)))].filter(pid=>inServ(pers[pid]=S.persone.find(x=>x.id===pid),from,to));
+  const gen={},get=(pid,k)=>(gen[pid]&&gen[pid][k])||cell(pid,k)||null,inR=k=>k>=from&&k<=to,free=(pid,k)=>inR(k)&&inServ(pers[pid],k)&&!get(pid,k),put=(pid,k,c)=>{(gen[pid]=gen[pid]||{})[k]=c};
   const st={from,to,tot:0,byCode:{},unc:[]};
   const days=[];for(let k=from;k<=to;k=addD(k,1))days.push(k);
-  const team0=visPersons(r.id).map(p=>p.id);
+  const team0=visPersons(r.id,from,to).map(p=>p.id);
   const countOn=(cid,k)=>team0.filter(pid=>get(pid,k)===cid).length;
   if(opt.fixed){                                     // 1) turni fissi della tabella
     for(const k of days)for(const pid of pids){const pt=rotPattern(rot,pid,k);if(!pt||!pt.cell||!codeById(pt.cell))continue;
@@ -945,12 +969,13 @@ function rotPlan(rot,from,to,opt){
   if(opt.rest&&RC){                                  // 2) riposi a settimana, preferendo i giorni della tabella
     for(const pid of pids)for(let mon=mondayOf(from);mon<=to;mon=addD(mon,7)){
       const wk=[...Array(7)].map((_,i)=>addD(mon,i));if(!wk.some(k=>rotPattern(rot,pid,k)))continue;
-      const need=rules.rest-wk.filter(k=>get(pid,k)===RC.id).length;if(need<=0)continue;
+      const need=rules.rest-wk.filter(k=>get(pid,k)===RC.id||!inServ(pers[pid],k)).length; // i giorni fuori servizio valgono come riposi
+      if(need<=0)continue;
       wk.filter(k=>free(pid,k)).map(k=>{let s=0;const p=rotPattern(rot,pid,k);if(p&&p.cell===RC.id)s+=2;
         if(isNight(codeById(get(pid,addD(k,-1)))))s+=3;if(get(pid,addD(k,-1))===RC.id||get(pid,addD(k,1))===RC.id)s+=1;return{k,s}})
         .sort((a,b)=>b.s-a.s||(a.k<b.k?1:-1)).slice(0,need).forEach(x=>put(pid,x.k,RC.id))}
     for(const pid of pids){let run=0;                // 3) mai oltre il massimo di giorni di fila
-      for(let k=addD(from,-14);k<=to;k=addD(k,1)){const cid=get(pid,k),c=cid?codeById(cid):null,pt=inR(k)?rotPattern(rot,pid,k):null;
+      for(let k=addD(from,-14);k<=to;k=addD(k,1)){const cid=get(pid,k),c=cid?codeById(cid):null,pt=inR(k)&&inServ(pers[pid],k)?rotPattern(rot,pid,k):null;
         const working=c?c.type==='turno':!!(pt&&((pt.cell===''&&pt.fill&&opt.fill)||(pt.cell&&(codeById(pt.cell)||{}).type==='turno')));
         if(!working){run=0;continue}
         if(run>=rules.max&&free(pid,k)){put(pid,k,RC.id);run=0;continue}
@@ -986,7 +1011,7 @@ function rotPlan(rot,from,to,opt){
 function rotCommit(plan){const b='b'+Date.now().toString(36);S.rotGen=S.rotGen||{};const undo=[];
   for(const pid in plan.gen)for(const k in plan.gen[pid]){if(cell(pid,k))continue;const c=plan.gen[pid][k];undo.push([pid,k,null]);setCell(pid,k,c);(S.rotGen[pid]=S.rotGen[pid]||{})[k]={b,c}}
   S.rotBatches=S.rotBatches||[];S.rotBatches.push({b,at:Date.now(),from:plan.st.from,to:plan.st.to,rot:plan.rot.id,name:plan.rot.nome});pushUndo(undo);return undo.length}
-function rotMarks(test){const out=[];for(const pid in S.rotGen||{})for(const k in S.rotGen[pid]){const m=S.rotGen[pid][k];if(cell(pid,k)===m.c&&test(pid,k,m))out.push([pid,k,m])}return out}
+function rotMarks(test){const out=[];for(const pid in S.rotGen||{})for(const k in S.rotGen[pid]){const m=S.rotGen[pid][k];if(cellSalvata(pid,k)===m.c&&test(pid,k,m))out.push([pid,k,m])}return out}
 function pruneBatches(){const alive=new Set();rotMarks(()=>true).forEach(x=>alive.add(x[2].b));S.rotBatches=(S.rotBatches||[]).filter(x=>alive.has(x.b))}
 async function rotRemove(test,label){const list=rotMarks(test);if(!list.length){toast(tt('Nessuna cella della rotazione da togliere'));return}
   if(!await ask(tt('Togliere la rotazione ')+label+'?',`${tt('Vengono svuotate')} ${list.length} ${tt('celle messe dalla rotazione. Le celle che hai cambiato a mano, le ferie e le assenze restano.')}`,tt('Togli'),true))return;
@@ -1007,7 +1032,7 @@ function vRotazioni(){
     <button class="btn" data-act="rotMenu" aria-label="${tt('Nuova, duplica, rinomina, elimina')}">⋯</button>`:`<button class="btn pri" data-act="rotNew">${tt('+ Nuova rotazione')}</button>`}</div>`;
   if(!rot)return head+`<div class="card empty">${tt('Nessuna rotazione. Creane una: scegli le persone del reparto e disegna riposi e turni fissi sulle settimane.')}</div>`;
   const R=repById(rot.rep),rules=repRules(R),RC=restCode(),V=curVer(rot),vs=rotVersions(rot),W=V.weeks;
-  const people=visPersons(rot.rep),used=new Set(V.rows.map(r=>r.pid)),others=people.filter(p=>!used.has(p.id));
+  const people=visPersons(rot.rep,TODAY,FINE),used=new Set(V.rows.map(r=>r.pid)),others=people.filter(p=>!used.has(p.id));
   const vchips=vs.map((v,i)=>{const nx=vs[i+1];return `<button class="pill${i===U.rotV?' on':''}" style="min-height:32px;padding:4px 12px;font-size:13px" data-act="rotVer" data-i="${i}">${tt('dal')} ${dIt(v.dal)}${nx?tt(' al ')+dIt(addD(nx.dal,-1)):''}</button>`}).join('')+
     `<button class="pill" style="min-height:32px;padding:4px 12px;font-size:13px;border-style:dashed" data-act="rotVNew">${tt('+ Nuova dal…')}</button>`+(vs.length>1?`<button class="btn sm danger" data-act="rotVDel">${tt('Elimina versione')}</button>`:'');
   const brushes=[{id:'',k:'·',label:tt('Libero')}].concat(S.codici.map(c=>({id:c.id,k:c.k,label:c.label,c}))).map(b=>{const on=(U.brush??(RC?RC.id:''))===b.id;
@@ -1017,7 +1042,7 @@ function vRotazioni(){
     <tr>${[...Array(W*7)].map((_,i)=>`<th class="dh${i%7===0&&i?' wk':''}${i%7>4?' we':''}">${LDAY[i%7]}</th>`).join('')}</tr></thead><tbody>`;
   const fillN=Array(W*7).fill(0),restN=Array(W*7).fill(0),fixedN={};
   V.rows.forEach((row,ri)=>{const p=S.persone.find(x=>x.id===row.pid);const pr=rowChecks(V,row,rules,RC);
-    h+=`<tr><td class="nm"><button class="rname" data-act="rowMenu" data-ri="${ri}"><b>${esc(p?p.nome:tt('(eliminata)'))}</b>${row.fill?`<i class="acb">${esc((rot.fill||[]).map(id=>(codeById(id)||{}).k).filter(Boolean).join('/')||tt('riempie'))}</i>`:''}</button></td>`;
+    h+=`<tr><td class="nm"><button class="rname" data-act="rowMenu" data-ri="${ri}"><b>${esc(p?p.nome:tt('(eliminata)'))}</b>${p&&!inServ(p,TODAY,FINE)?`<i class="acb">${tt('fuori servizio')}</i>`:''}${row.fill?`<i class="acb">${esc((rot.fill||[]).map(id=>(codeById(id)||{}).k).filter(Boolean).join('/')||tt('riempie'))}</i>`:''}</button></td>`;
     for(let i=0;i<W*7;i++){const w=Math.floor(i/7),d=i%7,cid=row.w[w][d],c=cid?codeById(cid):null;
       if(c&&RC&&c.id===RC.id)restN[i]++;else if(c)(fixedN[c.id]=fixedN[c.id]||Array(W*7).fill(0))[i]++;else if(row.fill)fillN[i]++;
       h+=`<td class="rc${d===0&&w?' wk':''}${d>4?' we':''}" data-ri="${ri}" data-i="${i}" title="${esc(p?p.nome:'')} · W${w+1} ${LDAY[d]}${c?' · '+esc(c.label):tt(' · libero')}"><span style="${c?chipStyle(c):''}">${c?esc(c.k):''}</span></td>`}
@@ -1076,16 +1101,17 @@ function pvBar(){const p=U.preview;if(!p)return'';const s=p.st;
 /* ================= SALDI ================= */
 function saldiOf(p,y){
   let ferieUsed=0,rolUsed=0;const t=S.turni[p.id]||{};
-  for(const k in t){if(k.slice(0,4)!==String(y))continue;const c=codeById(t[k]);if(!c)continue;if(c.scala==='ferie')ferieUsed++;else if(c.scala==='rol')rolUsed+=(+c.ore||0)}
-  const mesi=y!==NOW.getFullYear()?12:NOW.getMonth()+1;
+  for(const k in t){if(k.slice(0,4)!==String(y)||!inServ(p,k))continue;const c=codeById(t[k]);if(!c)continue;if(c.scala==='ferie')ferieUsed++;else if(c.scala==='rol')rolUsed+=(+c.ore||0)}
+  const mesiFino=(a,n)=>[...Array(n)].filter((_,m)=>giorniServ(p,a,m)>=15).length; // un mese matura con almeno 15 giorni di servizio
+  const mesi=mesiFino(y,y!==NOW.getFullYear()?12:NOW.getMonth()+1);
   const base=+S.annoSaldi;let fIni=0,rIni=0;
   if(y===base){fIni=+p.ferieIni||0;rIni=+p.rolIni||0}
-  else if(y>base&&y-base<30){const pr=saldiOf(p,y-1);fIni=pr.fIni+(+p.ferieAnno||0)-pr.ferieUsed;rIni=pr.rIni+(+p.rolAnno||0)-pr.rolUsed}
+  else if(y>base&&y-base<30){const pr=saldiOf(p,y-1),q=mesiFino(y-1,12)/12;fIni=pr.fIni+(+p.ferieAnno||0)*q-pr.ferieUsed;rIni=pr.rIni+(+p.rolAnno||0)*q-pr.rolUsed}
   const fMat=(+p.ferieAnno||0)*mesi/12,rMat=(+p.rolAnno||0)*mesi/12;
   return{fIni,rIni,fMat,rMat,ferieUsed,rolUsed,fSal:fIni+fMat-ferieUsed,rSal:rIni+rMat-rolUsed,mesi}
 }
 function vSaldi(){
-  const y=U.y,ps=visPersons();
+  const y=U.y,ps=visPersons(null,y+'-01-01',y+'-12-31');
   const rows=ps.map(p=>{const s=saldiOf(p,y);const n=v=>`<span class="${v<0?'neg':''}" style="${v<0?'color:var(--bad);font-weight:700':''}">${fmt(v)}</span>`;
     return `<tr><td><b>${esc(p.nome)}</b></td><td>${fmt(s.fIni)}</td><td>${fmt(s.fMat)}</td><td>${s.ferieUsed}</td><td><b>${n(s.fSal)}</b></td>
      <td style="border-left:2px solid var(--line2)">${fmt(s.rIni)}</td><td>${fmt(s.rMat)}</td><td>${fmt(s.rolUsed)}</td><td><b>${n(s.rSal)}</b></td></tr>`}).join('');
@@ -1093,7 +1119,7 @@ function vSaldi(){
    <div class="seg"><button data-act="yPrev" aria-label="${tt('Anno precedente')}">‹</button><button data-act="yNext" aria-label="${tt('Anno successivo')}">›</button></div></div>
   <div class="tblw"><table class="tbl"><thead><tr><th>${tt('Nome')}</th><th>${tt('Ferie a inizio anno (gg)')}</th><th>${y>NOW.getFullYear()?tt('Maturate (previsione anno)'):y<NOW.getFullYear()?tt('Maturate'):tt('Maturate a oggi')}</th><th>${tt('Usate e pianificate')}</th><th>${tt('Saldo')}</th><th style="border-left:2px solid var(--line2)">${tt('ROL a inizio anno (h)')}</th><th>${y>NOW.getFullYear()?tt('Maturati (previsione)'):y<NOW.getFullYear()?tt('Maturati'):tt('Maturati a oggi')}</th><th>${tt('Usati e pianificati')}</th><th>${tt('Saldo')}</th></tr></thead>
   <tbody>${rows||'<tr><td colspan="9" class="muted">'+tt('Nessuna persona.')+'</td></tr>'}</tbody></table></div>
-  <div class="card small muted">${tt('Come si calcola: residuo a inizio anno (per il')} ${S.annoSaldi} ${tt('è quello inserito in Personale, per gli anni dopo è il saldo dell\'anno precedente con la quota annua intera) + maturato (')}${y>NOW.getFullYear()?tt('per un anno futuro: tutta la quota annua, come previsione'):y<NOW.getFullYear()?tt('tutta la quota annua'):tt('in proporzione ai mesi trascorsi, ')+saldiOf({},y).mesi+tt('/12 della quota annua')}${tt(') − giorni e ore dei codici che scalano dai saldi in tutto l\'anno, compresi quelli già pianificati. Residui e quote annue si impostano in')} <a href="#" data-act="view" data-v="personale">${tt('Personale')}</a>${tt('; quali codici scalano, e quante ore, in')} <a href="#" data-act="view" data-v="codici">${tt('Codici turno')}</a>.</div>`;
+  <div class="card small muted">${tt('Come si calcola: residuo a inizio anno (per il')} ${S.annoSaldi} ${tt('è quello inserito in Personale, per gli anni dopo è il saldo dell\'anno precedente con la quota annua intera) + maturato (')}${y>NOW.getFullYear()?tt('per un anno futuro: tutta la quota annua, come previsione'):y<NOW.getFullYear()?tt('tutta la quota annua'):tt('in proporzione ai mesi trascorsi, ')+saldiOf({},y).mesi+tt('/12 della quota annua')}${tt(') − giorni e ore dei codici che scalano dai saldi in tutto l\'anno, compresi quelli già pianificati. Residui e quote annue si impostano in')} <a href="#" data-act="view" data-v="personale">${tt('Personale')}</a>${tt('; quali codici scalano, e quante ore, in')} <a href="#" data-act="view" data-v="codici">${tt('Codici turno')}</a>. ${tt('Chi inizia o finisce durante l\'anno matura solo i mesi con almeno 15 giorni di servizio.')}</div>`;
 }
 
 /* ================= ORE, TOTALI E AVVISI =================
@@ -1117,13 +1143,13 @@ function statPers(p,da,al,get){
       s.pieni++;mesi.add(k.slice(0,7));s.cod[c.id]=(s.cod[c.id]||0)+1;s.oreAss+=q;
       if(c.type==='turno'){s.turni++;if(h==null)s.senza++;else s.ore+=h;if(eNotte(c))s.notti++;if(i>4||isHol(k))s.fest++}
       else if(c.type==='assenza'){if(c.scala==='ferie')s.ferie++;else s.ass++}}}
-  mesi.forEach(m=>s.prev+=sett/7*dim(+m.slice(0,4),+m.slice(5)-1));
+  mesi.forEach(m=>s.prev+=sett/7*giorniServ(p,+m.slice(0,4),+m.slice(5)-1));
   s.diff=s.ore+s.oreAss-s.prev;return s}
 function codiciUsati(ps,da,al,get){const t=S.codici.filter(c=>c.type==='turno'),u=new Set();ps.forEach(p=>{for(let k=da;k<=al;k=addD(k,1)){const c=get(p.id,k);if(c)u.add(c)}});const x=t.filter(c=>u.has(c.id));return x.length?x:t}
 const seP=(s,v)=>s.pieni?v:'—';
 const colTotali=cods=>[{h:tt('Turni'),t:tt('Turni lavorati'),v:s=>s.turni},...cods.map(c=>({h:c.k,t:c.label||c.k,v:s=>s.cod[c.id]||0})),
   {h:tt('Ass.'),t:tt('Giorni di assenza'),v:s=>s.ferie+s.ass},{h:tt('Ore'),t:tt('Ore lavorate'),v:s=>oreF(s.ore)},{h:tt('Previste'),t:tt('Ore previste'),v:s=>seP(s,oreF(s.prev))},{h:'+/−',t:tt('Differenza dalle ore previste'),v:s=>seP(s,segno(s.diff))}];
-const notaOre=()=>tt('Ore previste: le ore settimanali della persona in proporzione ai giorni del mese. Nella differenza ferie e assenze contano come giornate di contratto. È un aiuto per bilanciare i turni, non un conteggio per la busta paga.');
+const notaOre=()=>tt('Ore previste: le ore settimanali della persona in proporzione ai giorni di servizio nel mese. Nella differenza ferie e assenze contano come giornate di contratto. È un aiuto per bilanciare i turni, non un conteggio per la busta paga.');
 /* Riposo troppo corto dal turno del giorno prima, e giorni di lavoro di fila oltre la regola del reparto. */
 function avvisiOf(p,da,al,get){
   const out=[],mx=regolePers(p).max,mr=minRest();let run=0,prima=null;
@@ -1137,11 +1163,11 @@ function avvisiOf(p,da,al,get){
 /* ================= ASSEGNA PERIODO ================= */
 function apriPeriodo(){
   if(U.preview){toast(tt('Prima applica o annulla l\'anteprima della rotazione'));return}
-  const ps=visPersons();if(!ps.length||!S.codici.length)return;const pid=U.sel&&ps.some(p=>p.id===U.sel.pid)?U.sel.pid:ps[0].id;
+  const ps=visPersons(null,ymd(U.y,U.m,1),FINE);if(!ps.length||!S.codici.length)return;const pid=U.sel&&ps.some(p=>p.id===U.sel.pid)?U.sel.pid:ps[0].id;
   const k0=U.sel?U.sel.k:U.y===NOW.getFullYear()&&U.m===NOW.getMonth()?TODAY:ymd(U.y,U.m,1),fe=S.codici.find(c=>c.scala==='ferie')||S.codici[0];
   closePop();if(U.erase)ACT.erase();U.per=true;
   $('#sForm').innerHTML=`<h3 id="sTitle">${tt('Assegna per periodo')}</h3>
-    <label class="f"><span>${tt('Persona')}</span><select class="in" id="aChi" data-ch="per">${ps.map(p=>`<option value="${p.id}"${p.id===pid?' selected':''}>${esc(p.nome)}</option>`).join('')}${ps.length>1?`<option value="*">${tt('Tutti ·')} ${esc(repTitle())} (${ps.length})</option>`:''}</select></label>
+    <label class="f"><span>${tt('Persona')}</span><select class="in" id="aChi" data-ch="per">${ps.map(p=>`<option value="${p.id}"${p.id===pid?' selected':''}>${esc(p.nome)}</option>`).join('')}${ps.length>1?`<option value="*">${tt('Tutti ·')} ${esc(repTitle())}</option>`:''}</select></label>
     <label class="f"><span>${tt('Codice')}</span><select class="in" id="aCod" data-ch="per">${S.codici.map(c=>`<option value="${c.id}"${c===fe?' selected':''}>${esc(c.k)} · ${esc(c.label)}</option>`).join('')}</select></label>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f"><span>${tt('Dal')}</span><input type="date" class="in" id="aDal" value="${k0}" data-ch="per"></label><label class="f"><span>${tt('Al (compreso)')}</span><input type="date" class="in" id="aAl" value="${k0}" data-ch="per"></label></div>
     <div class="f"><div class="small muted" style="font-weight:700;margin-bottom:5px">${tt('Giorni della settimana')}</div><div class="row" style="gap:4px 12px">${[1,2,3,4,5,6,0].map(g=>`<label class="row" style="gap:4px"><input type="checkbox" class="aGg" value="${g}" checked data-ch="per">${GG[g]}</label>`).join('')}</div></div>
@@ -1152,12 +1178,12 @@ function apriPeriodo(){
 function pianoPeriodo(){
   const da=$('#aDal').value,al=$('#aAl').value,cod=$('#aCod').value,modo=$('#aModo').value,chi=$('#aChi').value;
   if(!da||!al)return{err:tt('Scegli le due date.')};if(al<da)return{err:tt('La data finale viene prima di quella iniziale.')};if(diffD(da,al)>366)return{err:tt('Il periodo può durare al massimo un anno.')};
-  const gg=new Set([...document.querySelectorAll('.aGg:checked')].map(x=>+x.value)),pids=chi==='*'?visPersons().map(p=>p.id):[chi],list=[];let salti=0;
-  for(const pid of pids)for(let k=da;k<=al;k=addD(k,1)){if(!gg.has(new Date(k+'T12:00').getDay()))continue;const prev=cell(pid,k);if(prev===cod)continue;
+  const gg=new Set([...document.querySelectorAll('.aGg:checked')].map(x=>+x.value)),ps=chi==='*'?visPersons(null,da,al):S.persone.filter(p=>p.id===chi),pids=ps.map(p=>p.id),list=[];let salti=0,fuori=0;
+  for(const p of ps)for(let k=da,pid=p.id;k<=al;k=addD(k,1)){if(!gg.has(new Date(k+'T12:00').getDay()))continue;if(!inServ(p,k)){fuori++;continue}const prev=cell(pid,k);if(prev===cod)continue;
     const c=codeById(prev);if(c&&(modo==='vuote'||modo==='turni'&&c.type!=='turno')){salti++;continue}list.push([pid,k,prev])}
-  return{da,al,cod,pids,list,salti}}
+  return{da,al,cod,pids,list,salti,fuori}}
 function contaPeriodo(){const r=pianoPeriodo(),e=$('#aInfo');e.style.color=r.err?'var(--bad)':'';
-  e.textContent=r.err||`${tt('Celle da scrivere:')} ${r.list.length}${r.salti?` · ${tt('già piene, restano come sono:')} ${r.salti}`:''}`;$('#aOk').disabled=!!r.err||!r.list.length}
+  e.textContent=r.err||`${tt('Celle da scrivere:')} ${r.list.length}${r.salti?` · ${tt('già piene, restano come sono:')} ${r.salti}`:''}${r.fuori?` · ${tt('fuori servizio:')} ${r.fuori}`:''}`;$('#aOk').disabled=!!r.err||!r.list.length}
 function applicaPeriodo(){const r=pianoPeriodo();if(r.err||!r.list.length)return;
   const ps=S.persone.filter(p=>r.pids.includes(p.id)),av=()=>ps.flatMap(p=>avvisiOf(p,r.da,addD(r.al,31),cell).map(a=>p.id+a.k+a.t)),prima=new Set(av());
   r.list.forEach(([pid,k])=>setCell(pid,k,r.cod));pushUndo(r.list);const n=av().filter(x=>!prima.has(x)).length;
@@ -1169,13 +1195,13 @@ const colStat=cods=>[{t:tt('Turni lavorati'),v:s=>s.turni},...cods.map(c=>({t:c.
   {t:tt('Ferie (gg)'),v:s=>s.ferie},{t:tt('Altre assenze (gg)'),v:s=>s.ass},{t:tt('Ore lavorate'),v:s=>oreF(s.ore)},{t:tt('Ore di assenza'),v:s=>oreF(s.oreAss)},{t:tt('Ore previste'),v:s=>seP(s,oreF(s.prev))},{t:tt('Differenza'),v:s=>seP(s,segno(s.diff))},{t:tt('Avvisi'),v:s=>s.avv}];
 function sommaStat(l){const t={cod:{}};l.forEach(s=>{for(const k in s)if(k!=='cod')t[k]=(t[k]||0)+s[k];for(const c in s.cod)t.cod[c]=(t.cod[c]||0)+s.cod[c]});['turni','notti','fest','ferie','ass','ore','oreAss','prev','diff','senza','pieni','avv'].forEach(k=>t[k]=t[k]||0);return t}
 function datiStat(){
-  const anno=U.stP==='anno',y=U.y,ps=visPersons(),p=ps.find(x=>x.id===U.stId)||null,da=anno?y+'-01-01':ymd(y,U.m,1),al=anno?y+'-12-31':ymd(y,U.m,dim(y,U.m));
+  const anno=U.stP==='anno',y=U.y,da=anno?y+'-01-01':ymd(y,U.m,1),al=anno?y+'-12-31':ymd(y,U.m,dim(y,U.m)),ps=visPersons(null,da,al),p=visPersons(null,y+'-01-01',y+'-12-31').find(x=>x.id===U.stId)||null;
   const st=(q,a,b)=>Object.assign(statPers(q,a,b,cell),{avv:avvisiOf(q,a,b,cell).length}),chi=p?[p]:ps;
   const per=anno?String(y):MESI[U.m]+' '+y,cols=colStat(codiciUsati(chi,p?y+'-01-01':da,p?y+'-12-31':al,cell));
   if(p){const righe=MESI.map((n,m)=>({n,m,s:st(p,ymd(y,m,1),ymd(y,m,dim(y,m)))}));return{anno,p,per,cols,righe,prima:tt('Mese'),titolo:p.nome+' '+y,tot:anno?sommaStat(righe.map(x=>x.s)):righe[U.m].s,annoTot:sommaStat(righe.map(x=>x.s))}}
   const righe=ps.map(q=>({n:q.nome,id:q.id,s:st(q,da,al)}));return{anno,p,per,cols,righe,prima:tt('Persona'),titolo:repTitle()+' '+per,tot:sommaStat(righe.map(x=>x.s))}}
 function vStat(){
-  const ps=visPersons(),D=datiStat(),{anno,p,cols,righe,tot}=D,tile=(l,v,c)=>`<div class="stat"><span>${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
+  const ps=visPersons(null,U.y+'-01-01',U.y+'-12-31'),D=datiStat(),{anno,p,cols,righe,tot}=D,tile=(l,v,c)=>`<div class="stat"><span>${l}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
   const head=`<div class="head"><div class="t"><small>${esc(repTitle())}${p?' · '+esc(p.nome):''}</small><h1>${tt('Statistiche ·')} ${D.per}</h1></div>
     <div class="row noprint"><select class="in" style="width:auto;max-width:240px;min-height:38px" data-ch="stChi" aria-label="${tt('Persona')}"><option value="">${tt('Tutte le persone')}</option>${ps.map(q=>`<option value="${q.id}"${q===p?' selected':''}>${esc(q.nome)}</option>`).join('')}</select>
     <div class="seg">${[['mese',tt('Mese')],['anno',tt('Anno')]].map(([v,l])=>`<button data-act="stPer" data-v="${v}" class="${(anno?'anno':'mese')===v?'on':''}" aria-pressed="${(anno?'anno':'mese')===v}">${l}</button>`).join('')}</div>
@@ -1200,25 +1226,33 @@ function vStat(){
   <div class="small muted">${tot.senza?`<b style="color:var(--warn)">${tt('Turni senza orario, non contati nelle ore:')} ${tot.senza}.</b> `:''}${notaOre()} ${tt('Sono compresi i turni già pianificati; i mesi senza turni non contano. Una notte è un turno con almeno 3 ore tra mezzanotte e le 5.')}${S.reparti.length>1?' '+tt('Chi lavora in più reparti ha qui il totale di tutti i suoi turni.'):''}</div>`}
 
 /* ================= PERSONALE ================= */
+/* Riga sotto le date: avvisa solo se c'è qualcosa da sapere. */
+function statoServ(p){const t=Object.keys(S.turni[p.id]||{}).filter(k=>codeById(cellSalvata(p.id,k))).sort();
+  if(p.attivo===false)return`<b style="color:var(--warn)">${tt('Fuori servizio')}</b> · ${tt('scrivi la data di fine, o quella di inizio se torna in servizio.')}${t.length?` ${tt('Ultimo turno:')} ${dIt(t[t.length-1])}`:''}`;
+  const n=t.filter(k=>!inServ(p,k)).length;
+  return[p.al&&p.al<TODAY?`<b>${tt('Non più in servizio')}</b>`:p.dal>TODAY?`<b>${tt('Non ancora in servizio')}</b>`:'',n?`${tt('Turni fuori da queste date, nascosti ma salvati:')} ${n}`:''].filter(Boolean).join(' · ')}
+/* Controlla le due date e le scrive; se non vanno bene restituisce il motivo e non cambia nulla. */
+function scriviServ(p,dal,al){if([dal,al].some(d=>d&&(d<'1900'||d>'2200')))return tt('Controlla l\'anno.');if(dal&&al&&al<dal)return tt('La data di fine viene prima di quella di inizio.');
+  if(dal||al)delete p.attivo;if(dal)p.dal=dal;else delete p.dal;if(al)p.al=al;else delete p.al;return''}
 function vPersonale(){
   const ps=S.persone.filter(p=>U.rep==='all'||(p.reparti||[]).includes(U.rep));
   const rows=ps.map((p,i)=>`<tr>
     <td><div class="row" style="gap:2px"><button class="iconbtn" data-act="pUp" data-id="${p.id}" aria-label="${tt('Sposta su')}" ${i?'':'disabled'}>↑</button><button class="iconbtn" data-act="pDown" data-id="${p.id}" aria-label="${tt('Sposta giù')}" ${i<ps.length-1?'':'disabled'}>↓</button></div></td>
     <td><input class="in sm" value="${esc(p.nome)}" data-ch="pNome" data-id="${p.id}" aria-label="${tt('Nome')}" style="min-width:150px"></td>
     <td><button class="btn sm" data-act="scheda" data-id="${p.id}">${tt('Scheda')}</button><div class="small muted" style="white-space:nowrap;margin-top:3px">${[p.cell&&tt('cellulare'),p.email&&'email'].filter(Boolean).join(' · ')||tt('nessun contatto')}</div></td>
+    <td><div class="row" style="gap:4px;flex-wrap:nowrap">${['dal','al'].map(f=>`<input type="date" class="in sm" style="width:138px" min="1900-01-01" max="2199-12-31" value="${esc(p[f])}" data-ch="pServ" data-f="${f}" data-id="${p.id}" aria-label="${f==='dal'?tt('In servizio dal'):tt('In servizio fino al')} · ${esc(p.nome)}">`).join('–')}</div><div class="small muted" id="srv_${p.id}" style="margin-top:3px;max-width:290px">${statoServ(p)}</div></td>
     <td><div class="row" style="gap:4px">${S.reparti.map(r=>{const on=(p.reparti||[]).includes(r.id);return `<button class="pill${on?' on':''}" style="min-height:30px;padding:3px 10px;font-size:12.5px" data-act="pRep" data-id="${p.id}" data-r="${r.id}">${esc(r.nome)}</button>`}).join('')}</div></td>
     <td><input type="number" class="in sm" style="width:70px" value="${p.ore??36}" data-ch="pNum" data-f="ore" data-id="${p.id}" aria-label="${tt('Ore settimanali')}"></td>
     <td><input type="number" step="0.5" class="in sm" style="width:74px" value="${p.ferieIni??0}" data-ch="pNum" data-f="ferieIni" data-id="${p.id}" aria-label="${tt('Ferie residue')}"></td>
     <td><input type="number" step="0.5" class="in sm" style="width:74px" value="${p.ferieAnno??26}" data-ch="pNum" data-f="ferieAnno" data-id="${p.id}" aria-label="${tt('Ferie annue')}"></td>
     <td><input type="number" step="0.5" class="in sm" style="width:74px" value="${p.rolIni??0}" data-ch="pNum" data-f="rolIni" data-id="${p.id}" aria-label="${tt('ROL residui')}"></td>
     <td><input type="number" step="0.5" class="in sm" style="width:74px" value="${p.rolAnno??72}" data-ch="pNum" data-f="rolAnno" data-id="${p.id}" aria-label="${tt('ROL annui')}"></td>
-    <td><label class="row" style="gap:4px"><input type="checkbox" data-ch="pAtt" data-id="${p.id}" ${p.attivo!==false?'checked':''}>${tt('Attivo')}</label></td>
     <td><button class="iconbtn del" data-act="pDel" data-id="${p.id}" aria-label="${tt('Elimina persona')}">✕</button></td></tr>`).join('');
   return `<div class="head"><div class="t"><small>${esc(repTitle())}</small><h1>${tt('Personale')}</h1></div>
    <button class="btn" data-act="pPaste">${tt('Incolla un elenco…')}</button><button class="btn pri" data-act="pAdd">${tt('+ Aggiungi persona')}</button></div>
-  <div class="tblw"><table class="tbl"><thead><tr><th></th><th>${tt('Nome')}</th><th>${tt('Scheda e contatti')}</th><th>${tt('Reparti')}</th><th>${tt('Ore/sett.')}</th><th>${tt('Ferie residue (gg)')}</th><th>${tt('Ferie annue (gg)')}</th><th>${tt('ROL residui (h)')}</th><th>${tt('ROL annui (h)')}</th><th></th><th></th></tr></thead>
+  <div class="tblw"><table class="tbl"><thead><tr><th></th><th>${tt('Nome')}</th><th>${tt('Scheda e contatti')}</th><th>${tt('In servizio (dal – al)')}</th><th>${tt('Reparti')}</th><th>${tt('Ore/sett.')}</th><th>${tt('Ferie residue (gg)')}</th><th>${tt('Ferie annue (gg)')}</th><th>${tt('ROL residui (h)')}</th><th>${tt('ROL annui (h)')}</th><th></th></tr></thead>
   <tbody>${rows||'<tr><td colspan="11" class="muted">'+tt('Nessuna persona.')+'</td></tr>'}</tbody></table></div>
-  <div class="small muted">${tt('I residui iniziali valgono per l\'anno di riferimento dei saldi (')}${S.annoSaldi}${tt('), che puoi cambiare in Impostazioni. Chi non è attivo non compare nella griglia, ma i suoi turni restano salvati.')}</div>`;
+  <div class="small muted">${tt('I residui iniziali valgono per l\'anno di riferimento dei saldi (')}${S.annoSaldi}${tt('), che puoi cambiare in Impostazioni. Le date di servizio sono facoltative: fuori da quelle date la persona non compare, ma i suoi turni restano salvati.')}</div>`;
 }
 
 /* ================= SCHEDA PERSONA ================= */
@@ -1229,6 +1263,7 @@ function apriScheda(id){const p=S.persone[persIdx(id)];if(!p)return;closePop();U
     <label class="f"><span>${tt('Nome')}</span><input class="in" id="sNome" value="${esc(p.nome)}"></label>
     <label class="f"><span>${tt('Cellulare (per WhatsApp)')}</span><input class="in" id="sCell" type="tel" value="${esc(p.cell)}" placeholder="${S.tel39===false?(LANG==='it'?'+39 333 1234567':'+44 7700 900123'):'333 1234567'}"></label>
     <label class="f"><span>Email</span><input class="in" id="sEmail" type="email" value="${esc(p.email)}" placeholder="${tt('nome@esempio.it')}"></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f"><span>${tt('In servizio dal')}</span><input type="date" class="in" id="sDal" value="${esc(p.dal)}"></label><label class="f"><span>${tt('In servizio fino al')}</span><input type="date" class="in" id="sAl" value="${esc(p.al)}"></label></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">${SCH_NUM.map(([f,l,d])=>`<label class="f"><span>${l}</span><input class="in" type="number" step="0.5" id="s_${f}" value="${p[f]??d}"></label>`).join('')}</div>
     <div id="sErr" class="small" role="alert" style="color:var(--bad);font-weight:700" hidden></div>
     <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="schedaNo">${tt('Annulla')}</button><button class="btn pri">${tt('Salva')}</button></div>`;
@@ -1240,6 +1275,7 @@ function salvaScheda(){const p=S.persone[persIdx(U.scheda)];if(!p){chiudiScheda(
   if(!nome)return err(tt('Scrivi il nome.'),'#sNome');
   if(cell&&!telIntl(cell))return err(S.tel39===false?tt('Cellulare non valido. Scrivi anche il prefisso, per esempio +39.'):tt('Cellulare non valido. Per un numero non italiano scrivi anche il prefisso, per esempio +41.'),'#sCell');
   if(email&&!emailOk(email))return err(tt('Indirizzo email non valido.'),'#sEmail');
+  const ds=scriviServ(p,$('#sDal').value,$('#sAl').value);if(ds)return err(ds,'#sAl');
   Object.assign(p,{nome,cell,email});SCH_NUM.forEach(([f])=>{p[f]=parseFloat($('#s_'+f).value)||0});
   save();chiudiScheda();render();toast(tt('Scheda salvata'))}
 
@@ -1257,7 +1293,7 @@ const invMese=()=>U.y+'-'+pad(U.m+1);
 function hashT(t){let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)}
 /* Le assenze che non sono ferie o ROL (malattia, 104…) diventano «Assente»: il motivo non esce dall'app. */
 function testoTurni(p,y,m,breve,senzaNota){
-  const righe=monthDays(y,m).map(d=>{const c=codeById(cell(p.id,d.k));let t='-';
+  const righe=monthDays(y,m).filter(d=>inServ(p,d.k)).map(d=>{const c=codeById(cell(p.id,d.k));let t='-';
     if(c){const l=(c.label||c.k).slice(0,30);if(c.type==='assenza'&&!c.scala)t=tt('Assente');else t=(breve&&c.type==='turno'?c.k:l)+(c.type==='turno'&&c.from&&c.to?` ${c.from}-${c.to}`:'')}
     return `${GG[d.wd]} ${d.d}: ${t}`});
   return `${tt('Turni di')} ${meseMin(m)} ${y}\n${p.nome}\n\n${righe.join('\n')}${S.invioNota&&!senzaNota?'\n\n'+S.invioNota:''}`}
@@ -1288,7 +1324,7 @@ function vReparti(){
   const turniCodes=S.codici.filter(c=>c.type==='turno');
   const cards=S.reparti.map(r=>`<div class="card" style="display:flex;flex-direction:column;gap:12px">
     <div class="row"><input type="color" value="${esc(r.colore)}" data-ch="rColor" data-id="${r.id}" aria-label="${tt('Colore reparto')}"><input class="in" style="flex:1;font-weight:700;font-size:16px" value="${esc(r.nome)}" data-ch="rNome" data-id="${r.id}" aria-label="${tt('Nome reparto')}"><button class="iconbtn del" data-act="rDel" data-id="${r.id}" aria-label="${tt('Elimina reparto')}">✕</button></div>
-    <div class="small muted">${visPersons(r.id).length} ${tt('persone attive')}</div>
+    <div class="small muted">${visPersons(r.id,TODAY).length} ${tt('persone in servizio oggi')}</div>
     <div><div class="small muted" style="font-weight:700;margin-bottom:6px">${tt('Minimi di copertura al giorno')}</div>
       <div class="row" style="gap:8px">${turniCodes.map(c=>`<label class="row" style="gap:6px;border:1px solid var(--line);border-radius:9px;padding:4px 8px"><span class="chip" style="${chipStyle(c)}">${esc(c.k)}</span>${tt('almeno')}<input type="number" min="0" class="in sm" style="width:58px" value="${(r.minimi||{})[c.id]||0}" data-ch="rMin" data-id="${r.id}" data-c="${c.id}" aria-label="${tt('Minimo')} ${esc(c.k)}"></label>`).join('')||'<span class="muted">'+tt('Nessun codice di tipo turno.')+'</span>'}</div></div>
   </div>`).join('');
@@ -1340,7 +1376,7 @@ function vImpostazioni(){
     <div class="muted">${tt('Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.')}</div>
     <div><button class="btn danger" data-act="reset">${tt('Cancella tutto…')}</button></div>
   </div>
-  <div class="small muted">${tt('InTurno · versione 2.1 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
+  <div class="small muted">${tt('InTurno · versione 2.2 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
 }
 
 /* ================= PRIMO AVVIO ================= */
@@ -1404,7 +1440,7 @@ function wizFinish(withRot){
   s.reparti=W.sel.map((n,i)=>({id:uid(),nome:n,colore:REP_COLORS[i%REP_COLORS.length],minimi:{}}));
     s.reparti.forEach(r=>{(W.people[r.nome]||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(nm=>{
     let p=s.persone.find(x=>x.nome.toLowerCase()===nm.toLowerCase());
-    if(p){if(!p.reparti.includes(r.id))p.reparti.push(r.id)}else s.persone.push({id:uid(),nome:nm,reparti:[r.id],ore:36,ferieIni:0,ferieAnno:26,rolIni:0,rolAnno:72,attivo:true})})});
+    if(p){if(!p.reparti.includes(r.id))p.reparti.push(r.id)}else s.persone.push({id:uid(),nome:nm,reparti:[r.id],ore:36,ferieIni:0,ferieAnno:26,rolIni:0,rolAnno:72})})});
   S=s;
   const seq=parseSeq(W.seq).ids;
   const tc=S.codici.filter(c=>c.type==='turno'&&seq.includes(c.id));S.reparti.forEach(r=>tc.forEach(c=>r.minimi[c.id]=1));
@@ -1428,7 +1464,7 @@ const ACT={
   yPrev:()=>{U.y--;renderMain()},yNext:()=>{U.y++;renderMain()},
   print:()=>{if(IN_FRAME){toast(tt('La stampa funziona nell\'app installata'));return}const h=document.querySelector('.printonly');if(h)h.style.display='';window.print();if(h)h.style.display='none'},
   csv:csvExport,
-  cell:b=>{if(U.preview){toast(tt('Prima applica o annulla l\'anteprima della rotazione'));return}if(U.erase)return;openPop(b)},
+  cell:b=>{if(U.preview){toast(tt('Prima applica o annulla l\'anteprima della rotazione'));return}if(U.erase)return;if(fuoriServ(b.dataset.p,b.dataset.k)){closePop();return}openPop(b)},
   erase:()=>{U.erase=!U.erase;U.sel=null;closePop();renderMain();document.body.classList.toggle('erasing',U.erase)},
   pick:b=>{if(!U.sel)return;const prev=cell(U.sel.pid,U.sel.k),nc=b.dataset.c||null;const nuovo=scriviCella(U.sel.pid,U.sel.k,prev,nc);save();closePop();renderMain();if(nuovo)toast(nuovo,undoLast);else if(!nc&&prev)toast(tt('Cella svuotata'),undoLast)},
   closePop:()=>closePop(),
@@ -1480,9 +1516,9 @@ const ACT={
   rotGo:b=>{closePop();if(b.dataset.id){U.rotId=b.dataset.id;U.rotV=null}U.view='rotazioni';render()},
   rotGridRm:()=>{closePop();const a=ymd(U.y,U.m,1),z=ymd(U.y,U.m,dim(U.y,U.m)),ps=new Set(visPersons().map(p=>p.id));rotRemove((p,k)=>ps.has(p)&&k>=a&&k<=z,`${tt('da')} ${MESI[U.m]} ${U.y}`)},
   // personale
-  pAdd:()=>{const p={id:uid(),nome:tt('Nuova persona'),reparti:U.rep!=='all'?[U.rep]:(S.reparti[0]?[S.reparti[0].id]:[]),ore:36,ferieIni:0,ferieAnno:26,rolIni:0,rolAnno:72,attivo:true};S.persone.push(p);save();render();setTimeout(()=>{const el=document.querySelector(`[data-ch="pNome"][data-id="${p.id}"]`);if(el){el.focus();el.select()}},30)},
-  pPaste:async()=>{const t=await dlg({title:tt('Incolla un elenco di nomi'),text:tt('Uno per riga, oppure separati da virgola. Puoi copiarli da una colonna di Excel.'),area:'',placeholder:tt('Rossi Maria\nBianchi Paolo'),ok:tt('Aggiungi')});if(!t)return;let n=0;t.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean).forEach(nm=>{S.persone.push({id:uid(),nome:nm,reparti:U.rep!=='all'?[U.rep]:(S.reparti[0]?[S.reparti[0].id]:[]),ore:36,ferieIni:0,ferieAnno:26,rolIni:0,rolAnno:72,attivo:true});n++});save();render();toast(n+tt(' persone aggiunte'))},
-  pDel:async b=>{const p=S.persone[persIdx(b.dataset.id)];if(!p||!await ask(tt('Eliminare ')+p.nome+'?',tt('Vengono eliminati anche tutti i suoi turni. In alternativa puoi togliere la spunta «Attivo».'),tt('Elimina'),true))return;S.persone.splice(persIdx(p.id),1);delete S.turni[p.id];if(S.invii)delete S.invii[p.id];S.rotazioni.forEach(r=>(r.versions||[]).forEach(v=>v.rows=v.rows.filter(x=>x.pid!==p.id)));save();render()},
+  pAdd:()=>{const p={id:uid(),nome:tt('Nuova persona'),reparti:U.rep!=='all'?[U.rep]:(S.reparti[0]?[S.reparti[0].id]:[]),ore:36,ferieIni:0,ferieAnno:26,rolIni:0,rolAnno:72};S.persone.push(p);save();render();setTimeout(()=>{const el=document.querySelector(`[data-ch="pNome"][data-id="${p.id}"]`);if(el){el.focus();el.select()}},30)},
+  pPaste:async()=>{const t=await dlg({title:tt('Incolla un elenco di nomi'),text:tt('Uno per riga, oppure separati da virgola. Puoi copiarli da una colonna di Excel.'),area:'',placeholder:tt('Rossi Maria\nBianchi Paolo'),ok:tt('Aggiungi')});if(!t)return;let n=0;t.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean).forEach(nm=>{S.persone.push({id:uid(),nome:nm,reparti:U.rep!=='all'?[U.rep]:(S.reparti[0]?[S.reparti[0].id]:[]),ore:36,ferieIni:0,ferieAnno:26,rolIni:0,rolAnno:72});n++});save();render();toast(n+tt(' persone aggiunte'))},
+  pDel:async b=>{const p=S.persone[persIdx(b.dataset.id)];if(!p||!await ask(tt('Eliminare ')+p.nome+'?',tt('Vengono eliminati anche tutti i suoi turni. In alternativa puoi mettere la data di fine servizio.'),tt('Elimina'),true))return;S.persone.splice(persIdx(p.id),1);delete S.turni[p.id];if(S.invii)delete S.invii[p.id];S.rotazioni.forEach(r=>(r.versions||[]).forEach(v=>v.rows=v.rows.filter(x=>x.pid!==p.id)));save();render()},
   pUp:b=>movePerson(b.dataset.id,-1),pDown:b=>movePerson(b.dataset.id,1),
   pRep:b=>{const p=S.persone[persIdx(b.dataset.id)];const r=b.dataset.r;p.reparti=p.reparti||[];p.reparti=p.reparti.includes(r)?p.reparti.filter(x=>x!==r):p.reparti.concat(r);save();render()},
   scheda:b=>apriScheda(b.dataset.id),
@@ -1524,7 +1560,7 @@ const CH={
   rotRep:el=>{curRot().rep=el.value;save();renderMain()},
   rotDal:el=>{const r=curRot(),V=curVer(r),v=el.value;if(!v||r.versions.some(x=>x!==V&&x.dal===v)){toast(tt('Data non valida o già usata'));renderMain();return}V.dal=v;U.rotV=rotVersions(r).indexOf(V);save();renderMain()},
   rotStart:el=>{const v=el.value;if(!v||dowM(v)!==0){toast(tt('L\'inizio del ciclo deve essere un lunedì'));renderMain();return}curVer(curRot()).start=v;save();renderMain()},
-  rotAddP:el=>{const V=curVer(curRot()),v=el.value;if(!v)return;const add=v==='*'?visPersons(curRot().rep).filter(p=>!V.rows.some(r=>r.pid===p.id)).map(p=>p.id):[v];add.forEach(pid=>V.rows.push(newRow(pid,V.weeks,true)));save();renderMain()},
+  rotAddP:el=>{const V=curVer(curRot()),v=el.value;if(!v)return;const add=v==='*'?visPersons(curRot().rep,TODAY,FINE).filter(p=>!V.rows.some(r=>r.pid===p.id)).map(p=>p.id):[v];add.forEach(pid=>V.rows.push(newRow(pid,V.weeks,true)));save();renderMain()},
   rotRules:el=>{const r=repById(curRot().rep);r[el.dataset.f]=Math.max(0,parseInt(el.value)||0);save();renderMain()},
   rotFrom:el=>{curRot().from=el.value;save()},rotTo:el=>{curRot().to=el.value;save()},
   rotOpt:el=>{curRot().opt[el.dataset.f]=el.checked;save();renderMain()},
@@ -1533,7 +1569,9 @@ const CH={
   invNota:el=>{S.invioNota=el.value.trim();save();renderMain()},
   pNome:el=>{const p=S.persone[persIdx(el.dataset.id)];p.nome=el.value.trim()||p.nome;save();renderSide()},
   pNum:el=>{const p=S.persone[persIdx(el.dataset.id)];p[el.dataset.f]=parseFloat(String(el.value).replace(',','.'))||0;save()},
-  pAtt:el=>{const p=S.persone[persIdx(el.dataset.id)];p.attivo=el.checked;save();renderSide()},
+  // non si ridisegna la tabella: mentre si scrive l'anno il campo cambia a ogni cifra e perderebbe il cursore
+  pServ:el=>{const p=S.persone[persIdx(el.dataset.id)],v=f=>document.querySelector(`[data-ch="pServ"][data-f="${f}"][data-id="${p.id}"]`).value,e=scriviServ(p,v('dal'),v('al'));
+    $('#srv_'+p.id).innerHTML=e?`<b style="color:var(--bad)">${e} ${tt('Date non salvate.')}</b>`:statoServ(p);if(!e){save();renderSide()}},
   rNome:el=>{const r=repById(el.dataset.id);r.nome=el.value.trim()||r.nome;save();renderSide()},
   rColor:el=>{const r=repById(el.dataset.id);r.colore=el.value;save();renderSide()},
   rMin:el=>{const r=repById(el.dataset.id);(r.minimi=r.minimi||{})[el.dataset.c]=Math.max(0,parseInt(el.value)||0);save()},
