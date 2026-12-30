@@ -14,7 +14,7 @@ riportarlo identico, altrimenti il caricamento viene rifiutato. Nella scheda del
 - Questionario dell'età: app di utilità/produttività, nessun contenuto sensibile, nessuna comunicazione tra utenti, nessun acquisto.
 
 ## Pacchetto
-`InTurno-2.9.0.msixbundle`, dalla release `v2.9.0` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
+`InTurno-2.9.1.msixbundle`, dalla release `v2.9.1` (dalla 2.0 il programma è tutto nel pacchetto, in italiano e inglese)
 
 ## Descrizione breve
 Organizza i turni di lavoro di uno o più reparti: griglia mensile, rotazioni, copertura minima e saldi di ferie e ROL. Senza account: i dati restano sul tuo PC.
@@ -87,20 +87,8 @@ turni, turnario, rotazione turni, ferie, ROL, reparto, personale
 9. `9-guida-it.png`: La guida dentro l'app, per chi inizia
 
 ## Novità di questa versione
-Valgono per chi passa alla 2.9 da una versione qualsiasi.
-
-La versione 2.9 raccoglie tutte le novità degli ultimi aggiornamenti:
-• Nuovo aspetto: griglia più leggibile, settimane separate, domeniche e festività in rosso, ricerca per nome e menu che si riduce a icone sui notebook
-• Orario completo in PDF, da mandare al gruppo: malattia e permessi 104 compaiono come assenza, senza il motivo
-• Messaggi WhatsApp più chiari, divisi per settimana
-• Guida dentro l'app: ogni pagina e ogni funzione spiegate a chi inizia
-• Pagina Statistiche per mese o per anno e totali di ogni persona accanto alla griglia
-• Avvisi su riposi troppo corti e troppi giorni di lavoro di fila
-• «Assegna periodo» per ferie o turni su più giorni, e pausa non pagata nei codici turno
-• Data di inizio e di fine servizio per ogni persona
-• Salvataggio automatico, annullamento dell'ultima modifica in ogni pagina e copia automatica del backup nella cartella che scegli
-• Festività da evidenziare a tua scelta e stampa rifatta, su un foglio A4
-Usavi InTurno prima della 2.0? Al primo avvio scegli «Recupera i turni di prima», scarica il backup dalla pagina che si apre in Edge, poi torna nell'app e scegli «Apri un backup».
+• Orario completo in PDF più leggibile: i turni di giorno hanno lo sfondo bianco e risaltano notti, riposi e assenze
+• Nel PDF si vedono anche festività goduta, corsi e recuperi, come ferie e ROL; tutte le altre assenze restano «Ass», senza il motivo
 
 ## Note per la certificazione
 > InTurno is a desktop app (.NET Framework, WebView2) for planning work shifts. All its files are inside the package and it works offline. It replaces the previous PWA package with the same identity. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links), or save the monthly schedule as a PDF; nothing is sent automatically. On first launch, "Recover my previous shifts" opens our website in Microsoft Edge, only for users of the previous version. To test the app, click "Start from scratch" ("Inizia da zero" in Italian) on the first screen, pick a department, add a few names (one per line) and finish the wizard.

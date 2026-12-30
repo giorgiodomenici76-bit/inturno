@@ -8,7 +8,7 @@ $radice = Split-Path $PSScriptRoot
 $p = Get-Content "$radice/store/pacchetto.json" -Raw | ConvertFrom-Json
 $app = Get-Content "$radice/store/app.json" -Raw | ConvertFrom-Json
 $v = $app.versione
-$breve = $v -replace '\.\d+$', ''
+$breve = $v -replace '\.0$', '' # 2.9.0 si mostra «2.9», 2.9.1 per intero
 if (-not (Select-String -Path "$radice/index.html" -SimpleMatch "versione $breve " -Quiet)) { throw "index.html non mostra la versione $breve" }
 
 New-Item -ItemType Directory -Force $Uscita | Out-Null

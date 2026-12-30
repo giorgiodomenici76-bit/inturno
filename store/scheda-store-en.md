@@ -79,18 +79,8 @@ Non si cambia: l'indirizzo è uno solo, in **Proprietà**, e resta `privacy.html
 9. `9-guida-en.png`: The guide inside the app, for beginners
 
 ## What's new
-Version 2.9 brings together everything new from the latest updates:
-• New look: clearer grid, separate weeks, Sundays and holidays in red, search by name and a menu that shrinks to icons on laptops
-• Full schedule as a PDF, to send to the group: sick leave and carer's leave appear as an absence, without the reason
-• Clearer WhatsApp messages, split by week
-• Guide inside the app: every page and feature explained for beginners
-• Statistics page by month or year, and totals for each person next to the grid
-• Warnings for short rest and too many working days in a row
-• “Fill a period” for holidays or shifts over several days, and unpaid breaks in shift codes
-• Employment start and end dates for each person
-• Automatic saving, undo for the last change on every page and an automatic backup copy in the folder you choose
-• Choose which public holidays to highlight, and redesigned printing on one A4 sheet
-Used InTurno before version 2.0? On first launch choose “Recover my previous shifts”, download the backup from the page that opens in Edge, then go back to the app and choose “Open a backup”.
+• Clearer PDF of the full schedule: day shifts have a white background, so nights, rest days and absences stand out
+• The PDF now also shows public holidays taken, training and time recovered, like holiday and TOIL; all other absences stay “Abs”, without the reason
 
 ## Notes for certification
 > InTurno is a desktop app (.NET Framework, WebView2) for planning work shifts. All its files are inside the package and it works offline. It replaces the previous PWA package with the same identity. No account is needed and everything is stored locally. Optionally, the user can open WhatsApp or the default mail app with a prefilled message (wa.me and mailto links), or save the monthly schedule as a PDF; nothing is sent automatically. On first launch, "Recover my previous shifts" opens our website in Microsoft Edge, only for users of the previous version. To test the app, click "Start from scratch" ("Inizia da zero" in Italian) on the first screen, pick a department, add a few names (one per line) and finish the wizard.
