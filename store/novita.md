@@ -4,9 +4,18 @@ Il testo sotto il titolo di ogni versione diventa «Novità di questa versione»
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
 ## 2.9.0
-• Orario completo in PDF: in «Invia ai dipendenti» crei il mese di tutto il reparto in un foglio, da mandare al gruppo WhatsApp
-• Il messaggio WhatsApp con i turni è più facile da leggere: settimane separate e turni in grassetto
-• Nei messaggi e nel PDF malattia e permessi 104 compaiono come assenza, senza il motivo
+La versione 2.9 raccoglie tutte le novità degli ultimi aggiornamenti:
+• Nuovo aspetto: griglia più leggibile, settimane separate, domeniche e festività in rosso, ricerca per nome e menu che si riduce a icone sui notebook
+• Orario completo in PDF, da mandare al gruppo: malattia e permessi 104 compaiono come assenza, senza il motivo
+• Messaggi WhatsApp più chiari, divisi per settimana
+• Guida dentro l'app: ogni pagina e ogni funzione spiegate a chi inizia
+• Pagina Statistiche per mese o per anno e totali di ogni persona accanto alla griglia
+• Avvisi su riposi troppo corti e troppi giorni di lavoro di fila
+• «Assegna periodo» per ferie o turni su più giorni, e pausa non pagata nei codici turno
+• Data di inizio e di fine servizio per ogni persona
+• Salvataggio automatico, annullamento dell'ultima modifica in ogni pagina e copia automatica del backup nella cartella che scegli
+• Festività da evidenziare a tua scelta e stampa rifatta, su un foglio A4
+Usavi InTurno prima della 2.0? Al primo avvio scegli «Recupera i turni di prima», scarica il backup dalla pagina che si apre in Edge, poi torna nell'app e scegli «Apri un backup».
 
 ## 2.8.0
 • Nuova pagina Guida: spiega ogni pagina e ogni funzione a chi inizia da zero, dal primo avvio al lavoro di ogni mese, con le risposte ai problemi più comuni
