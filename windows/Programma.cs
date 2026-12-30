@@ -231,8 +231,8 @@ namespace InTurno
             var prima = FileCopia();
             using (var d = new FolderBrowserDialog
             {
-                Description = Programma.T("Scegli dove tenere la copia automatica dei turni. Se il PC si rompe, la salva solo una cartella fuori dal PC: una chiavetta o OneDrive.",
-                                          "Choose where to keep the automatic copy of your shifts. Only a folder outside this PC, such as a USB stick or OneDrive, protects you if the PC breaks."),
+                Description = Programma.T("Scegli dove tenere la copia automatica. Meglio fuori dal PC (chiavetta o OneDrive) e in una cartella solo tua: il file non ha una password e contiene nomi, contatti e assenze.",
+                                          "Choose where to keep the automatic copy. Best outside this PC (USB stick or OneDrive) and in a folder only you can open: the file has no password and contains names, contacts and absences."),
                 SelectedPath = prima != null && Directory.Exists(Path.GetDirectoryName(prima)) ? Path.GetDirectoryName(prima)
                              : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
             })
