@@ -308,7 +308,8 @@ input[type=color]{width:38px;height:32px;border:1px solid var(--line2);border-ra
    I testi nel codice sono in italiano, dentro tt(); EN contiene la traduzione. Un testo che manca in EN resta in italiano.
    I nomi inseriti dall'utente (reparti, codici, persone) non si traducono mai. */
 const KEY_LINGUA='inturno-lang';
-const LANG=(()=>{let l=null;try{l=localStorage.getItem(KEY_LINGUA);if(l!=='it'&&l!=='en'){l=localStorage.getItem('inturno-v1')||/^it/i.test(navigator.language||'it')?'it':'en';localStorage.setItem(KEY_LINGUA,l)}}catch(e){l=l||'it'}return l})();
+// Chi ha già dei turni ma nessuna lingua salvata viene da prima della 1.3, che era solo in italiano: resta in italiano, qualunque sia la lingua del PC.
+const LANG=(()=>{let l=null;try{l=localStorage.getItem(KEY_LINGUA);if(l!=='it'&&l!=='en'){l=(localStorage.getItem('inturno-v1')||/^it/i.test(navigator.language||'it'))?'it':'en';localStorage.setItem(KEY_LINGUA,l)}}catch(e){l=l||'it'}return l})();
 const LOC=LANG==='it'?'it-IT':'en-GB';
 document.documentElement.lang=LANG;
 const EN={
@@ -647,7 +648,7 @@ const EN={
   'Ricomincia da zero':'Start over',
   'Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.':'Deletes departments, people, codes and shifts from this PC and reopens the first-run setup. Make a backup first.',
   'Cancella tutto…':'Delete everything…',
-  'InTurno · versione 2.9.1 ·':'InTurno · version 2.9.1 ·',
+  'InTurno · versione 2.9.2 ·':'InTurno · version 2.9.2 ·',
   'Informativa privacy':'Privacy policy',
   'Benvenuto':'Welcome',
   'Come funziona':'How it works',
@@ -783,8 +784,14 @@ const EN={
   '» sostituisce tutti i dati attuali su questo PC.':'” replaces all current data on this PC.',
   'Apri backup':'Open backup',
   'Backup aperto':'Backup opened',
-  'File non valido':'Invalid file',
   'Questo file non è un backup di InTurno.':'This file is not an InTurno backup.',
+  'Backup non aperto':'Backup not opened',
+  'Questo backup è di una versione più recente di InTurno. Aggiorna l\'app dal Microsoft Store e riprova.':'This backup comes from a newer version of InTurno. Update the app from the Microsoft Store and try again.',
+  'Questo backup è rovinato o incompleto. I dati che hai ora in InTurno non sono cambiati: prova con un altro file di backup.':'This backup is damaged or incomplete. The data you have in InTurno now has not changed: try another backup file.',
+  'Parte del file con il problema:':'Part of the file with the problem:',
+  'Non c\'è abbastanza spazio per salvare questo backup. I dati che hai ora in InTurno non sono cambiati.':'There is not enough space to save this backup. The data you have in InTurno now has not changed.',
+  'Il file non ha una password e contiene nomi, contatti e assenze: scegli una cartella che apri solo tu.':'The file has no password and contains names, contacts and absences: choose a folder that only you can open.',
+  'Se la disattivi, il file resta nella cartella: se non lo vuoi più, eliminalo tu.':'If you turn it off, the file stays in the folder: if you no longer want it, delete it yourself.',
   'Pausa non pagata, in minuti':'Unpaid break, in minutes',
   'Pausa (min)':'Break (min)',
   'La pausa si toglie dalle ore lavorate nei totali e nelle statistiche.':'The break is taken off the hours worked in totals and statistics.',
@@ -977,7 +984,7 @@ function dalPC(m){const[st,ora,...f]=String(m).split('\n');
   if(!S.setupDone){if(U.wiz&&U.wiz.step===0)render()}else{renderSaveBox();const c=$('#copia');if(c)c.innerHTML=cardCopia()}}
 const oraCopia=()=>COPIA.ora?new Date(COPIA.ora).toLocaleString(LOC,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 function cardCopia(){return`<h2 style="font-size:17px">${tt('Copia automatica')}</h2>
-    <div class="muted">${tt('A ogni modifica InTurno aggiorna da solo un file di backup nella cartella che scegli. Il file è uno solo e viene sempre sovrascritto. Per essere al sicuro anche se il PC si rompe, scegli una chiavetta o una cartella di OneDrive.')}</div>
+    <div class="muted">${tt('A ogni modifica InTurno aggiorna da solo un file di backup nella cartella che scegli. Il file è uno solo e viene sempre sovrascritto. Per essere al sicuro anche se il PC si rompe, scegli una chiavetta o una cartella di OneDrive.')} <b>${tt('Il file non ha una password e contiene nomi, contatti e assenze: scegli una cartella che apri solo tu.')}</b>${COPIA.on?' '+tt('Se la disattivi, il file resta nella cartella: se non lo vuoi più, eliminalo tu.'):''}</div>
     ${COPIA.on?`<div>${COPIA.err?`<b style="color:var(--bad)">${tt('Ultima copia non riuscita: controlla che la cartella ci sia ancora.')}</b>`:`<b>${tt('Attiva')}</b>${COPIA.ora?' · '+tt('ultima copia')+' '+oraCopia():''}`}<div class="small muted" style="overflow-wrap:anywhere">${esc(COPIA.file)}</div></div>`:''}
     <div class="row"><button class="btn${COPIA.on?'':' pri'}" data-act="copiaScegli">${COPIA.on?tt('Cambia cartella…'):tt('Scegli la cartella…')}</button>${COPIA.on?`${COPIA.err?`<button class="btn" data-act="copiaRiprova">${tt('Riprova')}</button>`:''}<button class="btn" data-act="copiaFerma">${tt('Disattiva')}</button>`:''}</div>`}
 function save(muto){const n=JSON.stringify(S);if(n===LAST)return;
@@ -1228,13 +1235,14 @@ function seqToRotation(nome,repId,seqIds,startK,pids,shift){
   const V={id:uid(),dal:startK,start:m,weeks:W,rows:[]};
   pids.forEach((pid,p)=>{const row=newRow(pid,W,false);for(let i=0;i<W*7;i++)row.w[Math.floor(i/7)][i%7]=seqIds[(((i-delta+p*shift)%L)+L)%L];V.rows.push(row)});
   return{id:uid(),nome,rep:repId,versions:[V],from:startK,to:addD(startK,364),opt:{fixed:true,rest:false,fill:false},fill:defaultFill()}}
+/* Rotazioni della 1.0 (una sequenza sola) nella forma di oggi. Restituisce true se ha cambiato qualcosa. */
 function migrateRotations(){
   if(!Array.isArray(S.rotazioni))S.rotazioni=[];
-  if(!S.rotazioni.some(r=>!r.versions))return;
+  if(!S.rotazioni.some(r=>!r.versions))return false;
   const r0=S.reparti[0];const st=ymd(NOW.getFullYear(),NOW.getMonth(),1);
   S.rotazioni=S.rotazioni.map(r=>{if(r.versions)return r;if(!r0||!r.seq||!r.seq.length)return null;
     const ps=visPersons(r0.id).map(p=>p.id);const x=seqToRotation(r.nome||tt('Rotazione'),r0.id,r.seq,st,ps,Math.max(1,Math.round(r.seq.length/Math.max(1,ps.length))));x.id=r.id;return x}).filter(Boolean);
-  save(true)}
+  return true}
 
 /* Calcola cosa metterebbe la rotazione, senza scrivere nulla. Riempie solo celle vuote. */
 function rotPlan(rot,from,to,opt){
@@ -1750,7 +1758,7 @@ function vImpostazioni(){
     <div class="muted">${tt('Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.')}${NATIVA?' '+tt('La copia automatica si ferma e il suo file resta dov\'è: se non lo vuoi più, eliminalo tu.'):''}</div>
     <div><button class="btn danger" data-act="reset">${tt('Cancella tutto…')}</button></div>
   </div>
-  <div class="small muted">${tt('InTurno · versione 2.9.1 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
+  <div class="small muted">${tt('InTurno · versione 2.9.2 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
 }
 
 /* ================= GUIDA =================
@@ -1887,8 +1895,9 @@ const GUIDA=LANG==='it'?[
   ['Festività',`<p>Spunta quelle da evidenziare in rosso e scrivi la festa patronale come giorno/mese, per esempio 24/06. Le domeniche sono sempre in rosso.</p>`],
   ['Fare un backup',`<p>Premi [[Scarica backup]]. Si crea un file, di solito nella cartella Download, con dentro tutto: persone, turni, codici e impostazioni. Copialo su una chiavetta o in una cartella come OneDrive. Contiene dati personali: conservalo in un posto sicuro.</p>`],
   ['Recuperare un backup o cambiare computer',`<ol><li>Installa InTurno sul nuovo computer.</li><li>Nella prima schermata premi [[Apri un backup…]] e scegli il file.</li></ol>
-   <p>Se InTurno contiene già dei turni, il backup <b>li sostituisce tutti</b>, non li aggiunge.</p>`],
+   <p>Se InTurno contiene già dei turni, il backup <b>li sostituisce tutti</b>, non li aggiunge. Prima InTurno controlla il file: se è rovinato te lo dice e i tuoi turni restano come sono.</p>`],
   ['Copia automatica (solo app Windows)',`<p>Con [[Scegli la cartella…]] InTurno tiene aggiornato da solo un file di backup a ogni modifica. Meglio una chiavetta o una cartella di OneDrive, così lo ritrovi anche se il PC si rompe. Se la cartella non c'è più, compare un avviso: ricollega la chiavetta e premi [[Riprova]].</p>
+   <p>Il file non ha una password e contiene nomi, contatti e assenze: scegli una cartella che apri solo tu. Se premi [[Disattiva]] il file resta lì: se non lo vuoi più, eliminalo.</p>
    <p>Il file è uno solo e segue anche gli errori. Ogni tanto scarica lo stesso un backup a mano, per avere una copia più vecchia.</p>`],
   ['Ricominciare da zero',`<p>[[Cancella tutto…]] elimina tutti i dati e riapre il primo avvio. Non si può annullare: fai prima un backup.</p>`]]],
 ['mese','turni','Il lavoro di ogni mese','','Una volta impostato InTurno, un mese si prepara così.',[
@@ -2038,8 +2047,9 @@ const GUIDA=LANG==='it'?[
   ['Public holidays',`<p>Tick the ones to highlight in red. The list has the Italian public holidays. You can add one local holiday as day/month, for example 24/06. Sundays are always red.</p>`],
   ['Making a backup',`<p>Press [[Scarica backup]]. It creates a file, usually in the Downloads folder, with everything in it: people, shifts, codes and settings. Copy it to a USB stick or a folder such as OneDrive. It contains personal data: keep it somewhere safe.</p>`],
   ['Restoring a backup or changing computer',`<ol><li>Install InTurno on the new computer.</li><li>On the first screen press [[Apri un backup…]] and choose the file.</li></ol>
-   <p>If InTurno already contains shifts, the backup <b>replaces them all</b>, it does not add to them.</p>`],
+   <p>If InTurno already contains shifts, the backup <b>replaces them all</b>, it does not add to them. InTurno checks the file first: if it is damaged it tells you, and your shifts stay as they are.</p>`],
   ['Automatic copy (Windows app only)',`<p>With [[Scegli la cartella…]] InTurno keeps one backup file up to date after every change. A USB stick or a OneDrive folder is best, so you still have it if the PC breaks. If the folder is no longer there you get a notice: reconnect the stick and press [[Riprova]].</p>
+   <p>The file has no password and contains names, contacts and absences: choose a folder that only you can open. If you press [[Disattiva]] the file stays there: delete it if you no longer want it.</p>
    <p>There is only one file, and it follows your mistakes too. Now and then download a backup by hand as well, to have an older copy.</p>`],
   ['Starting over',`<p>[[Cancella tutto…]] deletes all the data and opens the first start again. It cannot be undone: make a backup first.</p>`]]],
 ['mese','turni','The monthly routine','','Once InTurno is set up, this is how you prepare a month.',[
@@ -2345,19 +2355,69 @@ document.addEventListener('keydown',e=>{
     if(exact&&!longer)fin();else if(!longer&&!exact){U.buf='';toast(tt('Nessun codice con questa sigla'))}else U.bufT=setTimeout(fin,700)}
 });
 $('#sForm').addEventListener('submit',e=>{e.preventDefault();U.per?applicaPeriodo():salvaScheda()});
+/* ================= apertura di un backup =================
+   Il file si controlla tutto prima di toccare i dati. Passa tutto quello che una versione qualsiasi di InTurno può aver scritto, dalla 1.0 in poi
+   (campi che allora non c'erano, celle con un codice eliminato, rotazioni di un reparto eliminato); un file rovinato si rifiuta, perché
+   salvato così lascerebbe l'app vuota anche dopo averla riaperta. Gli id finiscono nell'HTML: niente spazi, virgolette o segni < >. */
+function controllaBackup(d){
+  const ogg=x=>!!x&&typeof x==='object'&&!Array.isArray(x),no=x=>x===undefined||x===null;
+  if(!ogg(d)||!Array.isArray(d.persone)||!Array.isArray(d.codici)||!Array.isArray(d.reparti)||!('turni' in d))throw new Error(tt('Questo file non è un backup di InTurno.'));
+  if(+d.v>1)throw new Error(tt('Questo backup è di una versione più recente di InTurno. Aggiorna l\'app dal Microsoft Store e riprova.'));
+  let dove='';
+  const chiedi=ok=>{if(!ok)throw new Error(`${tt('Questo backup è rovinato o incompleto. I dati che hai ora in InTurno non sono cambiati: prova con un altro file di backup.')}\n\n${tt('Parte del file con il problema:')} ${dove}`)};
+  const id=x=>typeof x==='string'&&/^[^\s<>"'&`|*]{1,64}$/.test(x)&&!(x in {}),data=x=>typeof x==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x);
+  const testi=(o,...ff)=>ff.forEach(f=>{if(no(o[f]))delete o[f];else chiedi(typeof o[f]==='string')});
+  const numeri=(o,...ff)=>ff.forEach(f=>{if(no(o[f])||o[f]===''){delete o[f];return}chiedi(/^(number|string)$/.test(typeof o[f])&&isFinite(o[f]));o[f]=+o[f]});
+  const date=(o,...ff)=>ff.forEach(f=>{if(!o[f])delete o[f];else chiedi(data(o[f]))});
+  const lista=(o,f,ok)=>{if(no(o[f]))o[f]=[];chiedi(Array.isArray(o[f])&&o[f].every(ok))};
+  const mappa=(o,ok)=>{chiedi(ogg(o));for(const k in o)ok(k,o[k])};
+  const elenco=(l,f)=>{const visti=new Set();l.forEach(x=>{chiedi(ogg(x)&&id(x.id)&&!visti.has(x.id));visti.add(x.id);f(x)})};
+  dove=tt('Impostazioni e backup');
+  testi(d,'org','invioNota','patrono','festivi','colori','vistaTurni');numeri(d,'annoSaldi','riposoMin','lastBackup','createdAt');
+  chiedi(!d.patrono||/^\d\d-\d\d$/.test(d.patrono));if(!no(d.festNo))lista(d,'festNo',x=>typeof x==='string');
+  dove=tt('Reparti');
+  elenco(d.reparti,r=>{chiedi(typeof r.nome==='string');testi(r,'colore');numeri(r,'riposiSett','maxFila');if(no(r.minimi))r.minimi={};mappa(r.minimi,k=>{chiedi(id(k));numeri(r.minimi,k)})});
+  dove=tt('Codici turno');
+  elenco(d.codici,c=>{chiedi(typeof c.k==='string'&&['turno','riposo','assenza'].includes(c.type));testi(c,'label','color','from','to','scala','st');numeri(c,'ore','pausa');
+    ['label','from','to','scala'].forEach(f=>{if(no(c[f]))c[f]=''});if(no(c.color))c.color='#cccccc'});
+  dove=tt('Personale');
+  elenco(d.persone,p=>{chiedi(typeof p.nome==='string');lista(p,'reparti',id);testi(p,'cell','email');numeri(p,'ore','ferieIni','ferieAnno','rolIni','rolAnno');date(p,'dal','al')});
+  dove=tt('Turni');
+  mappa(d.turni,(pid,g)=>{chiedi(id(pid));mappa(g,(k,c)=>chiedi(data(k)&&(!c||id(c))))});
+  dove=tt('Rotazioni');
+  if(no(d.rotazioni))d.rotazioni=[];chiedi(Array.isArray(d.rotazioni));
+  elenco(d.rotazioni,r=>{testi(r,'nome');if(no(r.nome))r.nome=tt('Rotazione');
+    if(no(r.versions)){delete r.versions;lista(r,'seq',id);return}
+    chiedi(r.versions.length>0);lista(r,'versions',ogg);lista(r,'fill',id);date(r,'from','to');if(no(r.opt))r.opt={fixed:true,rest:true,fill:true};chiedi(ogg(r.opt));
+    r.versions.forEach(v=>{chiedi(data(v.dal)&&data(v.start)&&Number.isInteger(v.weeks)&&v.weeks>=1&&v.weeks<=16);
+      lista(v,'rows',x=>ogg(x)&&id(x.pid)&&Array.isArray(x.w)&&x.w.length>=v.weeks&&x.w.every(s=>Array.isArray(s)&&s.length===7&&s.every(c=>!c||id(c))))})});
+  d.rotazioni=d.rotazioni.filter(r=>!r.versions||d.reparti.some(x=>x.id===r.rep)); // come quando si elimina un reparto
+  if(no(d.rotGen))delete d.rotGen;else mappa(d.rotGen,(pid,g)=>{chiedi(id(pid));mappa(g,(k,m)=>chiedi(data(k)&&ogg(m)&&id(m.b)&&id(m.c)))});
+  if(no(d.rotBatches))delete d.rotBatches;else lista(d,'rotBatches',x=>ogg(x)&&id(x.b)&&data(x.from)&&data(x.to));
+  dove=tt('Invia ai dipendenti');
+  if(no(d.invii))delete d.invii;else mappa(d.invii,(pid,mm)=>{chiedi(id(pid));mappa(mm,(m,vie)=>mappa(vie,(v,x)=>chiedi(ogg(x)&&isFinite(x.t))))});
+  delete d.app;return Object.assign(blank(),d,{v:1,setupDone:true})}
+/* Mette i dati del backup al posto di quelli attuali. Prima li disegna e poi li salva: se qualcosa non va torna tutto com'era. */
+function apriDati(nuovi){
+  const prima={S,U:Object.assign({},U),LAST,undo:UNDO.slice()},pulisci=()=>{for(const k in HC)delete HC[k]};
+  const torna=()=>{S=prima.S;Object.assign(U,prima.U);LAST=prima.LAST;UNDO.splice(0,UNDO.length,...prima.undo);pulisci()};
+  try{S=nuovi;pulisci();migrateRotations();Object.assign(U,{wiz:null,rep:'all',view:'turni',sel:null,preview:null,rotId:null,rotV:null,stId:null});render()}catch(e){torna();render();throw e}
+  save();
+  if(!saveOk){torna();if(S.setupDone)scrivi(JSON.stringify(S));else saveOk=true;render();throw new Error(tt('Non c\'è abbastanza spazio per salvare questo backup. I dati che hai ora in InTurno non sono cambiati.'))}}
 $('#fileIn').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{const d=JSON.parse(await f.text());
-    if(!d||!Array.isArray(d.persone)||!Array.isArray(d.codici)||!Array.isArray(d.reparti)||typeof d.turni!=='object')throw new Error('formato');
+  const errore=text=>dlg({title:tt('Backup non aperto'),text,noCancel:true});
+  let d;try{d=JSON.parse(await f.text())}catch(err){errore(tt('Questo file non è un backup di InTurno.'));return}
+  try{d=controllaBackup(d);
     if(S.setupDone&&!await ask(tt('Aprire questo backup?'),`${tt('«')}${f.name}${tt('» sostituisce tutti i dati attuali su questo PC.')}`,tt('Apri backup'),true))return;
-    delete d.app;S=Object.assign(blank(),d,{setupDone:true});for(const k in HC)delete HC[k];U.wiz=null;U.rep='all';U.view='turni';save();render();toast(tt('Backup aperto'))
-  }catch(err){dlg({title:tt('File non valido'),text:tt('Questo file non è un backup di InTurno.'),noCancel:true})}
+    apriDati(d);toast(tt('Backup aperto'))
+  }catch(err){errore(err.message)}
 });
 window.addEventListener('resize',closePop);
 document.addEventListener('scroll',e=>{tipOff();if(e.target.id!=='pop'&&e.target.id!=='cerca')closePop()},true);
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!NATIVA){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-migrateRotations();
+if(migrateRotations())save(true);
 LAST=JSON.stringify(S);UNDO.length=0;
 render();
 // Chiamata dall'app Windows prima di chiudere la finestra: riscrive tutto per sicurezza e manda la copia in attesa.

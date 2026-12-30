@@ -33,3 +33,14 @@ Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\msed
 $env:FAMIGLIA = powershell -NoProfile -Command "(Get-AppxPackage $($p.nome)).PackageFamilyName"
 $env:FOTO = (Resolve-Path $Foto).Path
 node "$PSScriptRoot/prova-app.mjs"
+
+# PC senza WebView2: con questa regola l'app lo cerca in una cartella vuota. Deve comparire il messaggio con le istruzioni, non un errore.
+Get-Process InTurno -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep 3
+$vuota = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/senza-webview2"
+foreach ($r in 'HKCU:', 'HKLM:') {
+  $chiave = "$r\Software\Policies\Microsoft\Edge\WebView2\BrowserExecutableFolder"
+  New-Item $chiave -Force | Out-Null
+  Set-ItemProperty $chiave 'InTurno.exe' $vuota.FullName
+}
+powershell -NoProfile -File "$PSScriptRoot/prova-senza-webview2.ps1" -Famiglia $env:FAMIGLIA -Foto $env:FOTO

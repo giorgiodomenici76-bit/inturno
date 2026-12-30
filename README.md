@@ -21,7 +21,7 @@ Programma per i turni di lavoro di uno o più reparti. Funziona senza connession
 ## Nuova versione
 
 1. Cambiare la versione in `store/app.json`, `index.html` e `sw.js`; scrivere le novità in `store/novita.md`. Se cambia una funzione, aggiornare anche la guida dell'app (`GUIDA` in `index.html`, italiano e inglese).
-2. La pull request costruisce l'app, la installa e la prova senza Internet («Prova app Windows»). Pacchetto e schermate sono tra gli Artifacts.
+2. La pull request prova lingua e apertura dei backup (`strumenti/prova-backup.mjs`), poi costruisce l'app, la installa e la prova senza Internet («Prova app Windows»). Pacchetto e schermate sono tra gli Artifacts.
 3. Unita la pull request: **Actions → Pacchetto Store → Run workflow** crea la release con il pacchetto da caricare nel Partner Center.
 
 L'indirizzo interno `inturno.example` in `windows/Programma.cs` non va mai cambiato: i dati salvati sono legati a quel nome.
