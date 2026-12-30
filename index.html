@@ -581,7 +581,7 @@ const EN={
   'Assente':'Absent',
   'Turni di':'Shifts for',
   'Orario completo in PDF':'Full schedule as a PDF',
-  'Tutti i turni del mese in un foglio, da mandare al gruppo. Malattia, permessi 104 e simili compaiono come «Ass», senza il motivo.':'All the shifts for the month on one sheet, to send to the group. Sick leave, carer\'s leave and similar appear as “Abs”, without the reason.',
+  'Tutti i turni del mese in un foglio, da mandare al gruppo. Ferie, ROL e festività goduta si vedono; malattia, permessi 104 e le altre assenze compaiono come «Ass», senza il motivo.':'All the shifts for the month on one sheet, to send to the group. Holiday, TOIL and public holidays taken are shown; sick leave, carer\'s leave and other absences appear as “Abs”, without the reason.',
   'Condividi il PDF':'Share the PDF',
   'Salva il PDF':'Save the PDF',
   'Ass':'Abs',
@@ -647,7 +647,7 @@ const EN={
   'Ricomincia da zero':'Start over',
   'Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.':'Deletes departments, people, codes and shifts from this PC and reopens the first-run setup. Make a backup first.',
   'Cancella tutto…':'Delete everything…',
-  'InTurno · versione 2.9 ·':'InTurno · version 2.9 ·',
+  'InTurno · versione 2.9.1 ·':'InTurno · version 2.9.1 ·',
   'Informativa privacy':'Privacy policy',
   'Benvenuto':'Welcome',
   'Come funziona':'How it works',
@@ -1618,8 +1618,13 @@ function linkMail(p,y,m){const enc=t=>encodeURIComponent(t.replace(/\n/g,'\r\n')
   const mk=(b,n)=>`mailto:${encodeURIComponent(p.email).replace('%40','@')}?subject=${enc(`${tt('Turni')} ${meseMin(m)} ${y} - ${p.nome}`)}&body=${enc(testoTurni(p,y,m,b,n))}`;
   return [mk(false,false),mk(true,false)].find(l=>l.length<=MAIL_MAX)||mk(true,true)}
 /* ---- orario completo in PDF ----
-   Stesso aspetto della stampa, ma lo leggono tutti: niente copertura e niente motivo delle assenze che non sono ferie o ROL.
-   Ogni foglio è disegnato e messo nel PDF come immagine: così si vedono i nomi in qualsiasi alfabeto, senza librerie. */
+   Stesso aspetto della stampa, ma lo leggono tutti: niente copertura, e le assenze sono «Ass», tranne ferie, ROL e festività goduta.
+   Il Garante privacy (provv. 363 del 23/6/2025) ha sanzionato turni con sigle come MAL e 104 visibili ai colleghi: un codice che non si riconosce resta «Ass».
+   I turni di giorno hanno lo sfondo bianco: risaltano notti, riposi e assenze. */
+const RISERVATE=/malatt|sick|illness|\b104\b|congedo(?! matrim)|parental|matern|patern|infortun|injur|carer|gravid|pregnan|allatt|breastfe|disab|ricover|hospital|medic/i;
+const riservata=c=>c.type==='assenza'&&(c.scala?RISERVATE.test(c.label||'')||/^(MAL|104|CP|SICK|CARE)$/i.test(c.k):!(c.k==='FG'||/festivit|(public|bank) holiday/i.test(c.label||'')));
+const turnoNotte=c=>mins(c.from)!=null&&mins(c.to)!=null?eNotte(c):c.k==='N'||/nott|night/i.test(c.label||''); // senza orari si guarda il nome
+/*   Ogni foglio è disegnato e messo nel PDF come immagine: così si vedono i nomi in qualsiasi alfabeto, senza librerie. */
 function fogliPdf(){
   const Q=10,L=297,H=210,B=8,y=U.y,m=U.m,days=monthDays(y,m),ps=visPersons(),ripo=restCode(),px=.2646;
   const el=()=>{const c=document.createElement('canvas');c.width=L*Q;c.height=H*Q;const x=c.getContext('2d');x.scale(Q,Q);x.fillStyle='#fff';x.fillRect(0,0,L,H);return[c,x]};
@@ -1640,8 +1645,8 @@ function fogliPdf(){
       scrivi(x,GG[d.wd],X(j)+cw/2,y0+2.6,800,9,'#000',cw-.6);scrivi(x,d.d+(d.f?'*':''),X(j)+cw/2,y0+6,800,13,'#000',cw-.6)});
     pg.forEach((p,r)=>days.forEach((d,j)=>{const x1=X(j),y1=yb+r*hr;
       if(!inServ(p,d.k)){x.fillStyle='#e8e8e8';x.fillRect(x1,y1,cw,hr);return}
-      const k=codeById(cell(p.id,d.k));if(!k)return;const ass=k.type==='assenza'&&!k.scala,bg=ass?'#d9d9d9':/^#[0-9a-f]{6}$/i.test(k.color)?k.color:'#cccccc',st=ass?'':k.st;
-      if(st!=='vuoto'){x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(x1+.35,y1+.35,cw-.7,hr-.7,.5);else x.rect(x1+.35,y1+.35,cw-.7,hr-.7);x.fill()}
+      const k=codeById(cell(p.id,d.k));if(!k)return;const ass=riservata(k),giorno=k.type==='turno'&&!turnoNotte(k),bg=ass?'#d9d9d9':/^#[0-9a-f]{6}$/i.test(k.color)?k.color:'#cccccc',st=ass?'':giorno&&!k.st?'vuoto':k.st;
+      if(st!=='vuoto'&&!giorno){x.fillStyle=bg;x.beginPath();if(x.roundRect)x.roundRect(x1+.35,y1+.35,cw-.7,hr-.7,.5);else x.rect(x1+.35,y1+.35,cw-.7,hr-.7);x.fill()}
       scrivi(x,ass?tt('Ass'):k===ripo?'–':k.k,x1+cw/2,y1+hr/2,800,10,st==='rosso'?'#e00000':st||k===ripo?'#000':ink(bg),cw-1.3)}));
     for(let r=1;r<=pg.length;r++)riga(B,yb+r*hr,L-B,yb+r*hr,.25);
     days.forEach((d,j)=>d.lun?riga(X(j),y0,X(j),fine,.8,'#000'):riga(X(j),y0,X(j),fine,j?.25:.4,j?'#444':'#000'));
@@ -1672,7 +1677,7 @@ function vInvio(){
     <div class="seg"><button data-act="mPrev" aria-label="${tt('Mese precedente')}">‹</button><button data-act="mToday">${tt('Oggi')}</button><button data-act="mNext" aria-label="${tt('Mese successivo')}">›</button></div></div>
   <div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="muted">${tt('Ogni pulsante apre WhatsApp o il tuo programma di posta con i turni del mese già scritti per quella persona. Controlla e premi Invia lì.')}${senza?` <b>${senza} ${senza===1?tt('persona è'):tt('persone sono')} ${tt('senza contatti.')}</b>`:''}</div>
     <label class="f"><span>${tt('Nota in fondo a ogni messaggio (facoltativa)')}</span><input class="in" maxlength="200" value="${esc(S.invioNota)}" placeholder="${tt('Es. Per cambi turno rispondere entro venerdì')}" data-ch="invNota"></label></div>
-  <div class="card" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center"><div style="flex:1;min-width:280px"><b>${tt('Orario completo in PDF')}</b><div class="small muted">${tt('Tutti i turni del mese in un foglio, da mandare al gruppo. Malattia, permessi 104 e simili compaiono come «Ass», senza il motivo.')}</div></div>
+  <div class="card" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center"><div style="flex:1;min-width:280px"><b>${tt('Orario completo in PDF')}</b><div class="small muted">${tt('Tutti i turni del mese in un foglio, da mandare al gruppo. Ferie, ROL e festività goduta si vedono; malattia, permessi 104 e le altre assenze compaiono come «Ass», senza il motivo.')}</div></div>
     ${puoCondividere()?`<button class="btn pri" data-act="pdfCondividi"${ps.length?'':' disabled'}>${tt('Condividi il PDF')}</button>`:''}<button class="btn" data-act="pdfSalva"${ps.length?'':' disabled'}>${tt('Salva il PDF')}</button></div>
   <div class="tblw"><table class="tbl"><thead><tr><th>${tt('Persona')}</th><th>${tt('Turni nel mese')}</th><th>${tt('Invia con')}</th><th>${tt('Stato')}</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="muted">'+tt('Nessuna persona.')+'</td></tr>'}</tbody></table></div>
   <div class="small muted">${tt('InTurno sa solo che hai aperto il messaggio, non se è stato spedito. Malattia, permessi 104 e le altre assenze che non scalano ferie o ROL compaiono come «Assente», senza il motivo.')}</div>`;
@@ -1744,7 +1749,7 @@ function vImpostazioni(){
     <div class="muted">${tt('Cancella reparti, persone, codici e turni da questo PC e riapre il primo avvio. Prima fai un backup.')}${NATIVA?' '+tt('La copia automatica si ferma e il suo file resta dov\'è: se non lo vuoi più, eliminalo tu.'):''}</div>
     <div><button class="btn danger" data-act="reset">${tt('Cancella tutto…')}</button></div>
   </div>
-  <div class="small muted">${tt('InTurno · versione 2.9 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
+  <div class="small muted">${tt('InTurno · versione 2.9.1 ·')} <a href="${IN_FRAME?'https://giorgiodomenici76-bit.github.io/inturno/':''}${LANG==='it'?'privacy':'privacy-en'}.html" target="_blank" rel="noopener">${tt('Informativa privacy')}</a></div>`;
 }
 
 /* ================= GUIDA =================
@@ -1841,7 +1846,7 @@ const GUIDA=LANG==='it'?[
    <p>Si invia a una persona alla volta. Se un pulsante è grigio, quella persona non ha turni nel mese.</p>`],
   ['Leggere prima il messaggio',`<p>[[Leggi il messaggio]] lo mostra senza aprire nulla. Con [[Copia]] puoi incollarlo dove vuoi. Gli asterischi che vedi servono a WhatsApp per il grassetto.</p>`],
   ['Come arriva su WhatsApp',`<p>I turni sono divisi per settimana, con il nome del turno in grassetto. Se il messaggio è troppo lungo, InTurno usa le sigle al posto dei nomi. L'email contiene gli stessi turni in un elenco semplice.</p>`],
-  ['Mandare l\'orario completo in PDF',`<p>In [[Orario completo in PDF]] c'è il mese di tutto il reparto in un foglio, adatto al gruppo WhatsApp. Per un reparto solo, sceglilo prima nel menu. Se vedi [[Condividi il PDF]], premilo e scegli WhatsApp tra le app. Altrimenti premi [[Salva il PDF]], apri la chat e allega il file, di solito nella cartella Download.</p><p>Il PDF lo leggono tutti: malattia, permessi 104 e le altre assenze che non scalano ferie o ROL compaiono come {{Ass}}, senza il motivo.</p>`],
+  ['Mandare l\'orario completo in PDF',`<p>In [[Orario completo in PDF]] c'è il mese di tutto il reparto in un foglio, adatto al gruppo WhatsApp. Per un reparto solo, sceglilo prima nel menu. Se vedi [[Condividi il PDF]], premilo e scegli WhatsApp tra le app. Altrimenti premi [[Salva il PDF]], apri la chat e allega il file, di solito nella cartella Download.</p><p>I turni di giorno hanno lo sfondo bianco, così risaltano notti, riposi e assenze. Il PDF lo leggono tutti: si vedono solo ferie, ROL e festività goduta. Malattia, permessi 104, congedi e ogni altra assenza compaiono come {{Ass}}, senza il motivo.</p>`],
   ['Una nota per tutti',`<p>Quello che scrivi in [[Nota in fondo a ogni messaggio (facoltativa)]] finisce in tutti i messaggi. Se una email diventa troppo lunga, InTurno usa le sigle al posto dei nomi dei turni e, se non basta, toglie la nota.</p>`],
   ['Che cosa vuol dire lo stato',`<p>Vedi il giorno in cui hai aperto il messaggio, non se è stato spedito o letto. Se leggi [[messaggio cambiato dopo]], hai modificato i turni o la nota: conviene mandarlo di nuovo.</p>`],
   ['Il motivo delle assenze resta privato',`<p>Malattia, permessi 104 e le altre assenze che non scalano ferie o ROL compaiono solo come [[Assente]].</p>`]]],
@@ -1992,7 +1997,7 @@ const GUIDA=LANG==='it'?[
    <p>You send to one person at a time. If a button is grey, that person has no shifts in the month.</p>`],
   ['Reading the message first',`<p>[[Leggi il messaggio]] shows it without opening anything. With [[Copia]] you can paste it wherever you like. The asterisks you see are how WhatsApp makes text bold.</p>`],
   ['How it looks in WhatsApp',`<p>Shifts are split by week, with the shift name in bold. If the message is too long, InTurno uses the codes instead of the names. The email has the same shifts in a plain list.</p>`],
-  ['Sending the full schedule as a PDF',`<p>[[Orario completo in PDF]] puts the whole department's month on one sheet, handy for a WhatsApp group. For a single department, choose it in the menu first. If you see [[Condividi il PDF]], press it and choose WhatsApp from the apps. Otherwise press [[Salva il PDF]], open the chat and attach the file, usually in the Downloads folder.</p><p>Everyone can read the PDF: sick leave, carer's leave and other absences not deducted from holiday or TOIL appear as {{Abs}}, without the reason.</p>`],
+  ['Sending the full schedule as a PDF',`<p>[[Orario completo in PDF]] puts the whole department's month on one sheet, handy for a WhatsApp group. For a single department, choose it in the menu first. If you see [[Condividi il PDF]], press it and choose WhatsApp from the apps. Otherwise press [[Salva il PDF]], open the chat and attach the file, usually in the Downloads folder.</p><p>Day shifts have a white background, so nights, rest days and absences stand out. Everyone can read the PDF: only holiday, TOIL and public holidays taken are shown. Sick, carer's and parental leave and any other absence appear as {{Abs}}, without the reason.</p>`],
   ['A note for everyone',`<p>What you write in [[Nota in fondo a ogni messaggio (facoltativa)]] goes into every message. If an email gets too long, InTurno uses the codes instead of the shift names and, if that is not enough, leaves out the note.</p>`],
   ['What the status means',`<p>You see the day you opened the message, not whether it was sent or read. If you see [[messaggio cambiato dopo]], you have changed the shifts or the note: it is worth sending it again.</p>`],
   ['The reason for absences stays private',`<p>Sick leave, carer's leave and other absences not deducted from holiday or TOIL appear only as [[Assente]].</p>`]]],

@@ -3,6 +3,10 @@
 Il testo sotto il titolo di ogni versione diventa «Novità di questa versione» nella scheda dello Store
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
+## 2.9.1
+• Orario completo in PDF più leggibile: i turni di giorno hanno lo sfondo bianco e risaltano notti, riposi e assenze
+• Nel PDF la festività goduta si vede come ferie e ROL; tutte le altre assenze restano «Ass», senza il motivo
+
 ## 2.9.0
 La versione 2.9 raccoglie tutte le novità degli ultimi aggiornamenti:
 • Nuovo aspetto: griglia più leggibile, settimane separate, domeniche e festività in rosso, ricerca per nome e menu che si riduce a icone sui notebook
