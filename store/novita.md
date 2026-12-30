@@ -5,7 +5,7 @@ Il testo sotto il titolo di ogni versione diventa «Novità di questa versione»
 
 ## 2.9.1
 • Orario completo in PDF più leggibile: i turni di giorno hanno lo sfondo bianco e risaltano notti, riposi e assenze
-• Nel PDF la festività goduta si vede come ferie e ROL; tutte le altre assenze restano «Ass», senza il motivo
+• Nel PDF si vedono anche festività goduta, corsi e recuperi, come ferie e ROL; tutte le altre assenze restano «Ass», senza il motivo
 
 ## 2.9.0
 La versione 2.9 raccoglie tutte le novità degli ultimi aggiornamenti:
