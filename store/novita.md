@@ -3,6 +3,19 @@
 Il testo sotto il titolo di ogni versione diventa «Novità di questa versione» nella scheda dello Store
 (massimo 1500 caratteri). Il titolo è il numero esatto preceduto da due cancelletti; la versione più recente va in alto.
 
+## 2.9.3
+• «Incolla un elenco» in Personale ora mostra la casella dove incollare i nomi
+• Nelle finestre di conferma il tasto Invio preme il pulsante selezionato, e prima di eliminare parte da «Annulla»
+• Sabato più visibile, Smonto e Riposo con due grigi diversi, un segno ▾ sui giorni sotto il minimo
+• La griglia si usa anche solo con la tastiera: Tab, frecce, Invio ed Esc
+• Nelle finestre piccole i pulsanti restano in vista e le azioni meno usate passano nel menu «⋯»
+• Sigle più grandi nell'orario completo in PDF
+• Prima di aprire un backup InTurno controlla tutto il file: se è rovinato te lo dice e i tuoi turni restano come sono
+• I backup delle prime versioni si aprono anche se contengono rotazioni
+• La copia automatica ricorda che il file non ha una password, così scegli la cartella giusta
+• Orario completo in PDF più leggibile: i turni di giorno hanno lo sfondo bianco e risaltano notti, riposi e assenze
+• Nel PDF si vedono anche festività goduta, corsi e recuperi, come ferie e ROL; tutte le altre assenze restano «Ass», senza il motivo
+
 ## 2.9.2
 • Prima di aprire un backup InTurno controlla tutto il file: se è rovinato te lo dice e i tuoi turni restano come sono
 • I backup delle prime versioni si aprono anche se contengono rotazioni
