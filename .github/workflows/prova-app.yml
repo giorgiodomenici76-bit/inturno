@@ -15,6 +15,7 @@ jobs:
         shell: pwsh
       - run: npm install --no-save --no-package-lock playwright-core@1.56.0
       - run: node strumenti/prova-backup.mjs msedge
+      - run: node strumenti/prova-finestre.mjs msedge
       - run: ./strumenti/prova-app.ps1 -Uscita uscita -Foto foto
         shell: pwsh
       - uses: actions/upload-artifact@v4
